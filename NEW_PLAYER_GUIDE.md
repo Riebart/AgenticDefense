@@ -19,9 +19,9 @@ Open `index.html`, choose a difficulty, and defend the Protected Core for as lon
 - **In real life:** Incident queues assign work by availability, skills, and priority; responders need time to pick up and hand off jobs.
 - **Why it works this way:** Assigning a job is not the same as containing it. Travel and return time make it worth deciding which breach needs attention first.
 
-### Co-welding and supervision
+### Co-welding and supervision/Human-In-The-Loop
 - **In the game:** A hole actually gets harder for shots to pass through while workers are welding, even if an AI repair eventually widens it. A Bot finishing while a Human is actively welding the same hole has a 50% chance to seal it, a 50% chance to halve it, and no chance to widen it. Look for `SUPERVISED`; a Human still traveling or queued does not count. A partial fix changes the remaining hole and other workers continue. A clean seal sends all co-workers home and clears queued jobs without refunds. The badge percentage tracks the furthest-along weld, not overall closure.
-- **In real life:** Temporary containment can reduce exposure before a permanent fix ships, and active review can catch bad automated changes.
+- **In real life:** Temporary containment can reduce exposure before a permanent fix ships, and human-in-the-loop AI-assisted workflows can catch errors made by agents or non-deterministic systems.
 - **Why it works this way:** A fast Bot can buy time, but coordinating its finish with active Human review trades scarce attention for a safer outcome. Sending redundant workers costs money even if they never finish.
 
 ### Human stamina, burnout, and the Core Shield
