@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble index.html from the split source files.
-
-This is the inverse of tools/split_index.py. It does not change gameplay files
-unless --write is given, and it reports when the published file is unchanged.
-"""
+"""Assemble index.html from the split source files."""
 
 import sys
 from pathlib import Path
@@ -11,7 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SHELL = ROOT / "src" / "index.shell.html"
 CSS = ROOT / "src" / "game.css"
-JS = ROOT / "src" / "js" / "game.js"
+JS_DIR = ROOT / "src" / "js"
+LEGACY_JS = JS_DIR / "game.js"
 TUTORIAL = ROOT / "src" / "tutorial-lessons.html"
 HTML = ROOT / "index.html"
 CSS_SLOT = "    <!-- GAME_CSS:BEGIN -->\n<!-- GAME_CSS:END -->"
@@ -24,26 +21,27 @@ def fail(message):
     return 1
 
 
-def wrapped(tag, path):
-    body = path.read_text(encoding="utf-8").strip("\n")
-    return f"<{tag}>\n{body}\n</{tag}>"
+def javascript():
+    sections = sorted(JS_DIR.glob("[0-9][0-9]-*.js"))
+    if sections:
+        return "\n".join(path.read_text(encoding="utf-8").strip("\n") for path in sections) + "\n"
+    if LEGACY_JS.exists():
+        return LEGACY_JS.read_text(encoding="utf-8").strip("\n") + "\n"
+    raise FileNotFoundError("src/js")
 
 
 def build():
-    for path in (SHELL, CSS, JS, TUTORIAL):
+    for path in (SHELL, CSS, TUTORIAL):
         if not path.exists():
             raise FileNotFoundError(path.relative_to(ROOT))
     shell = SHELL.read_text(encoding="utf-8")
-    for slot, text in (
-        (CSS_SLOT, wrapped("style", CSS)),
-        (JS_SLOT, wrapped("script", JS)),
-        (TUTORIAL_SLOT, TUTORIAL.read_text(encoding="utf-8").strip("\n")),
-    ):
+    script = f"<script>\n{javascript().strip()}\n</script>"
+    tutorial = TUTORIAL.read_text(encoding="utf-8").strip("\n")
+    style = "<style>\n" + CSS.read_text(encoding="utf-8").strip("\n") + "\n</style>"
+    for slot, text in ((CSS_SLOT, style), (JS_SLOT, script), (TUTORIAL_SLOT, tutorial)):
         if shell.count(slot) != 1:
-            raise ValueError(f"expected one slot for {slot.splitlines()[0]}")
+            raise ValueError("missing source slot")
         shell = shell.replace(slot, text, 1)
-    if "<!-- GAME_CSS:BEGIN -->" in shell or "<!-- GAME_JS:BEGIN -->" in shell:
-        raise ValueError("source slots remain in the built file")
     return shell
 
 
