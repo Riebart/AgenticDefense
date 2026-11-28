@@ -15,7 +15,7 @@ Open `index.html`, choose a difficulty, and defend the Protected Core for as lon
 ### Buy a Human Engineer
 - **In the game:** The first extra Human costs $50, and each later Human costs 4× the previous price. A Human cleanly seals a hole if they finish the weld.
 - **In real life:** Experienced security engineers are scarce, expensive to hire, and able to take responsibility for a change.
-- **Why it works this way:** The steep price keeps reliable human capacity limited, so buying another engineer is a deliberate investment rather than a routine purchase.
+- **Why it works this way:** The steep price keeps reliable human capacity limited, so buying another engineer is a deliberate investment rather than a routine purchase. The exponential rise in price, while not realistic of the salary/loaded cost of a Security engineer, represents the difficulty with continuing to pull this level of talent and skillset from a specific geography or talent source.
 <!-- /lesson:buy-human -->
 
 <!-- lesson:buy-ai -->
