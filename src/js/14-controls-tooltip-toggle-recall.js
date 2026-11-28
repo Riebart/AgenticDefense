@@ -55,6 +55,7 @@
              * so stale post-game breach states or CVE banners never bleed through.
              */
             function resetToStartMenu() {
+                tutorialResetRun();
                 gameMode = 'menu';
                 clearTouchLongPress();
                 clearPointerHover();
@@ -87,6 +88,7 @@
                 modalGameOver.classList.add('hidden');
                 cveBanner.style.display = 'none';
                 lblPause.textContent = 'PAUSE';
+                tutorialBeginRun();
 
                 triggerAlert(`${state.cfg.label} MODE — R-CLICK, HOLD, OR [R/X] TO CANCEL QUEUES & RECALL UNITS!`, 'cyan');
                 syncHUD(true);
@@ -324,6 +326,13 @@
             });
 
             window.addEventListener('keydown', (e) => {
+                if (gameMode === 'tutorial') {
+                    tutorialHandleKey(e);
+                    const modal = document.getElementById('modal-tutorial');
+                    const inDialog = modal && modal.contains(document.activeElement);
+                    if (!(inDialog && (e.key === 'Enter' || e.code === 'Space' || e.key === ' '))) e.preventDefault();
+                    return;
+                }
                 if (e.repeat) return;
                 const key = e.key.toLowerCase();
 

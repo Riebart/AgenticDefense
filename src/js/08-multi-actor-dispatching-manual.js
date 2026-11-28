@@ -575,14 +575,14 @@
 
             function buyDefender(type) {
                 if (gameMode !== 'playing' || !state) return;
-                const price = type === 'ai' ? getNextAiPrice(state) : getNextHumanPrice(state);
-                if (state.money < price) {
+                const offer = purchaseOffer(state, type);
+                if (!offer.affordable) {
                     audio.playError();
-                    addFloatingTextNorm(state, 0.5, 0.9, `NEED $${price}`, '#ff1e56');
+                    addFloatingTextNorm(state, 0.5, 0.9, `NEED $${offer.price}`, '#ff1e56');
                     return;
                 }
 
-                state.money -= price;
+                state.money -= offer.price;
                 if (type === 'ai') state.aisBought += 1;
                 else state.humansBought += 1;
 
@@ -604,19 +604,19 @@
 
             function buyWall() {
                 if (gameMode !== 'playing' || !state) return;
-                if (state.walls.length >= MAX_WALLS) {
+                const offer = purchaseOffer(state, 'wall');
+                if (offer.capped) {
                     audio.playError();
                     triggerAlert('MAXIMUM FIREWALL LAYERS REACHED', 'amber');
                     return;
                 }
-                const price = getNextWallPrice(state);
-                if (state.money < price) {
+                if (!offer.affordable) {
                     audio.playError();
-                    addFloatingTextNorm(state, 0.5, 0.9, `NEED $${price}`, '#ff1e56');
+                    addFloatingTextNorm(state, 0.5, 0.9, `NEED $${offer.price}`, '#ff1e56');
                     return;
                 }
 
-                state.money -= price;
+                state.money -= offer.price;
                 state.wallsBought += 1;
                 const newWall = addWall(state, true);
                 audio.playBuy();

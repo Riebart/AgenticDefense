@@ -74,15 +74,16 @@
                 hudAReady.textContent = `${aisIdle}/${ais.length}`;
 
                 const playing = gameMode === 'playing';
-                const hPrice = getNextHumanPrice(state);
-                costHumanEl.textContent = `$${hPrice.toLocaleString()}`;
-                btnBuyHuman.disabled = !playing || state.money < hPrice;
+                const hOffer = purchaseOffer(state, 'human');
+                costHumanEl.textContent = `$${hOffer.price.toLocaleString()}`;
+                btnBuyHuman.disabled = !playing || !hOffer.affordable;
 
-                const aPrice = getNextAiPrice(state);
-                costAiEl.textContent = `$${aPrice.toLocaleString()}`;
-                btnBuyAi.disabled = !playing || state.money < aPrice;
+                const aOffer = purchaseOffer(state, 'ai');
+                costAiEl.textContent = `$${aOffer.price.toLocaleString()}`;
+                btnBuyAi.disabled = !playing || !aOffer.affordable;
 
-                if (state.walls.length >= MAX_WALLS) {
+                const wOffer = purchaseOffer(state, 'wall');
+                if (wOffer.capped) {
                     costWallEl.textContent = 'MAX';
                     multWallEl.textContent = `(${MAX_WALLS})`;
                     btnBuyWall.disabled = true;

@@ -12,6 +12,13 @@
         rel="stylesheet">
     <!-- GAME_CSS:BEGIN -->
 <!-- GAME_CSS:END -->
+<style>
+.tutorial-opt-in{display:flex;align-items:flex-start;gap:8px;max-width:560px;margin:0 auto 12px;text-align:left;color:#d5e4f8;font-size:13px;}
+.tutorial-opt-in input{margin-top:3px;}
+#modal-tutorial .modal-card{text-align:left;}
+#modal-tutorial .tutorial-body{max-height:46vh;overflow:auto;margin:8px 0 14px;}
+#modal-tutorial .tutorial-body p{margin:0 0 10px;line-height:1.45;}
+</style>
 </head>
 
 <body>
@@ -222,6 +229,7 @@
                             claimed by AI!</div>
                     </div>
 
+                    <label class="tutorial-opt-in"><input id="tutorial-opt-in" type="checkbox"> Show tutorials about game mechanics while you play</label>
                     <div class="modal-actions">
                         <button id="btn-start" class="arcade-btn primary-cta">INITIALIZE DEFENSE</button>
                     </div>
@@ -364,6 +372,22 @@
             </div>
         </footer>
     </div>
+
+    <section id="modal-tutorial" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-title">
+        <div class="modal-card">
+            <div class="edition-pill">HOW THIS WORKS</div>
+            <h2 id="tutorial-title" class="modal-title"></h2>
+            <div class="tutorial-body">
+                <p><strong>In the game.</strong> <span id="tutorial-game"></span></p>
+                <p><strong>In real life.</strong> <span id="tutorial-life"></span></p>
+                <p><strong>Why it works this way.</strong> <span id="tutorial-why"></span></p>
+            </div>
+            <div class="modal-actions">
+                <button id="btn-tutorial-continue" class="arcade-btn primary-cta">Continue</button>
+                <button id="btn-tutorial-off" class="arcade-btn ghost-btn">Turn off tutorials for this run</button>
+            </div>
+        </div>
+    </section>
 
     <!-- GAME_JS:BEGIN -->
 <!-- GAME_JS:END -->
