@@ -214,6 +214,7 @@
                             responder: idleAi,
                             willQueue: !idleAi,
                             isEscrowAny: false,
+                            budgetFallback: true,
                             canAfford: true
                         };
                     }
@@ -258,6 +259,7 @@
                         responder: null,
                         willQueue: true,
                         isEscrowAny: false,
+                        budgetFallback: true,
                         canAfford: true
                     };
                 }
@@ -486,6 +488,9 @@
 
                 const cost = plan.cost;
                 state.money -= cost;
+                if (plan.budgetFallback || (plan.isEscrowAny && state.defenders.some((d) => d.type === 'ai'))) {
+                    tutorialNote('queue-escrow');
+                }
 
                 if (plan.responder && !plan.willQueue) {
                     const responder = plan.responder;
