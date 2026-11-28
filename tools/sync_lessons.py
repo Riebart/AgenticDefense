@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Validate tutorial lessons and embed them in index.html.
+"""Validate tutorial lessons and write the source fragment.
 
-NEW_PLAYER_GUIDE.md is the only hand-edited prose source. This contributor
-script uses the Python standard library. It is not part of the game runtime.
+NEW_PLAYER_GUIDE.md is the only hand-edited prose source. --write updates
+src/tutorial-lessons.html and does not modify index.html. The build workflow
+publishes index.html after that fragment exists.
 
     python tools/sync_lessons.py --check
     python tools/sync_lessons.py --write
@@ -24,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "NEW_PLAYER_GUIDE.md"
 HTML = ROOT / "index.html"
+FRAGMENT = ROOT / "src" / "tutorial-lessons.html"
 BEGIN = "<!-- TUTORIAL_LESSONS:BEGIN -->"
 END = "<!-- TUTORIAL_LESSONS:END -->"
 OPEN_RE = re.compile(r"<!-- lesson:([a-z0-9]+(?:-[a-z0-9]+)*) -->")
@@ -109,7 +111,7 @@ def serialize(lessons):
     )
     return "\n".join([
         BEGIN,
-        "<script id=\"tutorial-lessons\" type=\"application/json\">",
+        '<script id="tutorial-lessons" type="application/json">',
         payload,
         "</script>",
         "<script>",
@@ -117,6 +119,10 @@ def serialize(lessons):
         "</script>",
         END,
     ])
+
+
+def fragment_text(lessons):
+    return serialize(lessons) + "\n"
 
 
 def replace_block(html, block):
@@ -156,18 +162,28 @@ def main():
     registry_result = check_registry(parsed, args.registry)
     if registry_result:
         return registry_result
+    block = serialize(parsed)
+    text = fragment_text(parsed)
+    if args.write:
+        current = FRAGMENT.read_text(encoding="utf-8") if FRAGMENT.exists() else None
+        if current != text:
+            FRAGMENT.parent.mkdir(parents=True, exist_ok=True)
+            FRAGMENT.write_text(text, encoding="utf-8", newline="\n")
+            print("updated src/tutorial-lessons.html")
+        else:
+            print("tutorial source already matches the guide")
+        return 0
     html = HTML.read_text(encoding="utf-8")
     try:
-        updated, replaced = replace_block(html, serialize(parsed))
+        updated, replaced = replace_block(html, block)
     except ValueError as exc:
         return fail(str(exc))
-    if args.check and updated != html:
-        return fail("embedded lessons are missing or stale; run python tools/sync_lessons.py --write")
-    if args.write and updated != html:
-        HTML.write_text(updated, encoding="utf-8", newline="\n")
-        print(f"updated {HTML.relative_to(ROOT)}")
-    else:
-        print(f"{len(parsed)} lessons {'replaced' if replaced else 'already embedded'}")
+    if updated != html:
+        return fail("embedded lessons are missing or stale; update the source fragment, then build index.html")
+    fragment = FRAGMENT.read_text(encoding="utf-8") if FRAGMENT.exists() else ""
+    if fragment != text:
+        return fail("src/tutorial-lessons.html is stale; run python tools/sync_lessons.py --write")
+    print(f"{len(parsed)} lessons {'replaced' if replaced else 'already embedded'}")
     return 0
 
 
