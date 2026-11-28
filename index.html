@@ -5974,7 +5974,10 @@
              * ========================================================================= */
             const TUTORIAL_PREF_KEY = 'ai_hacker_defender_tutorial_opt_in';
             const TUTORIAL_REGISTRY = [
+                { id: 'core-homing', priority: 1 },
+                { id: 'cve-wave', priority: 2 },
                 { id: 'dispatch-basics', priority: 5 },
+                { id: 'artex-scan', priority: 6 },
                 { id: 'buy-human', priority: 10 },
                 { id: 'buy-ai', priority: 20 },
                 { id: 'buy-wall', priority: 30 },
@@ -5988,7 +5991,15 @@
                 { id: 'multi-ai-repair', priority: 75 },
                 { id: 'queue-escrow', priority: 80 },
                 { id: 'budget-breakdown', priority: 85 },
-                { id: 'ai-regression', priority: 90 }
+                { id: 'ai-regression', priority: 90 },
+                { id: 'artex-lock', priority: 91 },
+                { id: 'artex-upgrade', priority: 92 },
+                { id: 'artex-multi-lock', priority: 93 },
+                { id: 'artex-overdrive', priority: 94 },
+                { id: 'breach-emergence', priority: 95 },
+                { id: 'foothold', priority: 96 },
+                { id: 'projectile-routing', priority: 97 },
+                { id: 'rea-porting', priority: 98 }
             ];
             const TUTORIAL_STALE_IF_GONE = new Set(['worker-recall', 'queue-cancel']);
 
