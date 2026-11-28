@@ -1,0 +1,36 @@
+            /* =========================================================================
+             * 15. MAIN ANIMATION LOOP (Started on window.onload)
+             * ========================================================================= */
+            let lastTimestamp = 0;
+
+            function gameLoop(timestamp) {
+                if (!lastTimestamp) lastTimestamp = timestamp;
+                const dt = (timestamp - lastTimestamp) / 1000;
+                lastTimestamp = timestamp;
+                if (gameMode !== 'playing') lastTimestamp = 0;
+
+                update(dt);
+                if (gameMode === 'playing') tutorialEvaluate();
+                render();
+
+                requestAnimationFrame(gameLoop);
+            }
+
+            window.onload = function () {
+                const tutorialBox = document.getElementById('tutorial-opt-in');
+                if (tutorialBox) {
+                    tutorialBox.checked = loadTutorialPref();
+                    tutorialBox.addEventListener('change', () => saveTutorialPref(tutorialBox.checked));
+                }
+                const tutorialContinueBtn = document.getElementById('btn-tutorial-continue');
+                const tutorialOffBtn = document.getElementById('btn-tutorial-off');
+                if (tutorialContinueBtn) tutorialContinueBtn.addEventListener('click', tutorialContinue);
+                if (tutorialOffBtn) tutorialOffBtn.addEventListener('click', tutorialDisableForRun);
+                refreshBestLabels();
+                state = createFreshState(selectedDiffKey);
+                syncDiffBadge(selectedDiffKey);
+                resizeCanvas();
+                syncHUD(true);
+                requestAnimationFrame(gameLoop);
+            };
+        })();
