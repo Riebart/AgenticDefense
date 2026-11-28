@@ -2,7 +2,7 @@ const { execFileSync } = require('node:child_process');
 const path = require('node:path');
 const vm = require('node:vm');
 
-function loadGame({ seed = 1, root = path.resolve(__dirname, '..') } = {}) {
+function loadGame({ seed = 1, root = path.resolve(__dirname, '..'), rolls = [] } = {}) {
   const source = execFileSync('python3', ['-c', 'import sys; sys.path.insert(0, "tools"); import build_index; print(build_index.javascript(), end="")'], { cwd: root, encoding: 'utf8' });
   const end = /\}\)\(\);\s*$/;
   if (!end.test(source)) throw new Error('Expected the game IIFE at the end of the assembled script');
@@ -17,11 +17,12 @@ function loadGame({ seed = 1, root = path.resolve(__dirname, '..') } = {}) {
     return elements.get(id);
   };
   let randomCalls = 0;
+  const scripted = [...rolls];
   const math = Object.create(Math);
   math.random = () => {
     randomCalls++;
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-    return seed / 4294967296;
+    return scripted.length ? scripted.shift() : seed / 4294967296;
   };
   const sandbox = {
     Math: math, window: { addEventListener: noop },
@@ -30,6 +31,8 @@ function loadGame({ seed = 1, root = path.resolve(__dirname, '..') } = {}) {
   };
   const hook = `globalThis.gameTest = {
     getArenaRect, normToPxY, pxToNormY, update, createFreshState,
+    planHoleAction, executeHoleDispatch, addDefender, resolveCompletedWeld,
+    setDispatchFilter(mode) { dispatchMode = mode; },
     setSize(w, h) { canvasW = w; canvasH = h; },
     setState(next, mode) { state = next; gameMode = mode; },
     snapshot() {
@@ -38,7 +41,7 @@ function loadGame({ seed = 1, root = path.resolve(__dirname, '..') } = {}) {
     }
   };`;
   vm.runInNewContext(source.replace(end, () => `${hook}\n})();`), sandbox, { filename: 'assembled-game.test.js' });
-  return { ...sandbox.gameTest, randomCalls: () => randomCalls };
+  return { ...sandbox.gameTest, randomCalls: () => randomCalls, nextRoll: value => scripted.unshift(value) };
 }
 
 module.exports = { loadGame };
