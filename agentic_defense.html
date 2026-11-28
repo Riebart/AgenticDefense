@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>AI HACKER vs AI DEFENDER — Definitive Edition v2</title>
+    <title>AI HACKER vs AI DEFENDER — Definitive Edition v3.1</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -1044,7 +1044,7 @@
             <!-- START MODAL -->
             <section id="modal-start" class="overlay">
                 <div class="modal-card">
-                    <div class="edition-pill">DEFINITIVE EDITION v2 · ATTRITION &amp; MANUAL SHIELD</div>
+                    <div class="edition-pill">DEFINITIVE EDITION v3.1 · MULTI-ACTOR DISPATCH</div>
                     <h1 class="modal-title">
                         <span class="c-magenta">AI HACKER</span>
                         <span style="color:#fee440;font-size:0.7em;margin:0 6px;">VS</span>
@@ -1052,8 +1052,9 @@
                     </h1>
                     <p class="modal-sub">
                         ENDURANCE CYBER-ARCADE — Hold the Protected Core against an autonomous <strong
-                            class="c-magenta">ARTEX + REA</strong> attacker. Manage Human engineer burnout, risky AI
-                        bots, and your last-ditch <strong class="c-cyan">Arkanoid Core Paddle</strong>!
+                            class="c-magenta">ARTEX + REA</strong> attacker. Swarm breaches with concurrent <strong
+                            class="c-violet">AI Bots + 1 Human</strong>, manage fatigue, and defend with your <strong
+                            class="c-cyan">Arkanoid Core Paddle</strong>!
                     </p>
 
                     <div class="diff-grid">
@@ -1101,16 +1102,15 @@
                         <div><strong class="c-magenta">ARTEX Radar, Footholds &amp; REA:</strong> Sweeps Wall 1 until
                             breaching, then locks on at <strong>1/3 spread &amp; 1.4× burst</strong>. Repeated hits
                             stage Web-Shell turrets; REA ports aligned inner holes.</div>
-                        <div><strong class="c-lime">Human Burnout &amp; Scaled Welds:</strong> Weld duration scales with
-                            hole size (~3s base). Humans drain HP while welding (⅓ of rest recovery rate) and
-                            <strong>burn out at 0% HP</strong>, aborting the weld to recharge at Base!
-                        </div>
+                        <div><strong class="c-lime">Multi-Actor Swarm Dispatch:</strong> Stack <strong>up to 1 Human +
+                                unlimited AI Bots</strong> on the same hole! Live collision aperture shrinks across all
+                            active welders; clean seals abort &amp; forfeit co-worker spend.</div>
                         <div><strong class="c-cyan">Arkanoid Core Paddle:</strong> Move your cursor up/down! The
                             healthiest <strong>idle Human at Base</strong> powers a last-ditch shield paddle sized to
                             their HP. Blocking by hand costs <strong>90% of remaining HP</strong>!</div>
-                        <div><strong class="c-violet">Tireless AI Bots &amp; Pressure:</strong> Half-price AI Bots weld
-                            2× faster with zero burnout, but roll <strong>25% Clean / 50% Partial / 25% +40%
-                                Regression</strong>. Sealing Wall 1 triggers 3× Fuzzing Overdrive!</div>
+                        <div><strong class="c-violet">Multiplicative AI Welds &amp; Burnout:</strong> AI Bots weld 2×
+                            faster with <strong>25% Clean / 50% Partial (0.5×) / 25% Regression (1.4×)</strong>. Humans
+                            drain HP while welding and burn out at 0% HP without refunding cost.</div>
                     </div>
 
                     <div class="modal-actions">
@@ -1195,19 +1195,19 @@
                 <div class="dispatch-group">
                     <span class="kbd" title="Press TAB to cycle dispatch mode">TAB</span>
                     <button id="mode-auto" class="mode-pill active-auto" data-mode="human_first"
-                        title="Prefer healthy Human Engineers, fallback to AI Bots">
+                        title="Prefer healthy Human Engineers (max 1/hole), fallback to AI Bots">
                         AUTO (H 1ST)
                     </button>
                     <button id="mode-human" class="mode-pill" data-mode="human_only"
-                        title="Dispatch or queue Human Engineers only (~3s scaled, 100% clean)">
+                        title="Dispatch or queue Human Engineers only (max 1 per hole)">
                         HUMAN <span id="hud-h-ready" class="c-lime">1/1</span>
                     </button>
                     <button id="mode-ai" class="mode-pill" data-mode="ai_only"
-                        title="Dispatch or queue AI Bots only (~1.5s scaled, 25/50/25 gamble)">
+                        title="Dispatch or queue AI Bots only (stack unlimited on any hole)">
                         AI BOT <span id="hud-a-ready" class="c-violet">0/0</span>
                     </button>
                     <button id="mode-nearest" class="mode-pill" data-mode="nearest"
-                        title="Dispatch nearest available unit of either type">
+                        title="Dispatch nearest available unit (falls back to AI if Human on hole)">
                         NEAREST
                     </button>
                 </div>
@@ -1223,7 +1223,7 @@
                     </button>
 
                     <button id="btn-buy-ai" class="arcade-btn btn-ai"
-                        title="Deploy Tireless AI Bot — Never burns out, risky welds (Hotkey: A)">
+                        title="Deploy Tireless AI Bot — Never burns out, stackable risky welds (Hotkey: A)">
                         <span class="kbd">A</span>
                         <span>+ AI BOT</span>
                         <span id="cost-ai" class="btn-price">$25</span>
@@ -1244,8 +1244,8 @@
                     <span class="roster-label">ROSTER:</span>
                 </div>
                 <div class="controls-hint">
-                    Move Cursor: Aim Core Paddle · Left-Click Hole: Dispatch/Queue · Right-Click: Alt Unit / Cancel
-                    Queue
+                    Move Cursor: Aim Core Paddle · Left-Click Hole: Stack/Dispatch · Right-Click: Cancel Last Ticket /
+                    Alt Unit
                 </div>
             </div>
         </footer>
@@ -1288,7 +1288,7 @@
                     reaPassiveRate: 1.0,
                     reaBlockBonus: 2.2,
                     footholdHits: 3,
-                    weldDrainScale: 0.75         // Scales Human weld HP drain rate by difficulty (4.5 HP/s)
+                    weldDrainScale: 0.75
                 },
                 medium: {
                     key: 'medium',
@@ -1302,7 +1302,7 @@
                     reaPassiveRate: 1.5,
                     reaBlockBonus: 3.0,
                     footholdHits: 2,
-                    weldDrainScale: 1.00         // Baseline 1/3 recovery ratio (6.0 HP/s)
+                    weldDrainScale: 1.00
                 },
                 hard: {
                     key: 'hard',
@@ -1316,7 +1316,7 @@
                     reaPassiveRate: 2.1,
                     reaBlockBonus: 3.8,
                     footholdHits: 2,
-                    weldDrainScale: 1.35         // High-pressure weld fatigue (8.1 HP/s)
+                    weldDrainScale: 1.35
                 }
             };
 
@@ -1352,6 +1352,7 @@
             const SPAWN_MIN_HOLE_NORM = 0.072;
             const SPAWN_MAX_HOLE_NORM = 0.145;
             const MAX_HOLE_NORM = 0.26;
+            const MULTI_ACTOR_FANOUT_STEP_NORM = 0.018;
 
             // Attacker Combat Constants
             const INITIAL_COOLDOWN = 3.0;
@@ -1375,7 +1376,7 @@
             ];
 
             const DISPATCH_MODES = ['human_first', 'human_only', 'ai_only', 'nearest'];
-            const STORAGE_PREFIX = 'ai_hacker_defender_definitive_v2_best_';
+            const STORAGE_PREFIX = 'ai_hacker_defender_definitive_v3_1_best_';
 
             /* =========================================================================
              * 2. SAMPLE-ACCURATE WEB AUDIO SYNTHESIZER (Distinct Human vs AI Identity)
@@ -1493,21 +1494,18 @@
                 }
 
                 playHumanWeldTick(progress = 0) {
-                    // Warm plasma arc welder sizzle + steadily rising low harmonic hum
                     const humFreq = 175 + progress * 155;
                     this.playNote(humFreq, humFreq * 1.06, 0.09, 'triangle', 0.042, 0);
                     this.playNoise(0.065, 'bandpass', 620 + progress * 380, 0.048, 0);
                 }
 
                 playHumanPatchClean() {
-                    // Grounded, warm major-triad completion fanfare
                     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
                         this.playNote(f, f, 0.115, 'triangle', 0.09, i * 0.045);
                     });
                 }
 
                 playHumanBurnout() {
-                    // Power-down descending sawtooth + steam/static release
                     this.playNote(340, 68, 0.34, 'sawtooth', 0.11, 0);
                     this.playNote(240, 52, 0.30, 'triangle', 0.09, 0.06);
                     this.playNoise(0.22, 'lowpass', 720, 0.085, 0);
@@ -1524,7 +1522,6 @@
                 }
 
                 playAiWeldTick(progress = 0) {
-                    // Rapid quantized digital modem / compiler micro-chirps
                     const scale = [987.77, 1174.66, 1318.51, 1567.98, 1975.53, 2349.32];
                     const f1 = scale[Math.floor(Math.random() * scale.length)];
                     const f2 = f1 * (progress > 0.5 ? 1.25 : 1.12);
@@ -1533,7 +1530,6 @@
                 }
 
                 playAiPatchClean() {
-                    // Crystalline high-harmonic digital lock shimmer
                     [659.25, 987.77, 1318.51, 1975.53].forEach((f, i) => {
                         this.playNote(f, f * 1.02, 0.095, 'sine', 0.08, i * 0.032);
                     });
@@ -1551,7 +1547,6 @@
 
                 // --- ARKANOID PADDLE INTERCEPT SFX ---
                 playPaddleIntercept() {
-                    // Heavy kinetic shield parry + capacitor discharge whine (-90% HP)
                     this.playNote(920, 240, 0.16, 'square', 0.11, 0);
                     this.playNote(180, 58, 0.22, 'sawtooth', 0.12, 0);
                     this.playNoise(0.11, 'bandpass', 1350, 0.095, 0);
@@ -1757,7 +1752,7 @@
             }
 
             /* =========================================================================
-             * 5. GAME STATE & INVARIANT HELPERS
+             * 5. GAME STATE & MULTI-ACTOR INVARIANT HELPERS
              * ========================================================================= */
             let selectedDiffKey = 'medium';
             let dispatchMode = 'human_first';
@@ -1772,7 +1767,7 @@
             const pointer = {
                 px: -999,
                 py: -999,
-                yNorm: 0.5, // Vertical aim coordinate for Arkanoid paddle (0..1)
+                yNorm: 0.5,
                 active: false,
                 hovered: null
             };
@@ -1848,6 +1843,105 @@
                 return st;
             }
 
+            /**
+             * Multi-Actor Query Helpers:
+             * Returns all defenders currently traveling to or actively welding `holeId`.
+             */
+            function getDefendersTargetingHole(st, holeId) {
+                const res = [];
+                for (const d of st.defenders) {
+                    if ((d.state === 'moving' || d.state === 'patching') && d.targetHoleId === holeId) {
+                        res.push(d);
+                    }
+                }
+                return res;
+            }
+
+            function getActivePatchersOnHole(st, holeId) {
+                const res = [];
+                for (const d of st.defenders) {
+                    if (d.state === 'patching' && d.targetHoleId === holeId) {
+                        res.push(d);
+                    }
+                }
+                return res;
+            }
+
+            /**
+             * Enforces the "At Most 1 Human per Hole" concurrency invariant:
+             * Returns true if any Human is moving/patching this hole OR a 'human' ticket is queued on it.
+             */
+            function holeHasHumanClaim(st, hole) {
+                for (const d of st.defenders) {
+                    if (
+                        d.type === 'human' &&
+                        (d.state === 'moving' || d.state === 'patching') &&
+                        d.targetHoleId === hole.id
+                    ) {
+                        return true;
+                    }
+                }
+                for (const t of hole.queueTickets) {
+                    if (t.desiredType === 'human') return true;
+                }
+                return false;
+            }
+
+            /**
+             * Deterministic positional vertical fan-out around `hole.yNorm` when multiple defenders
+             * target the same hole, clamped cleanly inside arena margins.
+             */
+            function getHoleFanOutYNorm(st, hole, defenderId) {
+                const targets = getDefendersTargetingHole(st, hole.id).sort((a, b) => a.id - b.id);
+                const count = targets.length;
+                if (count <= 1) return hole.yNorm;
+                const idx = targets.findIndex((d) => d.id === defenderId);
+                if (idx === -1) return hole.yNorm;
+                const offset = (idx - (count - 1) * 0.5) * MULTI_ACTOR_FANOUT_STEP_NORM;
+                return Math.max(
+                    ARENA_EDGE_MARGIN_NORM,
+                    Math.min(1 - ARENA_EDGE_MARGIN_NORM, hole.yNorm + offset)
+                );
+            }
+
+            /**
+             * Confirmed Invariant #3 — Live Collision Hitbox Shrinkage:
+             * Computes live `hole.currentSizeNorm` from canonical `hole.logicalSizeNorm` multiplied
+             * by active `'patching'` workers' live aperture factors, snapping cleanly back to
+             * `hole.logicalSizeNorm` whenever welds resolve.
+             */
+            function recomputeHoleCurrentSize(st, hole) {
+                const patchers = getActivePatchersOnHole(st, hole.id);
+                if (patchers.length === 0) {
+                    hole.currentSizeNorm = hole.logicalSizeNorm;
+                    return;
+                }
+
+                let size = hole.logicalSizeNorm;
+                let hasHuman = false;
+                let hasAi = false;
+
+                for (const p of patchers) {
+                    if (p.type === 'human') {
+                        hasHuman = true;
+                        size *= Math.max(0, 1 - p.patchProgress);
+                    } else {
+                        hasAi = true;
+                        size *= Math.max(0, 1 - p.patchProgress * 0.5);
+                    }
+                }
+
+                if (hasAi) {
+                    size += Math.sin(st.elapsed * 28 + hole.id * 1.7) * 0.004;
+                }
+
+                if (!hasHuman && hasAi) {
+                    hole.currentSizeNorm = Math.max(0.018, size);
+                } else {
+                    hole.currentSizeNorm = Math.max(0, size);
+                }
+            }
+
             function getWallFactor(wallIndex) {
                 return Math.pow(WALL_PATCH_MULT, wallIndex);
             }
@@ -1864,15 +1958,12 @@
                 return Math.round(FIRST_AI_COST * Math.pow(DEFENDER_PRICE_SCALE, st.aisBought));
             }
 
-            function computeHoleCost(sizeNorm, wallIndex) {
-                return Math.max(5, Math.round(sizeNorm * 235 * getWallFactor(wallIndex)));
+            function computeHoleCost(logicalSizeNorm, wallIndex) {
+                return Math.max(5, Math.round(logicalSizeNorm * 235 * getWallFactor(wallIndex)));
             }
 
-            /**
-             * Computes scaled weld duration proportional to hole size around the 3.0s / 1.5s baseline.
-             */
-            function computeScaledWeldDuration(sizeNorm, unitType) {
-                const rawMult = sizeNorm / HUMAN_ATTRITION_CONFIG.baseHoleSizeNorm;
+            function computeScaledWeldDuration(logicalSizeNorm, unitType) {
+                const rawMult = logicalSizeNorm / HUMAN_ATTRITION_CONFIG.baseHoleSizeNorm;
                 const clampedMult = Math.max(
                     HUMAN_ATTRITION_CONFIG.minDurationMult,
                     Math.min(HUMAN_ATTRITION_CONFIG.maxDurationMult, rawMult)
@@ -1881,9 +1972,6 @@
                 return baseTime * clampedMult;
             }
 
-            /**
-             * Computes Human weld health drain rate (HP/sec) = (1/3 * recoverRate) * difficultyScale.
-             */
             function getHumanWeldDrainRate(st) {
                 return (
                     HUMAN_ATTRITION_CONFIG.recoverRatePerSec *
@@ -1892,10 +1980,6 @@
                 );
             }
 
-            /**
-             * Finds the healthiest currently non-deployed (`idle`) Human Defender to power
-             * the Arkanoid manual intercept paddle. Returns `null` if no Human is idle/usable.
-             */
             function getPaddleChampionHuman(st) {
                 let best = null;
                 for (const d of st.defenders) {
@@ -1908,9 +1992,6 @@
                 return best;
             }
 
-            /**
-             * Computes current Arkanoid paddle geometry (`active`, `champion`, `yNorm`, `heightNorm`).
-             */
             function getPaddleState(st) {
                 const champion = getPaddleChampionHuman(st);
                 if (!champion) {
@@ -1959,9 +2040,7 @@
                     }
 
                     for (const h of w.holes) {
-                        if (!h.isPatching && h.assignedDefenderId === null && !h.queued) {
-                            h.cost = computeHoleCost(h.currentSizeNorm, i);
-                        }
+                        h.cost = computeHoleCost(h.logicalSizeNorm, i);
                     }
                 }
             }
@@ -1975,6 +2054,9 @@
                 }
             }
 
+            /**
+             * Neighbor-gap clamping strictly uses canonical `logicalSizeNorm`.
+             */
             function getMaxAllowedHoleSizeAt(wall, yNorm, excludeHoleId = null) {
                 const topRoom = yNorm - ARENA_EDGE_MARGIN_NORM;
                 const botRoom = (1 - ARENA_EDGE_MARGIN_NORM) - yNorm;
@@ -1983,7 +2065,7 @@
                 for (const other of wall.holes) {
                     if (other.id === excludeHoleId) continue;
                     const dist = Math.abs(yNorm - other.yNorm);
-                    const availHalf = dist - other.currentSizeNorm * 0.5 - HOLE_NEIGHBOR_GAP_NORM;
+                    const availHalf = dist - other.logicalSizeNorm * 0.5 - HOLE_NEIGHBOR_GAP_NORM;
                     if (availHalf < maxHalf) {
                         maxHalf = availHalf;
                     }
@@ -2008,17 +2090,10 @@
                         id: st.nextId++,
                         wallId: wall.id,
                         yNorm: clampedY,
+                        logicalSizeNorm: actualSize,
                         currentSizeNorm: actualSize,
-                        patchStartSizeNorm: actualSize,
-                        patchDuration: HUMAN_BASE_PATCH_TIME,
                         cost: computeHoleCost(actualSize, wallIdx),
-                        paidCost: 0,
-                        assignedDefenderId: null,
-                        queued: false,
-                        queuedOrder: 0,
-                        queuedDesiredType: 'any',
-                        isPatching: false,
-                        patchProgress: 0,
+                        queueTickets: [],
                         breachHits: 0,
                         foothold: null,
                         spawnFlash: 1.0
@@ -2029,16 +2104,15 @@
 
                 if (typeof opts.targetYNorm === 'number') {
                     const aligned = wall.holes.find(
-                        (h) => Math.abs(h.yNorm - opts.targetYNorm) <= h.currentSizeNorm * 0.5 + HOLE_NEIGHBOR_GAP_NORM + 0.025
+                        (h) => Math.abs(h.yNorm - opts.targetYNorm) <= h.logicalSizeNorm * 0.5 + HOLE_NEIGHBOR_GAP_NORM + 0.025
                     );
-                    if (aligned && !aligned.isPatching) {
+                    if (aligned && getActivePatchersOnHole(st, aligned.id).length === 0) {
                         const cap = getMaxAllowedHoleSizeAt(wall, aligned.yNorm, aligned.id);
-                        const grown = Math.min(cap, aligned.currentSizeNorm + 0.045);
-                        if (grown > aligned.currentSizeNorm) {
-                            aligned.currentSizeNorm = grown;
-                            if (aligned.assignedDefenderId === null && !aligned.queued) {
-                                aligned.cost = computeHoleCost(aligned.currentSizeNorm, wallIdx);
-                            }
+                        const grown = Math.min(cap, aligned.logicalSizeNorm + 0.045);
+                        if (grown > aligned.logicalSizeNorm) {
+                            aligned.logicalSizeNorm = grown;
+                            aligned.cost = computeHoleCost(aligned.logicalSizeNorm, wallIdx);
+                            recomputeHoleCurrentSize(st, aligned);
                         }
                         aligned.spawnFlash = 1.0;
                         return { hole: aligned, wasWidened: true };
@@ -2057,16 +2131,15 @@
                 }
 
                 const unpatched = wall.holes
-                    .filter((h) => !h.isPatching)
-                    .sort((a, b) => a.currentSizeNorm - b.currentSizeNorm);
+                    .filter((h) => getActivePatchersOnHole(st, h.id).length === 0)
+                    .sort((a, b) => a.logicalSizeNorm - b.logicalSizeNorm);
 
                 for (const h of unpatched) {
                     const cap = getMaxAllowedHoleSizeAt(wall, h.yNorm, h.id);
-                    if (cap > h.currentSizeNorm + 0.004) {
-                        h.currentSizeNorm = Math.min(cap, h.currentSizeNorm + 0.035);
-                        if (h.assignedDefenderId === null && !h.queued) {
-                            h.cost = computeHoleCost(h.currentSizeNorm, wallIdx);
-                        }
+                    if (cap > h.logicalSizeNorm + 0.004) {
+                        h.logicalSizeNorm = Math.min(cap, h.logicalSizeNorm + 0.035);
+                        h.cost = computeHoleCost(h.logicalSizeNorm, wallIdx);
+                        recomputeHoleCurrentSize(st, h);
                         h.spawnFlash = 1.0;
                         return { hole: h, wasWidened: true };
                     }
@@ -2117,6 +2190,8 @@
                     weldSfxTimer: 0,
                     targetWallId: null,
                     targetHoleId: null,
+                    patchProgress: 0,
+                    patchDuration: 0,
                     paidCost: 0,
                     bobPhase: Math.random() * Math.PI * 2,
                     trail: []
@@ -2181,7 +2256,7 @@
             }
 
             /* =========================================================================
-             * 7. DISPATCHING, GLOBAL TYPE-AWARE FIFO QUEUE & PURCHASES
+             * 7. MULTI-ACTOR DISPATCH, TICKET QUEUE & PURCHASES
              * ========================================================================= */
             function resolveDesiredFilter(isAltClick) {
                 if (!isAltClick) {
@@ -2195,10 +2270,40 @@
             }
 
             /**
-             * Selects an idle defender. Burned-out Humans are automatically excluded (`state !== 'idle'`).
-             * Among multiple idle Humans (when not in `nearest` mode), prefers healthier engineers first
-             * so fatigued engineers naturally rest at Base!
+             * Evaluates the effective desired unit type for clicking a specific hole,
+             * enforcing the Max-1-Human concurrency limit and mode fallback rules.
+             * Returns `{ ok: true, desiredType }` or `{ ok: false, reason }`.
              */
+            function resolveEffectiveDesiredTypeForHole(st, hole, isAltClick) {
+                let desiredType = resolveDesiredFilter(isAltClick);
+                const humanClaimed = holeHasHumanClaim(st, hole);
+                const ownsAi = st.defenders.some((d) => d.type === 'ai');
+                const ownsHuman = st.defenders.some((d) => d.type === 'human');
+
+                if (humanClaimed) {
+                    if (desiredType === 'human') {
+                        return { ok: false, reason: 'MAX 1 HUMAN' };
+                    }
+                    if (desiredType === 'any') {
+                        // human_first or nearest mode: automatically fall back to AI Bot if owned
+                        if (ownsAi) {
+                            desiredType = 'ai';
+                        } else {
+                            return { ok: false, reason: 'MAX 1 HUMAN' };
+                        }
+                    }
+                }
+
+                if (desiredType === 'ai' && !ownsAi) {
+                    return { ok: false, reason: 'NO AI BOT OWNED!' };
+                }
+                if (desiredType === 'human' && !ownsHuman) {
+                    return { ok: false, reason: 'NO HUMAN OWNED!' };
+                }
+
+                return { ok: true, desiredType };
+            }
+
             function pickIdleDefender(st, wallXNorm, holeYNorm, filterType, isAltClick = false) {
                 const idle = st.defenders.filter(
                     (d) => d.state === 'idle' && (filterType === 'any' || d.type === filterType)
@@ -2250,16 +2355,14 @@
                 return { defender: matchingBusy[0], queued: true };
             }
 
-            function assignDefenderToHole(defender, wall, hole) {
-                hole.assignedDefenderId = defender.id;
-                hole.queued = false;
-                hole.queuedOrder = 0;
+            function assignDefenderToHole(defender, wall, hole, paidCost = 0) {
                 defender.state = 'moving';
                 defender.targetWallId = wall.id;
                 defender.targetHoleId = hole.id;
-                defender.paidCost = hole.paidCost || 0;
+                defender.patchProgress = 0;
+                defender.patchDuration = 0;
+                defender.paidCost = paidCost;
                 defender.weldSfxTimer = 0;
-                hole.paidCost = 0;
                 rosterDirty = true;
             }
 
@@ -2268,24 +2371,57 @@
                 else audio.playHumanDispatch();
             }
 
+            /**
+             * Claims the oldest eligible queued ticket across all holes for an idle defender.
+             * Prevents a Human from claiming an `'any'` ticket on a hole that already has a Human claim.
+             */
             function tryClaimQueuedJob(st, defender) {
                 if (defender.state !== 'idle') return false;
                 let bestWall = null;
                 let bestHole = null;
+                let bestTicketIdx = -1;
+                let bestOrder = Infinity;
 
                 for (const wall of st.walls) {
                     for (const hole of wall.holes) {
-                        if (!hole.queued || hole.assignedDefenderId !== null) continue;
-                        if (hole.queuedDesiredType !== 'any' && hole.queuedDesiredType !== defender.type) continue;
-                        if (!bestHole || hole.queuedOrder < bestHole.queuedOrder) {
-                            bestHole = hole;
-                            bestWall = wall;
+                        if (!hole.queueTickets || hole.queueTickets.length === 0) continue;
+
+                        const humanClaimed = defender.type === 'human' ? holeHasHumanClaim(st, hole) : false;
+
+                        for (let ti = 0; ti < hole.queueTickets.length; ti++) {
+                            const ticket = hole.queueTickets[ti];
+                            let eligible = false;
+
+                            if (ticket.desiredType === defender.type) {
+                                if (defender.type === 'human') {
+                                    // A 'human' ticket itself counts in holeHasHumanClaim; verify no active Human is already moving/patching
+                                    const activeHuman = st.defenders.some(
+                                        (d) =>
+                                            d.type === 'human' &&
+                                            (d.state === 'moving' || d.state === 'patching') &&
+                                            d.targetHoleId === hole.id
+                                    );
+                                    eligible = !activeHuman;
+                                } else {
+                                    eligible = true;
+                                }
+                            } else if (ticket.desiredType === 'any') {
+                                eligible = !(defender.type === 'human' && humanClaimed);
+                            }
+
+                            if (eligible && ticket.order < bestOrder) {
+                                bestOrder = ticket.order;
+                                bestWall = wall;
+                                bestHole = hole;
+                                bestTicketIdx = ti;
+                            }
                         }
                     }
                 }
 
-                if (bestWall && bestHole) {
-                    assignDefenderToHole(defender, bestWall, bestHole);
+                if (bestWall && bestHole && bestTicketIdx !== -1) {
+                    const [claimedTicket] = bestHole.queueTickets.splice(bestTicketIdx, 1);
+                    assignDefenderToHole(defender, bestWall, bestHole, claimedTicket.paidCost);
                     playDefenderDispatchSfx(defender);
                     const col = defender.type === 'ai' ? '#c77dff' : '#39ff14';
                     spawnRingNorm(st, bestWall.xNorm, bestHole.yNorm, col, 28, 0.3);
@@ -2315,7 +2451,8 @@
 
                     for (const hole of wall.holes) {
                         const hy = normToPxY(hole.yNorm);
-                        const halfH = Math.max(20, (hole.currentSizeNorm * r.height) * 0.5 + 10);
+                        const hitSize = Math.max(hole.logicalSizeNorm, hole.currentSizeNorm);
+                        const halfH = Math.max(20, (hitSize * r.height) * 0.5 + 10);
                         const dy = Math.abs(py - hy);
                         if (dy <= halfH) {
                             const d = Math.hypot(dx, dy);
@@ -2336,53 +2473,40 @@
 
                 const { wall, hole } = hit;
 
-                // Right-clicking cancels a queued job & refunds 100%
-                if (hole.queued && hole.assignedDefenderId === null) {
-                    if (isAltClick) {
-                        const refunded = hole.paidCost;
-                        hole.paidCost = 0;
-                        hole.queued = false;
-                        hole.queuedOrder = 0;
-                        hole.queuedDesiredType = 'any';
-                        hole.cost = computeHoleCost(hole.currentSizeNorm, wall.index);
-                        audio.playCancel();
-                        refundEscrow(state, refunded, wall.xNorm, hole.yNorm, 'CANCELED');
-                        syncHUD(true);
-                        return;
-                    }
-                    audio.playError();
-                    addFloatingTextNorm(state, wall.xNorm, hole.yNorm - 0.03, 'R-CLICK TO CANCEL', '#fee440');
+                // Right-clicking cancels the latest queued ticket on this hole & refunds its paidCost
+                if (isAltClick && hole.queueTickets.length > 0) {
+                    const canceled = hole.queueTickets.pop();
+                    audio.playCancel();
+                    refundEscrow(state, canceled.paidCost, wall.xNorm, hole.yNorm, 'CANCELED');
+                    syncHUD(true);
                     return;
                 }
 
-                if (hole.assignedDefenderId !== null) {
+                // Enforce Concurrency Limits & Mode Fallbacks
+                const resolved = resolveEffectiveDesiredTypeForHole(state, hole, isAltClick);
+                if (!resolved.ok) {
                     audio.playError();
-                    addFloatingTextNorm(state, wall.xNorm, hole.yNorm - 0.03, 'UNIT ASSIGNED', '#00bbf9');
+                    addFloatingTextNorm(state, wall.xNorm, hole.yNorm - 0.03, resolved.reason, '#ffbe0b');
                     return;
                 }
 
-                const desiredType = resolveDesiredFilter(isAltClick);
+                const desiredType = resolved.desiredType;
 
-                if (desiredType !== 'any' && !state.defenders.some((d) => d.type === desiredType)) {
+                // Compute fix cost on click from canonical hole.logicalSizeNorm
+                const cost = computeHoleCost(hole.logicalSizeNorm, wall.index);
+                hole.cost = cost;
+
+                if (state.money < cost) {
                     audio.playError();
-                    const unitName = desiredType === 'ai' ? 'AI BOT' : 'HUMAN';
-                    addFloatingTextNorm(state, wall.xNorm, hole.yNorm - 0.03, `NO ${unitName} OWNED!`, '#ffbe0b');
+                    addFloatingTextNorm(state, wall.xNorm, hole.yNorm - 0.03, `NEED $${cost}!`, '#ff1e56');
                     return;
                 }
 
-                if (state.money < hole.cost) {
-                    audio.playError();
-                    addFloatingTextNorm(state, wall.xNorm, hole.yNorm - 0.03, `NEED $${hole.cost}!`, '#ff1e56');
-                    return;
-                }
-
-                const cost = hole.cost;
                 state.money -= cost;
-                hole.paidCost = cost;
 
                 const responder = pickIdleDefender(state, wall.xNorm, hole.yNorm, desiredType, isAltClick);
                 if (responder) {
-                    assignDefenderToHole(responder, wall, hole);
+                    assignDefenderToHole(responder, wall, hole, cost);
                     playDefenderDispatchSfx(responder);
                     const col = responder.type === 'ai' ? '#c77dff' : '#39ff14';
                     spawnRingNorm(state, wall.xNorm, hole.yNorm, col, 32, 0.34);
@@ -2395,9 +2519,12 @@
                         col
                     );
                 } else {
-                    hole.queued = true;
-                    hole.queuedOrder = state.queueSeq++;
-                    hole.queuedDesiredType = desiredType;
+                    hole.queueTickets.push({
+                        id: state.nextId++,
+                        order: state.queueSeq++,
+                        desiredType,
+                        paidCost: cost
+                    });
                     audio.playQueue();
                     spawnRingNorm(state, wall.xNorm, hole.yNorm, '#fee440', 34, 0.38);
                     const tag = desiredType === 'any' ? 'QUEUED' : `QUEUED (${desiredType.toUpperCase()})`;
@@ -2427,7 +2554,7 @@
                 spawnParticlesNorm(state, def.xNorm, def.yNorm, col, 16, 50, 150);
                 triggerAlert(
                     type === 'ai'
-                        ? `${def.label} ONLINE — TIRELESS 2× SPEED RISKY HOTFIXES`
+                        ? `${def.label} ONLINE — TIRELESS STACKABLE 2× SPEED HOTFIXES`
                         : `${def.label} ONLINE — RELIABLE WELDS + CORE SHIELD`,
                     type === 'ai' ? 'violet' : 'cyan'
                 );
@@ -2608,11 +2735,6 @@
                 spawnRingNorm(st, startXNorm, hole.yNorm, '#ff6b00', 18, 0.22);
             }
 
-            /**
-             * Redirects a ball after breaching a wall.
-             * On the innermost firewall, aims along a crisp threat trajectory across the Core zone
-             * (preserving vertical variation so the Arkanoid Paddle must actively move up & down to catch it!).
-             */
             function redirectBallAfterBreach(st, ball, breachedWallIdx) {
                 const nextWall = st.walls[breachedWallIdx + 1];
                 const r = getArenaRect();
@@ -2636,7 +2758,6 @@
                     ball.vxNorm = (Math.cos(finalAngle) * ball.speedPx) / Math.max(1, r.width);
                     ball.vyNorm = (Math.sin(finalAngle) * ball.speedPx) / Math.max(1, r.height);
                 } else {
-                    // Cleared innermost firewall -> guarantee guaranteed hit on Protected Core at varied Y
                     const corePxX = normToPxX(CORE_X_NORM);
                     const jitterY = (Math.random() - 0.5) * 0.22;
                     const targetYNorm = Math.max(0.10, Math.min(0.90, ball.yNorm * 0.78 + 0.5 * 0.22 + jitterY));
@@ -2785,13 +2906,35 @@
             }
 
             /* =========================================================================
-             * 9. PATCH COMPLETION, BURNOUT ABORT & AI GAMBLE RESOLUTION
+             * 9. MULTIPLICATIVE CLOSURE, COST FORFEITURE & BURNOUT RESOLUTION
              * ========================================================================= */
+
+            /**
+             * Full Closure (M = 0) & Abort/Forfeit Rule:
+             * Removes the sealed hole, clears all remaining queueTickets without refund,
+             * and immediately aborts & returns ALL defenders targeting `hole.id` without
+             * refunding `paidCost` (a co-working Human keeps their remaining HP intact).
+             */
             function sealHoleCleanly(st, wall, hole, byType) {
-                if (hole.queued && hole.paidCost > 0) {
-                    refundEscrow(st, hole.paidCost, wall.xNorm, hole.yNorm);
-                    hole.paidCost = 0;
+                // Forfeit all remaining queued tickets (no refund)
+                for (const t of hole.queueTickets) {
+                    t.paidCost = 0;
                 }
+                hole.queueTickets.length = 0;
+
+                // Abort & return all defenders targeting this hole (no refund)
+                for (const d of st.defenders) {
+                    if ((d.state === 'moving' || d.state === 'patching') && d.targetHoleId === hole.id) {
+                        d.paidCost = 0;
+                        d.patchProgress = 0;
+                        d.patchDuration = 0;
+                        d.targetWallId = null;
+                        d.targetHoleId = null;
+                        d.state = 'returning';
+                    }
+                }
+                rosterDirty = true;
+
                 if (hole.foothold) {
                     st.shellsCleared += 1;
                     spawnParticlesNorm(st, wall.xNorm, hole.yNorm, '#ff6b00', 14, 50, 170);
@@ -2826,27 +2969,32 @@
             }
 
             /**
-             * Aborts a Human Engineer's active weld when their health hits 0% (Burnout):
-             * Preserves whatever partial weld shrinkage they already achieved, recalculates
-             * the remaining gap's cost fairly, and sends the Human home into BURNOUT lockout.
+             * Confirmed Invariants #1 & #2 — Mid-Weld Human Burnout:
+             * 1) Do NOT refund `paidCost`; recompute `hole.cost` in full from remaining `hole.logicalSizeNorm`.
+             * 2) Clamp `hole.logicalSizeNorm` using `Math.max(MIN_HOLE_NORM * 0.75, hole.logicalSizeNorm * (1 - def.patchProgress))`
+             *    while leaving any co-working AI bots completely undisturbed on the hole.
              */
             function triggerMidWeldBurnout(st, defender, wall, hole) {
                 defender.hp = 0;
                 st.humanBurnouts += 1;
 
                 const wallIdx = st.walls.indexOf(wall);
-                const remainingSize = Math.max(MIN_HOLE_NORM * 0.75, hole.currentSizeNorm);
-                hole.currentSizeNorm = remainingSize;
-                hole.patchStartSizeNorm = remainingSize;
-                hole.cost = computeHoleCost(remainingSize, wallIdx);
-                hole.assignedDefenderId = null;
-                hole.isPatching = false;
-                hole.patchProgress = 0;
+                hole.logicalSizeNorm = Math.max(
+                    MIN_HOLE_NORM * 0.75,
+                    hole.logicalSizeNorm * (1 - defender.patchProgress)
+                );
+                hole.cost = computeHoleCost(hole.logicalSizeNorm, wallIdx);
 
+                // Zero paidCost (no refund) & transition ONLY this Human to returning_burnout
+                defender.paidCost = 0;
+                defender.patchProgress = 0;
+                defender.patchDuration = 0;
                 defender.state = 'returning_burnout';
                 defender.targetWallId = null;
                 defender.targetHoleId = null;
                 rosterDirty = true;
+
+                recomputeHoleCurrentSize(st, hole);
 
                 audio.playHumanBurnout();
                 st.screenShake = Math.max(st.screenShake, 5);
@@ -2862,37 +3010,49 @@
                 triggerAlert(`${defender.label} BURNED OUT MID-WELD — RETURNING TO RECHARGE!`, 'amber');
             }
 
-            function resolveAiWeld(st, wall, hole) {
+            /**
+             * Multiplicative AI Weld Resolution (25% M=0, 50% M=0.5, 25% M=1.4):
+             * Applies multiplier directly to `hole.logicalSizeNorm` and transitions ONLY the
+             * finishing bot to `'returning'` (unless M=0, which calls `sealHoleCleanly`).
+             */
+            function resolveAiWeld(st, defender, wall, hole) {
                 const roll = Math.random();
                 const wallIdx = st.walls.indexOf(wall);
 
                 if (roll < 0.25) {
+                    // M = 0: Clean seal (aborts & forfeits all co-workers + tickets)
                     sealHoleCleanly(st, wall, hole, 'ai');
-                } else if (roll < 0.75) {
-                    const newSize = Math.max(MIN_HOLE_NORM * 0.8, hole.patchStartSizeNorm * 0.5);
-                    hole.currentSizeNorm = newSize;
-                    hole.patchStartSizeNorm = newSize;
-                    hole.cost = computeHoleCost(newSize, wallIdx);
-                    hole.assignedDefenderId = null;
-                    hole.isPatching = false;
-                    hole.patchProgress = 0;
+                    return;
+                }
+
+                // Transition ONLY the finishing bot to 'returning'
+                defender.paidCost = 0;
+                defender.patchProgress = 0;
+                defender.patchDuration = 0;
+                defender.state = 'returning';
+                defender.targetWallId = null;
+                defender.targetHoleId = null;
+                rosterDirty = true;
+
+                if (roll < 0.75) {
+                    // M = 0.5: Partial closure
+                    hole.logicalSizeNorm = Math.max(MIN_HOLE_NORM * 0.8, hole.logicalSizeNorm * 0.5);
+                    hole.cost = computeHoleCost(hole.logicalSizeNorm, wallIdx);
+                    recomputeHoleCurrentSize(st, hole);
 
                     audio.playAiPartial();
                     spawnRingNorm(st, wall.xNorm, hole.yNorm, '#fee440', 36, 0.4);
                     spawnParticlesNorm(st, wall.xNorm, hole.yNorm, '#fee440', 12, 40, 130);
                     addFloatingTextNorm(st, wall.xNorm, hole.yNorm - 0.03, 'AI PARTIAL -50%', '#fee440');
                 } else {
+                    // M = 1.4: Regression
                     const maxSafe = getMaxAllowedHoleSizeAt(wall, hole.yNorm, hole.id);
-                    const regressedSize = Math.max(
-                        hole.patchStartSizeNorm,
-                        Math.min(maxSafe, hole.patchStartSizeNorm * 1.4)
+                    hole.logicalSizeNorm = Math.max(
+                        hole.logicalSizeNorm,
+                        Math.min(maxSafe, hole.logicalSizeNorm * 1.4)
                     );
-                    hole.currentSizeNorm = regressedSize;
-                    hole.patchStartSizeNorm = regressedSize;
-                    hole.cost = computeHoleCost(regressedSize, wallIdx);
-                    hole.assignedDefenderId = null;
-                    hole.isPatching = false;
-                    hole.patchProgress = 0;
+                    hole.cost = computeHoleCost(hole.logicalSizeNorm, wallIdx);
+                    recomputeHoleCurrentSize(st, hole);
                     hole.spawnFlash = 0.9;
                     st.aiRegressions += 1;
 
@@ -2950,11 +3110,11 @@
                     if (wall.flash > 0) wall.flash = Math.max(0, wall.flash - dt * 2.0);
                 }
 
-                // 2. Economy
+                // 2. Economy (hole drain applies to holes with zero active patchers)
                 let unpatchedHoles = 0;
                 for (const w of state.walls) {
                     for (const h of w.holes) {
-                        if (!h.isPatching) unpatchedHoles += 1;
+                        if (getActivePatchersOnHole(state, h.id).length === 0) unpatchedHoles += 1;
                     }
                 }
                 const extraWalls = Math.max(0, state.walls.length - 2);
@@ -3065,22 +3225,20 @@
                     state.cveTimer = state.cfg.cveCadence;
                 }
 
-                // 7. Holes: Neighbor-Clamped Growth & Foothold Mini-Turrets
+                // 7. Holes: Passive Growth ONLY when zero units are actively 'patching', plus Foothold Turrets
                 for (let wi = 0; wi < state.walls.length; wi++) {
                     const wall = state.walls[wi];
                     for (const hole of wall.holes) {
                         if (hole.spawnFlash > 0) hole.spawnFlash = Math.max(0, hole.spawnFlash - dt * 1.6);
 
-                        if (!hole.isPatching) {
+                        if (getActivePatchersOnHole(state, hole.id).length === 0) {
                             const cap = getMaxAllowedHoleSizeAt(wall, hole.yNorm, hole.id);
-                            if (hole.currentSizeNorm < cap) {
-                                hole.currentSizeNorm = Math.min(
+                            if (hole.logicalSizeNorm < cap) {
+                                hole.logicalSizeNorm = Math.min(
                                     cap,
-                                    hole.currentSizeNorm + state.cfg.holeGrowthNorm * dt
+                                    hole.logicalSizeNorm + state.cfg.holeGrowthNorm * dt
                                 );
-                                if (hole.assignedDefenderId === null && !hole.queued) {
-                                    hole.cost = computeHoleCost(hole.currentSizeNorm, wi);
-                                }
+                                hole.cost = computeHoleCost(hole.logicalSizeNorm, wi);
                             }
                         }
 
@@ -3098,7 +3256,7 @@
                     }
                 }
 
-                // 8. Defenders: Recovery at Base, Scaled Welds, Distinct Weld SFX & Burnout
+                // 8. Defenders: Recovery at Base, Multi-Actor Fan-Out, Individual Scaled Welds & Burnout
                 const arena = getArenaRect();
                 const baseSpeedPx = Math.max(265, arena.width * 0.30);
                 const humanDrainPerSec = getHumanWeldDrainRate(state);
@@ -3108,7 +3266,7 @@
                     def.bobPhase += dt * 4.2;
                     const unitSpeedPx = def.type === 'ai' ? baseSpeedPx * 1.22 : baseSpeedPx;
 
-                    // A. Burned-Out Rest State at Home Base (Continuous Recovery up to 100%)
+                    // A. Burned-Out Rest State at Home Base
                     if (def.state === 'burned_out') {
                         def.xNorm += (HOME_BASE_X_NORM - def.xNorm) * Math.min(1, dt * 10);
                         def.yNorm += (def.homeYNorm - def.yNorm) * Math.min(1, dt * 10);
@@ -3126,7 +3284,7 @@
                         continue;
                     }
 
-                    // B. Idle State at Home Base (Continuous Recovery up to 100%)
+                    // B. Idle State at Home Base
                     if (def.state === 'idle') {
                         def.xNorm += (HOME_BASE_X_NORM - def.xNorm) * Math.min(1, dt * 10);
                         def.yNorm += (def.homeYNorm - def.yNorm) * Math.min(1, dt * 10);
@@ -3140,7 +3298,7 @@
                         continue;
                     }
 
-                    // C. Returning Home (Normal RTB or Returning from Mid-Weld Burnout)
+                    // C. Returning Home
                     if (def.state === 'returning' || def.state === 'returning_burnout') {
                         const isBurnoutTrip = def.state === 'returning_burnout';
                         const dxPx = (HOME_BASE_X_NORM - def.xNorm) * arena.width;
@@ -3173,11 +3331,11 @@
                     const wall = state.walls.find((w) => w.id === def.targetWallId);
                     const hole = wall ? wall.holes.find((h) => h.id === def.targetHoleId) : null;
 
+                    // Missing-hole fallback: Do NOT refund paidCost (cost forfeiture on sealed hole)
                     if (!wall || !hole) {
-                        if (def.paidCost > 0) {
-                            refundEscrow(state, def.paidCost, def.xNorm, def.yNorm);
-                            def.paidCost = 0;
-                        }
+                        def.paidCost = 0;
+                        def.patchProgress = 0;
+                        def.patchDuration = 0;
                         def.state = 'returning';
                         def.targetWallId = null;
                         def.targetHoleId = null;
@@ -3186,7 +3344,7 @@
                     }
 
                     const targetXNorm = wall.xNorm + 0.02;
-                    const targetYNorm = hole.yNorm;
+                    const targetYNorm = getHoleFanOutYNorm(state, hole, def.id);
 
                     if (def.state === 'moving') {
                         const dxPx = (targetXNorm - def.xNorm) * arena.width;
@@ -3198,12 +3356,10 @@
                             def.xNorm = targetXNorm;
                             def.yNorm = targetYNorm;
                             def.state = 'patching';
-                            def.paidCost = 0;
-                            def.weldSfxTimer = 0; // Trigger first weld audio tick immediately
-                            hole.isPatching = true;
-                            hole.patchProgress = 0;
-                            hole.patchStartSizeNorm = hole.currentSizeNorm;
-                            hole.patchDuration = computeScaledWeldDuration(hole.patchStartSizeNorm, def.type);
+                            def.patchProgress = 0;
+                            // Compute this unit's patchDuration from hole.logicalSizeNorm at arrival
+                            def.patchDuration = computeScaledWeldDuration(hole.logicalSizeNorm, def.type);
+                            def.weldSfxTimer = 0;
                             rosterDirty = true;
                         } else {
                             def.xNorm += ((dxPx / distPx) * stepPx) / Math.max(1, arena.width);
@@ -3213,71 +3369,60 @@
                         }
                     } else if (def.state === 'patching') {
                         def.xNorm = targetXNorm;
-                        def.yNorm = targetYNorm;
+                        def.yNorm += (targetYNorm - def.yNorm) * Math.min(1, dt * 16);
 
                         // Distinct Welding Audio Loops (Human Plasma Torch vs AI Neural Stream)
                         def.weldSfxTimer -= dt;
                         if (def.weldSfxTimer <= 0) {
                             if (def.type === 'human') {
-                                audio.playHumanWeldTick(hole.patchProgress);
+                                audio.playHumanWeldTick(def.patchProgress);
                                 def.weldSfxTimer = HUMAN_WELD_SFX_INTERVAL;
                             } else {
-                                audio.playAiWeldTick(hole.patchProgress);
+                                audio.playAiWeldTick(def.patchProgress);
                                 def.weldSfxTimer = AI_WELD_SFX_INTERVAL;
                             }
                         }
 
-                        const weldDuration = Math.max(0.4, hole.patchDuration || HUMAN_BASE_PATCH_TIME);
+                        const weldDuration = Math.max(0.4, def.patchDuration || HUMAN_BASE_PATCH_TIME);
 
-                        // Human Engineer Stamina Drain (Proportional to weld duration at 1/3 recovery * diffScale)
+                        // Human Engineer Stamina Drain
                         if (def.type === 'human') {
                             const hpNeededThisStep = humanDrainPerSec * dt;
                             if (def.hp <= hpNeededThisStep) {
-                                // Advance partial weld for the fraction of step before hitting 0 HP, then abort!
                                 const partialDt = def.hp / Math.max(0.001, humanDrainPerSec);
-                                hole.patchProgress = Math.min(0.98, hole.patchProgress + partialDt / weldDuration);
-                                hole.currentSizeNorm = Math.max(
-                                    MIN_HOLE_NORM * 0.75,
-                                    hole.patchStartSizeNorm * (1 - hole.patchProgress)
-                                );
+                                def.patchProgress = Math.min(0.98, def.patchProgress + partialDt / weldDuration);
                                 triggerMidWeldBurnout(state, def, wall, hole);
                                 continue;
                             }
                             def.hp -= hpNeededThisStep;
                         }
 
-                        hole.patchProgress = Math.min(1, hole.patchProgress + dt / weldDuration);
+                        def.patchProgress = Math.min(1, def.patchProgress + dt / weldDuration);
 
-                        if (def.type === 'human') {
-                            hole.currentSizeNorm = Math.max(0, hole.patchStartSizeNorm * (1 - hole.patchProgress));
-                        } else {
-                            const jitter = Math.sin(state.elapsed * 28) * 0.004;
-                            hole.currentSizeNorm = Math.max(
-                                0.018,
-                                hole.patchStartSizeNorm * (1 - hole.patchProgress * 0.5) + jitter
-                            );
-                        }
-
-                        if (Math.random() < 0.4) {
+                        if (Math.random() < 0.36) {
                             const sparkCol = def.type === 'ai' ? '#c77dff' : '#39ff14';
-                            spawnParticlesNorm(state, wall.xNorm, hole.yNorm, sparkCol, 1, 25, 85);
+                            spawnParticlesNorm(state, wall.xNorm, targetYNorm, sparkCol, 1, 25, 85);
                         }
 
-                        if (hole.patchProgress >= 1) {
+                        if (def.patchProgress >= 1) {
                             if (def.type === 'human') {
+                                // Human finishes cleanly (M = 0) -> aborts & forfeits co-workers + tickets
                                 sealHoleCleanly(state, wall, hole, 'human');
                             } else {
-                                resolveAiWeld(state, wall, hole);
+                                resolveAiWeld(state, def, wall, hole);
                             }
-                            def.state = 'returning';
-                            def.targetWallId = null;
-                            def.targetHoleId = null;
-                            rosterDirty = true;
                         }
                     }
                 }
 
-                // 9. Balls: Swept Wall Collisions, Arkanoid Paddle Intercept & Core Breach
+                // Recompute live collision & visual apertures (`hole.currentSizeNorm`) for all holes
+                for (const wall of state.walls) {
+                    for (const hole of wall.holes) {
+                        recomputeHoleCurrentSize(state, hole);
+                    }
+                }
+
+                // 9. Balls: Swept Wall Collisions (against live `hole.currentSizeNorm`), Paddle Intercept & Core Breach
                 const ballRadiusNormY = Math.max(4.5, canvasH * 0.01) / Math.max(1, arena.height);
 
                 for (let i = state.balls.length - 1; i >= 0; i--) {
@@ -3366,7 +3511,7 @@
 
                     if (destroyed) continue;
 
-                    // Arkanoid Manual Intercept Paddle Swept Collision Check (re-evaluated live per ball!)
+                    // Arkanoid Manual Intercept Paddle Swept Collision Check
                     if (!b.passedPaddle && b.prevXNorm <= PADDLE_X_NORM && b.xNorm >= PADDLE_X_NORM) {
                         b.passedPaddle = true;
                         const pad = getPaddleState(state);
@@ -3377,7 +3522,6 @@
                             const halfH = pad.heightNorm * 0.5 + ballRadiusNormY * 0.75;
 
                             if (Math.abs(crossYNorm - pad.yNorm) <= halfH) {
-                                // MANUAL SAVE! Vaporize projectile & apply -90% of remaining HP to champion Human
                                 state.shotsBlocked += 1;
                                 state.manualSaves += 1;
                                 state.paddleFlash = 1.0;
@@ -3424,7 +3568,6 @@
 
                 pointer.hovered = pointer.active ? findHoleAtPointer(state, pointer.px, pointer.py) : null;
 
-                // Refresh roster HP percentages periodically (4 Hz) or immediately when state changes
                 rosterSyncAccum += dt;
                 if (rosterSyncAccum >= 0.25) {
                     rosterSyncAccum = 0;
@@ -3506,7 +3649,7 @@
             }
 
             /* =========================================================================
-             * 11. CANVAS RENDERER (Retro Arcade Neon + Paddle + Health Bars)
+             * 11. CANVAS RENDERER (Multi-Actor Fan-Out, Badges, Paddle & Health Bars)
              * ========================================================================= */
             function render() {
                 ctx.save();
@@ -3528,10 +3671,10 @@
 
                 drawHomeBasePaddleAndCore(state, r);
                 drawWallsAndHoles(state, r);
-                drawHoverDispatchPreview(state, r);
-                drawAttacker(state, r);
-                drawDefenders(state, r);
-                drawBalls(state, r);
+                drawHoverDispatchPreview(state);
+                drawAttacker(state);
+                drawDefenders(state);
+                drawBalls(state);
                 drawEffects(state);
 
                 ctx.restore();
@@ -3572,7 +3715,6 @@
                 const pad = getPaddleState(st);
 
                 ctx.save();
-                // 1. Home Base staging line + docking rings
                 ctx.strokeStyle = 'rgba(0, 245, 212, 0.2)';
                 ctx.setLineDash([4, 6]);
                 ctx.lineWidth = 1.4;
@@ -3601,7 +3743,6 @@
                 ctx.textAlign = 'center';
                 ctx.fillText('BASE', homeX, r.top - 10);
 
-                // 2. Arkanoid Intercept Paddle Rail & Energy Bar
                 ctx.strokeStyle = pad.active ? 'rgba(0, 245, 212, 0.16)' : 'rgba(255, 30, 86, 0.14)';
                 ctx.setLineDash([2, 6]);
                 ctx.lineWidth = 1;
@@ -3631,7 +3772,6 @@
                                 ? '#ffbe0b'
                                 : '#ff1e56';
 
-                    // Tether linking healthiest idle Human at Base -> Arkanoid Paddle
                     ctx.save();
                     ctx.strokeStyle = hpPct > 0.5
                         ? 'rgba(0, 245, 212, 0.36)'
@@ -3652,7 +3792,6 @@
                     ctx.setLineDash([]);
                     ctx.restore();
 
-                    // Glowing Arkanoid Capsule Paddle
                     ctx.save();
                     const recoilShift = st.paddleFlash * 4;
                     ctx.fillStyle = '#07222c';
@@ -3665,12 +3804,10 @@
                     ctx.fill();
                     ctx.stroke();
 
-                    // Bright inner energy spine
                     ctx.shadowBlur = 0;
                     ctx.fillStyle = padColor;
                     ctx.fillRect(padX - 1.2 + recoilShift, padCenterY - padHeightPx * 0.42, 2.4, padHeightPx * 0.84);
 
-                    // Tiny % badge above paddle
                     ctx.font = '700 9px "Share Tech Mono", monospace';
                     ctx.fillStyle = padColor;
                     ctx.textAlign = 'center';
@@ -3681,7 +3818,6 @@
                     );
                     ctx.restore();
                 } else {
-                    // Ghosted inactive cursor marker when all Humans are deployed or burned out
                     const ghostY = normToPxY(pad.yNorm);
                     ctx.save();
                     ctx.strokeStyle = 'rgba(255, 30, 86, 0.28)';
@@ -3690,7 +3826,6 @@
                     ctx.restore();
                 }
 
-                // 3. Protected Core glowing barrier
                 const grad = ctx.createLinearGradient(coreX - 20, 0, canvasW, 0);
                 grad.addColorStop(0, 'rgba(0, 245, 212, 0)');
                 grad.addColorStop(0.5, `rgba(0, 245, 212, ${0.16 + pulse * 0.1})`);
@@ -3727,6 +3862,41 @@
                 ctx.restore();
             }
 
+            /**
+             * Formats the concise Multi-Worker Hole Pill Badge:
+             * Examples: `H+2AI 64%`, `3×AI 50%`, `H 42%`, `+$12 · 2Q`, or `$12`.
+             */
+            function formatHolePillBadge(st, hole, workers, patchers) {
+                const qCount = hole.queueTickets.length;
+                const hCount = workers.filter((d) => d.type === 'human').length;
+                const aiCount = workers.filter((d) => d.type === 'ai').length;
+
+                if (workers.length > 0) {
+                    let actorTag = '';
+                    if (hCount > 0 && aiCount > 0) {
+                        actorTag = aiCount === 1 ? 'H+AI' : `H+${aiCount}AI`;
+                    } else if (hCount > 0) {
+                        actorTag = 'H';
+                    } else {
+                        actorTag = aiCount === 1 ? 'AI' : `${aiCount}×AI`;
+                    }
+
+                    if (patchers.length > 0) {
+                        const maxPct = Math.round(
+                            Math.max(...patchers.map((p) => p.patchProgress)) * 100
+                        );
+                        return qCount > 0 ? `${actorTag} ${maxPct}%·${qCount}Q` : `${actorTag} ${maxPct}%`;
+                    }
+                    return qCount > 0 ? `${actorTag} · ${qCount}Q` : actorTag;
+                }
+
+                if (qCount > 0) {
+                    return `+$${hole.cost} · ${qCount}Q`;
+                }
+
+                return `$${hole.cost}`;
+            }
+
             function drawWallsAndHoles(st, r) {
                 const pulse = 0.5 + 0.5 * Math.sin(st.elapsed * 6);
 
@@ -3756,6 +3926,7 @@
                     ctx.fillText(label, wx, r.top - 16.5);
                     ctx.restore();
 
+                    // Render solid wall segments around live `hole.currentSizeNorm` apertures
                     ctx.save();
                     ctx.strokeStyle = wallColor;
                     ctx.shadowColor = wallColor;
@@ -3816,24 +3987,32 @@
 
                         const isHovered = pointer.hovered && pointer.hovered.hole.id === hole.id;
                         const isLocked = wi === 0 && st.attacker.lockedHoleIds.includes(hole.id);
-                        const assignedDef = hole.assignedDefenderId
-                            ? st.defenders.find((d) => d.id === hole.assignedDefenderId)
-                            : null;
+                        const workers = getDefendersTargetingHole(st, hole.id);
+                        const patchers = workers.filter((d) => d.state === 'patching');
+                        const hasHumanWorker = workers.some((d) => d.type === 'human');
+                        const hasAiWorker = workers.some((d) => d.type === 'ai');
+                        const hasQueue = hole.queueTickets.length > 0;
                         const canAfford = st.money >= hole.cost;
 
                         ctx.save();
-                        ctx.fillStyle = hole.isPatching
-                            ? `rgba(57, 255, 20, ${0.16 + pulse * 0.1})`
-                            : hole.queued
+                        ctx.fillStyle = patchers.length > 0
+                            ? (hasHumanWorker
+                                ? `rgba(57, 255, 20, ${0.16 + pulse * 0.1})`
+                                : `rgba(199, 125, 255, ${0.18 + pulse * 0.1})`)
+                            : hasQueue
                                 ? 'rgba(254, 228, 64, 0.2)'
                                 : isLocked
                                     ? `rgba(255, 30, 86, ${0.24 + pulse * 0.14})`
                                     : 'rgba(255, 30, 86, 0.13)';
                         ctx.fillRect(wx - 6, hy - halfPx, 12, openPx);
 
-                        const capColor = assignedDef
-                            ? (assignedDef.type === 'ai' ? '#c77dff' : '#39ff14')
-                            : hole.queued
+                        const capColor = workers.length > 0
+                            ? (hasHumanWorker && hasAiWorker
+                                ? '#00f5d4'
+                                : hasAiWorker
+                                    ? '#c77dff'
+                                    : '#39ff14')
+                            : hasQueue
                                 ? '#fee440'
                                 : isLocked
                                     ? '#ff1e56'
@@ -3885,28 +4064,17 @@
                             ctx.fillText(`${hole.breachHits}/${st.cfg.footholdHits}`, wx, hy - halfPx - 5);
                         }
 
-                        let badgeText = `$${hole.cost}`;
-                        if (hole.isPatching) {
-                            badgeText = `${Math.round(hole.patchProgress * 100)}%`;
-                        } else if (assignedDef) {
-                            badgeText = assignedDef.label;
-                        } else if (hole.queued) {
-                            badgeText = hole.queuedDesiredType === 'ai'
-                                ? 'Q:AI'
-                                : hole.queuedDesiredType === 'human'
-                                    ? 'Q:H'
-                                    : 'QUEUED';
-                        }
+                        const badgeText = formatHolePillBadge(st, hole, workers, patchers);
 
                         ctx.font = '700 10.5px "Share Tech Mono", monospace';
-                        const pillW = Math.max(34, ctx.measureText(badgeText).width + 10);
+                        const pillW = Math.max(36, ctx.measureText(badgeText).width + 10);
                         const pillH = 17;
                         const pillX = wx - pillW * 0.5;
                         const pillY = hy - pillH * 0.5;
 
-                        ctx.fillStyle = assignedDef
-                            ? 'rgba(8, 28, 18, 0.92)'
-                            : hole.queued
+                        ctx.fillStyle = workers.length > 0
+                            ? 'rgba(8, 26, 22, 0.93)'
+                            : hasQueue
                                 ? 'rgba(30, 24, 6, 0.94)'
                                 : canAfford
                                     ? 'rgba(8, 12, 28, 0.92)'
@@ -3915,7 +4083,7 @@
                         ctx.roundRect(pillX, pillY, pillW, pillH, 4);
                         ctx.fill();
 
-                        ctx.strokeStyle = assignedDef || hole.queued || isHovered
+                        ctx.strokeStyle = workers.length > 0 || hasQueue || isHovered
                             ? capColor
                             : canAfford
                                 ? (isLocked ? '#ff1e56' : '#ffbe0b')
@@ -3923,7 +4091,7 @@
                         ctx.lineWidth = isHovered ? 2 : 1.2;
                         ctx.stroke();
 
-                        ctx.fillStyle = assignedDef || hole.queued
+                        ctx.fillStyle = workers.length > 0 || hasQueue
                             ? capColor
                             : canAfford
                                 ? '#ffffff'
@@ -3932,20 +4100,25 @@
                         ctx.textBaseline = 'middle';
                         ctx.fillText(badgeText, wx, hy + 0.5);
 
-                        // Show estimated weld duration & HP cost hint when hovering an open hole
-                        if (isHovered && !assignedDef && !hole.queued) {
-                            const filter = resolveDesiredFilter(false);
-                            const cand = previewResponder(st, wall.xNorm, hole.yNorm, filter);
-                            const uType = cand ? cand.defender.type : (filter === 'ai' ? 'ai' : 'human');
-                            const estSec = computeScaledWeldDuration(hole.currentSizeNorm, uType);
-                            let subHint = `${estSec.toFixed(1)}s`;
-                            if (uType === 'human') {
-                                const estHp = Math.round(estSec * getHumanWeldDrainRate(st));
-                                subHint += ` · -${estHp}%HP`;
-                            }
+                        // Hover hint: show next dispatchable unit's cost/time/HP (or MAX 1 HUMAN warning)
+                        if (isHovered) {
+                            const res = resolveEffectiveDesiredTypeForHole(st, hole, false);
                             ctx.font = '700 9px "Share Tech Mono", monospace';
-                            ctx.fillStyle = uType === 'ai' ? '#e5c2ff' : '#9ef01a';
-                            ctx.fillText(subHint, wx, hy + halfPx + 10);
+                            if (!res.ok) {
+                                ctx.fillStyle = '#ffbe0b';
+                                ctx.fillText(res.reason, wx, hy + halfPx + 10);
+                            } else {
+                                const cand = previewResponder(st, wall.xNorm, hole.yNorm, res.desiredType);
+                                const uType = cand ? cand.defender.type : (res.desiredType === 'ai' ? 'ai' : 'human');
+                                const estSec = computeScaledWeldDuration(hole.logicalSizeNorm, uType);
+                                let subHint = `${workers.length > 0 ? '+$' + hole.cost + ' · ' : ''}${estSec.toFixed(1)}s`;
+                                if (uType === 'human') {
+                                    const estHp = Math.round(estSec * getHumanWeldDrainRate(st));
+                                    subHint += ` · -${estHp}%HP`;
+                                }
+                                ctx.fillStyle = uType === 'ai' ? '#e5c2ff' : '#9ef01a';
+                                ctx.fillText(subHint, wx, hy + halfPx + 10);
+                            }
                         }
 
                         ctx.restore();
@@ -3956,10 +4129,11 @@
             function drawHoverDispatchPreview(st) {
                 if (!pointer.hovered) return;
                 const { wall, hole } = pointer.hovered;
-                if (hole.assignedDefenderId !== null || hole.queued) return;
 
-                const filterType = resolveDesiredFilter(false);
-                const candidate = previewResponder(st, wall.xNorm, hole.yNorm, filterType);
+                const res = resolveEffectiveDesiredTypeForHole(st, hole, false);
+                if (!res.ok) return;
+
+                const candidate = previewResponder(st, wall.xNorm, hole.yNorm, res.desiredType);
                 if (!candidate) return;
 
                 const d = candidate.defender;
@@ -4158,12 +4332,13 @@
                         const w = st.walls.find((wl) => wl.id === d.targetWallId);
                         const h = w ? w.holes.find((hl) => hl.id === d.targetHoleId) : null;
                         if (w && h) {
+                            const fanY = getHoleFanOutYNorm(st, h, d.id);
                             ctx.strokeStyle = isAi ? 'rgba(199, 125, 255, 0.35)' : 'rgba(57, 255, 20, 0.35)';
                             ctx.setLineDash([4, 5]);
                             ctx.lineWidth = 1.2;
                             ctx.beginPath();
                             ctx.moveTo(px, py);
-                            ctx.lineTo(normToPxX(w.xNorm + 0.02), normToPxY(h.yNorm));
+                            ctx.lineTo(normToPxX(w.xNorm + 0.02), normToPxY(fanY));
                             ctx.stroke();
                             ctx.setLineDash([]);
                         }
@@ -4193,15 +4368,16 @@
 
                     if (d.state === 'patching') {
                         const w = st.walls.find((wl) => wl.id === d.targetWallId);
-                        if (w) {
+                        const h = w ? w.holes.find((hl) => hl.id === d.targetHoleId) : null;
+                        if (w && h) {
                             const beamCol = isAi ? '#c77dff' : '#39ff14';
                             ctx.strokeStyle = beamCol;
                             ctx.shadowColor = beamCol;
                             ctx.shadowBlur = 12;
-                            ctx.lineWidth = 2.6;
+                            ctx.lineWidth = 2.4;
                             ctx.beginPath();
                             ctx.moveTo(px - 9, py);
-                            ctx.lineTo(normToPxX(w.xNorm) + 3, py + (Math.random() - 0.5) * 6);
+                            ctx.lineTo(normToPxX(w.xNorm) + 3, normToPxY(h.yNorm) + (py - normToPxY(h.yNorm)) * 0.35 + (Math.random() - 0.5) * 5);
                             ctx.stroke();
                             ctx.shadowBlur = 0;
                         }
@@ -4235,6 +4411,16 @@
                         ctx.beginPath();
                         ctx.arc(px, py, 10.5, 0, Math.PI * 2);
                         ctx.fill();
+                        ctx.stroke();
+                    }
+
+                    // Individual weld progress ring around actively patching units
+                    if (d.state === 'patching') {
+                        ctx.shadowBlur = 0;
+                        ctx.strokeStyle = '#fee440';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(px, py, 13.5, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * d.patchProgress);
                         ctx.stroke();
                     }
 
@@ -4470,7 +4656,7 @@
                         stateTxt = 'EN ROUTE';
                         dotCls = 'moving';
                     } else if (d.state === 'patching') {
-                        stateTxt = 'WELDING';
+                        stateTxt = `WELD ${Math.round(d.patchProgress * 100)}%`;
                         dotCls = 'patching';
                     } else if (d.state === 'returning') {
                         stateTxt = 'RTB';
@@ -4532,7 +4718,7 @@
                 cveBanner.style.display = 'none';
                 lblPause.textContent = 'PAUSE';
 
-                triggerAlert(`${state.cfg.label} MODE — MOVE CURSOR TO AIM CORE SHIELD!`, 'cyan');
+                triggerAlert(`${state.cfg.label} MODE — STACK UNITS ON HOLES & AIM CORE SHIELD!`, 'cyan');
                 syncHUD(true);
             }
 
@@ -4568,8 +4754,6 @@
                 };
             }
 
-            // Track vertical cursor position across the entire window so the Arkanoid Paddle
-            // stays responsive even when the cursor drifts slightly over the top/bottom HUD!
             window.addEventListener('pointermove', (e) => {
                 const pt = getCanvasPoint(e.clientX, e.clientY);
                 pointer.yNorm = pxToNormY(pt.y);
