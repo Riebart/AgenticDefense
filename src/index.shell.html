@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>AI HACKER vs AI DEFENDER — Definitive Edition v3.4</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <!-- GAME_CSS:BEGIN -->
+<!-- GAME_CSS:END -->
+</head>
+
+<body>
+    <div id="app">
+        <!-- TOP HUD BAR -->
+        <header id="top-hud">
+            <div class="brand-group">
+                <span class="pulse-dot"></span>
+                <div class="brand-title">
+                    <span class="c-magenta">AI HACKER</span>
+                    <span style="color:#64748b;font-size:11px;margin:0 4px;">VS</span>
+                    <span class="c-cyan">AI DEFENDER</span>
+                </div>
+                <span id="hud-diff" class="diff-badge">MEDIUM</span>
+            </div>
+
+            <div class="hud-stats">
+                <div id="chip-budget" class="hud-chip gold" role="button" tabindex="0" aria-expanded="false"
+                    aria-label="Budget and Economic Breakdown">
+                    <div class="hud-label"><span>Budget</span><span id="hud-income" class="c-lime">+$10.0/s</span></div>
+                    <div id="hud-money" class="hud-val c-gold">$50</div>
+
+                    <!-- Economic Breakdown Telemetry Popover -->
+                    <div id="econ-tooltip" role="tooltip">
+                        <div class="econ-title">
+                            <span>ECONOMIC TELEMETRY</span>
+                            <span style="color:#8499be;font-size:8.5px;">LIVE / SEC</span>
+                        </div>
+                        <div class="econ-row">
+                            <span>Base Income</span>
+                            <span id="econ-base" class="c-lime">+$10.00/s</span>
+                        </div>
+                        <div class="econ-row">
+                            <span>Firewall Upkeep <span id="econ-walls-cnt" class="econ-sub">(0 extra)</span></span>
+                            <span id="econ-upkeep" class="c-amber">-$0.00/s</span>
+                        </div>
+                        <div class="econ-row">
+                            <span>Open Breach Drain <span id="econ-holes-cnt" class="econ-sub">(0 open)</span></span>
+                            <span id="econ-drain" class="c-magenta">-$0.00/s</span>
+                        </div>
+                        <div id="econ-floor-badge" class="econ-floor-badge">FLOOR CLAMPED +$2.0/s</div>
+                        <div class="econ-divider"></div>
+                        <div class="econ-row net">
+                            <span>Net Income</span>
+                            <span id="econ-net" class="c-cyan">+$10.00/s</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="hud-chip">
+                    <div class="hud-label"><span>Survived</span></div>
+                    <div id="hud-time" class="hud-val c-cyan">00:00.0</div>
+                </div>
+                <div class="hud-chip">
+                    <div class="hud-label"><span>Blocked</span><span id="hud-saves" class="c-cyan"
+                            title="Manual Arkanoid Paddle Saves">0⚡</span></div>
+                    <div id="hud-blocked" class="hud-val">0</div>
+                </div>
+                <div class="hud-chip">
+                    <div class="hud-label"><span>Patched (H/AI)</span></div>
+                    <div id="hud-patched" class="hud-val c-lime">0 / 0</div>
+                </div>
+            </div>
+
+            <div class="util-group">
+                <button id="btn-sound" class="mini-btn" title="Toggle Audio (M)">
+                    <span class="kbd">M</span><span id="lbl-sound">SFX: ON</span>
+                </button>
+                <button id="btn-pause" class="mini-btn" title="Pause / Resume (Space)">
+                    <span class="kbd">SPACE</span><span id="lbl-pause">PAUSE</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- SECONDARY TELEMETRY STRIP -->
+        <div id="telemetry-strip">
+            <div class="artex-readout">
+                <strong class="c-magenta">ARTEX:</strong>
+                <span id="hud-status-pill" class="status-pill">SCANNING</span>
+                <span>Pellets: <strong id="hud-pellets">1</strong></span>
+                <span>Spread: <strong id="hud-spread">90°</strong></span>
+                <span>Locks: <strong id="hud-locks" class="c-violet">0/1</strong></span>
+                <span>CD: <strong id="hud-cd">3.00s</strong></span>
+            </div>
+
+            <div class="bars-group">
+                <div class="tele-meter">
+                    <div class="tele-meter-top">
+                        <span style="color:#ff7597;">UPGRADE</span>
+                        <span id="hud-upg-timer">15.0s</span>
+                    </div>
+                    <div class="tele-track">
+                        <div id="bar-upgrade" class="tele-fill fill-upgrade"></div>
+                    </div>
+                </div>
+
+                <div class="tele-meter">
+                    <div class="tele-meter-top">
+                        <span id="lbl-hole-meter" style="color:#ffbe0b;">NEW HOLE</span>
+                        <span id="hud-hole-timer">18.0s</span>
+                    </div>
+                    <div class="tele-track">
+                        <div id="bar-hole" class="tele-fill fill-hole"></div>
+                    </div>
+                </div>
+
+                <div class="tele-meter">
+                    <div class="tele-meter-top">
+                        <span style="color:#c77dff;">REA PORT</span>
+                        <span id="hud-rea-pct">0%</span>
+                    </div>
+                    <div class="tele-track">
+                        <div id="bar-rea" class="tele-fill fill-rea"></div>
+                    </div>
+                </div>
+
+                <div class="tele-meter">
+                    <div class="tele-meter-top">
+                        <span style="color:#ff5c77;">0-DAY CVE</span>
+                        <span id="hud-cve-timer">60.0s</span>
+                    </div>
+                    <div class="tele-track">
+                        <div id="bar-cve" class="tele-fill fill-cve"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN ARENA CANVAS -->
+        <main id="stage">
+            <canvas id="gameCanvas"></canvas>
+            <div id="alert-banner">SYSTEM INITIALIZED</div>
+            <div id="cve-banner">WARNING: 0-DAY CVE DISCLOSURE IN 3.0s</div>
+
+            <!-- START MODAL -->
+            <section id="modal-start" class="overlay">
+                <div class="modal-card">
+                    <div class="edition-pill">DEFINITIVE EDITION v3.4 · RAIL RICOCHETS, ECON TELEMETRY &amp;
+                        HUMAN-IN-THE-LOOP SYNERGY</div>
+                    <h1 class="modal-title">
+                        <span class="c-magenta">AI HACKER</span>
+                        <span style="color:#fee440;font-size:0.7em;margin:0 6px;">VS</span>
+                        <span class="c-cyan">AI DEFENDER</span>
+                    </h1>
+                    <p class="modal-sub">
+                        ENDURANCE CYBER-ARCADE — Hold the Protected Core against an autonomous <strong
+                            class="c-magenta">ARTEX + REA</strong> attacker. Scale <strong class="c-violet">0.15× Cost
+                            AI Swarms</strong>, pair them with <strong class="c-lime">Human Supervision</strong>, and
+                        <strong class="c-amber">recall units on demand</strong> to save the Core!
+                    </p>
+
+                    <div class="diff-grid">
+                        <div class="diff-card" data-diff="easy">
+                            <div class="diff-header">
+                                <span class="c-lime">EASY</span>
+                                <span class="diff-best" id="best-easy">BEST --:--</span>
+                            </div>
+                            <ul class="diff-specs">
+                                <li>Base Income: <strong>$15/s</strong></li>
+                                <li>Hole / Upgrade: <strong>24s / 18s</strong></li>
+                                <li>0-Day CVE Wave: <strong>75s</strong></li>
+                                <li>Weld Fatigue: <strong>0.75× Drain</strong></li>
+                            </ul>
+                        </div>
+
+                        <div class="diff-card selected" data-diff="medium">
+                            <div class="diff-header">
+                                <span class="c-cyan">MEDIUM</span>
+                                <span class="diff-best" id="best-medium">BEST --:--</span>
+                            </div>
+                            <ul class="diff-specs">
+                                <li>Base Income: <strong>$10/s</strong></li>
+                                <li>Hole / Upgrade: <strong>18s / 15s</strong></li>
+                                <li>0-Day CVE Wave: <strong>60s</strong></li>
+                                <li>Weld Fatigue: <strong>1.00× Drain</strong></li>
+                            </ul>
+                        </div>
+
+                        <div class="diff-card" data-diff="hard">
+                            <div class="diff-header">
+                                <span class="c-magenta">HARD</span>
+                                <span class="diff-best" id="best-hard">BEST --:--</span>
+                            </div>
+                            <ul class="diff-specs">
+                                <li>Base Income: <strong>$7/s</strong></li>
+                                <li>Hole / Upgrade: <strong>14s / 12s</strong></li>
+                                <li>0-Day CVE Wave: <strong>45s</strong></li>
+                                <li>Weld Fatigue: <strong>1.35× Drain</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="rules-grid">
+                        <div><strong class="c-magenta">ARTEX Radar, Ricochets &amp; REA:</strong> Sweeps Wall 1 until
+                            breaching, then locks on at <strong>1/3 spread &amp; 1.4× burst</strong>. Steep pellets
+                            bounce off the top/bottom neon rails; REA ports aligned inner holes.</div>
+                        <div><strong class="c-lime">Human-in-the-Loop Synergy:</strong> Up to <strong>1 Human (4.0× buy)
+                                + N AI Bots (1.2× buy)</strong> co-weld holes! While a Human is <strong>actively
+                                welding</strong>, AI completions roll <strong>50% Clean / 50% Partial / 0%
+                                Regression</strong>!</div>
+                        <div><strong class="c-amber">Manual Recall &amp; Touch UX:</strong>
+                            <strong>Right-Click</strong>, <strong>Long-Press</strong>, or toggle <strong>RECALL
+                                [R/X]</strong> to cancel queues (100% refund) or recall active workers (Human-first,
+                            partial weld kept). Tap active roster pills or en-route units directly;
+                            <strong>Shift+Click</strong> forces alt-unit dispatch.</div>
+                        <div><strong class="c-cyan">Arkanoid Core Paddle &amp; 0.15× AI Rate:</strong> Idle Humans at
+                            Base power a cursor-aimed Core Shield (blocking costs 90% HP). AI Bots fix breaches at
+                            <strong>0.15× cost</strong>; auto-queues escrow 1.0× &amp; <strong>refund 0.85×</strong> if
+                            claimed by AI!</div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button id="btn-start" class="arcade-btn primary-cta">INITIALIZE DEFENSE</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAUSE MODAL -->
+            <section id="modal-pause" class="overlay hidden">
+                <div class="modal-card" style="max-width:410px;">
+                    <h2 class="modal-title c-amber" style="font-size:25px;">SYSTEM PAUSED</h2>
+                    <p class="modal-sub">Firewall telemetry frozen. Resume when ready.</p>
+                    <div class="modal-actions">
+                        <button id="btn-resume" class="arcade-btn primary-cta">RESUME [SPACE]</button>
+                        <button id="btn-quit" class="arcade-btn ghost-btn">MAIN MENU</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- GAME OVER POSTMORTEM MODAL -->
+            <section id="modal-gameover" class="overlay hidden">
+                <div class="modal-card breach-card">
+                    <div class="edition-pill" style="border-color:rgba(255,30,86,0.65);color:#ff6b95;">CORE COMPROMISED
+                    </div>
+                    <h2 class="modal-title c-magenta">SYSTEM BREACHED</h2>
+                    <p id="go-subtitle" class="modal-sub" style="margin-bottom:6px;">MEDIUM DIFFICULTY — INCIDENT
+                        POSTMORTEM</p>
+
+                    <div class="stats-grid">
+                        <div class="stat-box highlight">
+                            <div class="hud-label">Time Survived</div>
+                            <div id="go-time" class="hud-val c-gold">00:00.0</div>
+                            <div id="go-record" class="record-tag" style="display:none;">NEW RECORD!</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="hud-label">Best Time</div>
+                            <div id="go-best" class="hud-val c-cyan">00:00.0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="hud-label">Shots Blocked</div>
+                            <div id="go-blocked" class="hud-val c-lime">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="hud-label">Paddle Saves</div>
+                            <div id="go-saves" class="hud-val c-cyan">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="hud-label">Patched (H / AI)</div>
+                            <div id="go-patched" class="hud-val c-lime">0 / 0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="hud-label">Human Burnouts</div>
+                            <div id="go-burnouts" class="hud-val c-amber">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="hud-label">AI Regressions</div>
+                            <div id="go-regressions" class="hud-val c-magenta">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="hud-label">0-Day Waves</div>
+                            <div id="go-waves" class="hud-val c-violet">0</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="hud-label">Peak ARTEX</div>
+                            <div id="go-peak" class="hud-val c-magenta" style="font-size:12px;">1B | 90° | 1T</div>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button id="btn-replay" class="arcade-btn primary-cta">PLAY AGAIN</button>
+                        <button id="btn-menu" class="arcade-btn ghost-btn">CHANGE DIFFICULTY</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- BOTTOM CONTROL BAR -->
+        <footer id="bottom-bar">
+            <div class="controls-row">
+                <!-- Dispatch Mode Selector & Recall Mode Toggle -->
+                <div class="dispatch-group">
+                    <span class="kbd" title="Press TAB to cycle dispatch mode">TAB</span>
+                    <button id="mode-auto" class="mode-pill active-auto" data-mode="human_first"
+                        title="Prefer healthy Humans (1.0×), auto-fallback to AI Bots (0.15×) & refund 0.85× if AI claims an escrowed ticket">
+                        AUTO (H 1ST)
+                    </button>
+                    <button id="mode-human" class="mode-pill" data-mode="human_only"
+                        title="Dispatch or queue Human Engineers only (1.0× cost, ~3s, 100% clean, supervises AI Bots)">
+                        HUMAN <span id="hud-h-ready" class="c-lime">1/1</span>
+                    </button>
+                    <button id="mode-ai" class="mode-pill" data-mode="ai_only"
+                        title="Dispatch or queue AI Bots only (0.15× fix cost, ~1.5s, stackable, 0% regression when supervised)">
+                        AI BOT <span id="hud-a-ready" class="c-violet">0/0</span>
+                    </button>
+                    <button id="mode-nearest" class="mode-pill" data-mode="nearest"
+                        title="Dispatch nearest available unit (1.0× Human / 0.15× AI, smart escrow when busy)">
+                        NEAREST
+                    </button>
+                    <button id="btn-recall-mode" class="mode-pill recall-pill"
+                        title="Toggle RECALL / CANCEL Mode (Hotkeys: R or X) — Single-click/tap holes to cancel queues (100% refund) or recall active workers (no refund)">
+                        <span class="kbd">R/X</span>
+                        <span>RECALL / CANCEL</span>
+                    </button>
+                </div>
+
+                <!-- Purchase Buttons -->
+                <div class="buy-group">
+                    <button id="btn-buy-human" class="arcade-btn btn-human"
+                        title="Hire Human Engineer (4.0× scaling) — Supervises AI Bots & powers Core Paddle when idle! (Hotkey: D or H)">
+                        <span class="kbd">D</span>
+                        <span>+ HUMAN</span>
+                        <span id="cost-human" class="btn-price">$50</span>
+                        <span class="btn-sub">~3s · shield</span>
+                    </button>
+
+                    <button id="btn-buy-ai" class="arcade-btn btn-ai"
+                        title="Deploy Tireless AI Bot (1.2× scaling, 0.15× fix cost) — Stackable, 0% regression when supervised by welding Human (Hotkey: A)">
+                        <span class="kbd">A</span>
+                        <span>+ AI BOT</span>
+                        <span id="cost-ai" class="btn-price">$25</span>
+                        <span class="btn-sub">~1.5s · 0.15× fix</span>
+                    </button>
+
+                    <button id="btn-buy-wall" class="arcade-btn" title="Deploy Inner Backline Firewall (Hotkey: W)">
+                        <span class="kbd">W</span>
+                        <span>+ WALL</span>
+                        <span id="cost-wall" class="btn-price">$100</span>
+                        <span id="mult-wall" class="btn-sub">(2.25×)</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="roster-row">
+                <div id="roster-strip">
+                    <span class="roster-label">ROSTER:</span>
+                </div>
+                <div class="controls-hint">
+                    L-Click: Dispatch · R-Click / Hold / [R/X]: Cancel Queue or Recall · Shift+Click: Alt Unit · Tap
+                    Moving Unit or Pill ×: Recall
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- GAME_JS:BEGIN -->
+<!-- GAME_JS:END -->
+<!-- TUTORIAL_LESSONS:BEGIN -->
+<!-- TUTORIAL_LESSONS:END -->
+</body>
+
+</html>
