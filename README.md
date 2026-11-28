@@ -13,7 +13,9 @@ This was built for a few reasons:
 - The initial prompt was pretty straight forward, and the initial version was damn near a one-shot. Not bad.
 - Followup versions quickly blew out the context in a chat, and so a new chat was used for each new version. Starting with v3.x, the commits contain the prompt given to Neon in teh commit message.
   - Once the changes were made, I gave the same prompt to Carbon (as the size grew, I had to use Carbon Medium or Carbon Low):
+
   ```
   Look over the changes that Neon made, and confirm that not only did it implement the prompt correctly, but it did not introduce regressions or bugs.
   ```
+
 And that's it!
