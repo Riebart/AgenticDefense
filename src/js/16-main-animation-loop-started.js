@@ -7,7 +7,7 @@
                 if (!lastTimestamp) lastTimestamp = timestamp;
                 const dt = (timestamp - lastTimestamp) / 1000;
                 lastTimestamp = timestamp;
-                if (gameMode !== 'playing') lastTimestamp = 0;
+                if (gameMode !== 'playing' && gameMode !== 'breaching') lastTimestamp = 0;
 
                 update(dt);
                 if (gameMode === 'playing') tutorialEvaluate();
