@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>AI HACKER vs AI DEFENDER — Definitive Edition v3.3</title>
+    <title>AI HACKER vs AI DEFENDER — Definitive Edition v3.4</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -116,8 +116,9 @@
             padding: 6px 12px;
             background: var(--bg-panel);
             border-bottom: 1px solid rgba(0, 245, 212, 0.18);
-            z-index: 15;
+            z-index: 25;
             flex-shrink: 0;
+            position: relative;
         }
 
         .brand-group {
@@ -194,10 +195,109 @@
             border-radius: 8px;
             padding: 3px 9px;
             min-width: 72px;
+            position: relative;
         }
 
         .hud-chip.gold {
-            border-color: rgba(254, 228, 64, 0.4);
+            border-color: rgba(254, 228, 64, 0.45);
+            cursor: help;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        .hud-chip.gold:hover,
+        .hud-chip.gold.open {
+            border-color: var(--gold);
+            box-shadow: 0 0 12px rgba(254, 228, 64, 0.3);
+        }
+
+        /* Economic Breakdown Popover */
+        #econ-tooltip {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            width: 256px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, rgba(10, 15, 36, 0.98) 0%, rgba(5, 8, 22, 0.99) 100%);
+            border: 1.5px solid rgba(254, 228, 64, 0.55);
+            box-shadow: 0 0 22px rgba(254, 228, 64, 0.22), 0 12px 28px rgba(0, 0, 0, 0.82);
+            z-index: 50;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-4px);
+            transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+            pointer-events: none;
+            cursor: default;
+        }
+
+        .hud-chip.gold:hover #econ-tooltip,
+        .hud-chip.gold.open #econ-tooltip {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .econ-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--gold);
+            border-bottom: 1px solid rgba(254, 228, 64, 0.22);
+            padding-bottom: 5px;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .econ-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            line-height: 1.55;
+            color: #c7d7f2;
+            gap: 8px;
+        }
+
+        .econ-row .econ-sub {
+            color: var(--text-muted);
+            font-size: 10px;
+        }
+
+        .econ-divider {
+            height: 1px;
+            background: rgba(0, 245, 212, 0.22);
+            margin: 6px 0;
+        }
+
+        .econ-row.net {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .econ-floor-badge {
+            display: none;
+            margin-top: 6px;
+            padding: 3px 7px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.7px;
+            text-align: center;
+            color: #ff7aa2;
+            background: rgba(255, 30, 86, 0.18);
+            border: 1px solid rgba(255, 30, 86, 0.65);
+            box-shadow: 0 0 10px rgba(255, 30, 86, 0.25);
+        }
+
+        .econ-floor-badge.active {
+            display: block;
         }
 
         .hud-label {
@@ -1004,6 +1104,10 @@
             .bars-group {
                 max-width: 100%;
             }
+
+            #econ-tooltip {
+                width: 236px;
+            }
         }
     </style>
 </head>
@@ -1023,9 +1127,36 @@
             </div>
 
             <div class="hud-stats">
-                <div class="hud-chip gold">
+                <div id="chip-budget" class="hud-chip gold" role="button" tabindex="0" aria-expanded="false"
+                    aria-label="Budget and Economic Breakdown">
                     <div class="hud-label"><span>Budget</span><span id="hud-income" class="c-lime">+$10.0/s</span></div>
                     <div id="hud-money" class="hud-val c-gold">$50</div>
+
+                    <!-- Economic Breakdown Telemetry Popover -->
+                    <div id="econ-tooltip" role="tooltip">
+                        <div class="econ-title">
+                            <span>ECONOMIC TELEMETRY</span>
+                            <span style="color:#8499be;font-size:8.5px;">LIVE / SEC</span>
+                        </div>
+                        <div class="econ-row">
+                            <span>Base Income</span>
+                            <span id="econ-base" class="c-lime">+$10.00/s</span>
+                        </div>
+                        <div class="econ-row">
+                            <span>Firewall Upkeep <span id="econ-walls-cnt" class="econ-sub">(0 extra)</span></span>
+                            <span id="econ-upkeep" class="c-amber">-$0.00/s</span>
+                        </div>
+                        <div class="econ-row">
+                            <span>Open Breach Drain <span id="econ-holes-cnt" class="econ-sub">(0 open)</span></span>
+                            <span id="econ-drain" class="c-magenta">-$0.00/s</span>
+                        </div>
+                        <div id="econ-floor-badge" class="econ-floor-badge">FLOOR CLAMPED +$2.0/s</div>
+                        <div class="econ-divider"></div>
+                        <div class="econ-row net">
+                            <span>Net Income</span>
+                            <span id="econ-net" class="c-cyan">+$10.00/s</span>
+                        </div>
+                    </div>
                 </div>
                 <div class="hud-chip">
                     <div class="hud-label"><span>Survived</span></div>
@@ -1115,8 +1246,8 @@
             <!-- START MODAL -->
             <section id="modal-start" class="overlay">
                 <div class="modal-card">
-                    <div class="edition-pill">DEFINITIVE EDITION v3.3 · MANUAL RECALL, TOUCH UX &amp; HUMAN-IN-THE-LOOP
-                        SYNERGY</div>
+                    <div class="edition-pill">DEFINITIVE EDITION v3.4 · RAIL RICOCHETS, ECON TELEMETRY &amp;
+                        HUMAN-IN-THE-LOOP SYNERGY</div>
                     <h1 class="modal-title">
                         <span class="c-magenta">AI HACKER</span>
                         <span style="color:#fee440;font-size:0.7em;margin:0 6px;">VS</span>
@@ -1171,9 +1302,9 @@
                     </div>
 
                     <div class="rules-grid">
-                        <div><strong class="c-magenta">ARTEX Radar, Footholds &amp; REA:</strong> Sweeps Wall 1 until
-                            breaching, then locks on at <strong>1/3 spread &amp; 1.4× burst</strong>. Repeated hits
-                            stage Web-Shell turrets; REA ports aligned inner holes.</div>
+                        <div><strong class="c-magenta">ARTEX Radar, Ricochets &amp; REA:</strong> Sweeps Wall 1 until
+                            breaching, then locks on at <strong>1/3 spread &amp; 1.4× burst</strong>. Steep pellets
+                            bounce off the top/bottom neon rails; REA ports aligned inner holes.</div>
                         <div><strong class="c-lime">Human-in-the-Loop Synergy:</strong> Up to <strong>1 Human (4.0× buy)
                                 + N AI Bots (1.2× buy)</strong> co-weld holes! While a Human is <strong>actively
                                 welding</strong>, AI completions roll <strong>50% Clean / 50% Partial / 0%
@@ -1706,8 +1837,17 @@
             const stageEl = document.getElementById('stage');
 
             const hudDiff = document.getElementById('hud-diff');
+            const chipBudget = document.getElementById('chip-budget');
             const hudMoney = document.getElementById('hud-money');
             const hudIncome = document.getElementById('hud-income');
+            const econBaseEl = document.getElementById('econ-base');
+            const econWallsCntEl = document.getElementById('econ-walls-cnt');
+            const econUpkeepEl = document.getElementById('econ-upkeep');
+            const econHolesCntEl = document.getElementById('econ-holes-cnt');
+            const econDrainEl = document.getElementById('econ-drain');
+            const econFloorBadgeEl = document.getElementById('econ-floor-badge');
+            const econNetEl = document.getElementById('econ-net');
+
             const hudTime = document.getElementById('hud-time');
             const hudBlocked = document.getElementById('hud-blocked');
             const hudSaves = document.getElementById('hud-saves');
@@ -1817,6 +1957,10 @@
                 return Math.max(0, Math.min(1, (py - r.top) / Math.max(1, r.height)));
             }
 
+            function getBallRadiusPx() {
+                return Math.max(4.2, Math.min(6, canvasH * 0.01));
+            }
+
             function formatTime(sec) {
                 const s = Math.max(0, sec);
                 const mins = Math.floor(s / 60);
@@ -1856,6 +2000,14 @@
                 });
             }
 
+            function syncDiffBadge(diffKey) {
+                const cfg = DIFFICULTIES[diffKey] || DIFFICULTIES.medium;
+                hudDiff.textContent = cfg.label;
+                hudDiff.className = 'diff-badge';
+                if (diffKey === 'easy') hudDiff.classList.add('easy');
+                else if (diffKey === 'hard') hudDiff.classList.add('hard');
+            }
+
             /* =========================================================================
              * 5. GAME STATE, ECONOMY SCALING, SYNERGY & INVARIANT HELPERS
              * ========================================================================= */
@@ -1878,6 +2030,13 @@
                 hovered: null,
                 hoveredDefender: null
             };
+
+            function clearPointerHover() {
+                pointer.active = false;
+                pointer.hovered = null;
+                pointer.hoveredDefender = null;
+                canvas.classList.toggle('recall-cursor', recallMode && gameMode === 'playing');
+            }
 
             // Touch Long-Press State (380ms hold -> Secondary Action, canceled on >12px move)
             const touchPress = {
@@ -1961,6 +2120,36 @@
                 addDefender(st, 'human');
 
                 return st;
+            }
+
+            /**
+             * Computes live economic telemetry figures (used by both update() and syncHUD()).
+             */
+            function computeEconomicBreakdown(st) {
+                let unpatchedHoles = 0;
+                for (const w of st.walls) {
+                    for (const h of w.holes) {
+                        if (getHolePatchingDefenders(st, h.id).length === 0) unpatchedHoles += 1;
+                    }
+                }
+                const extraWalls = Math.max(0, st.walls.length - 2);
+                const baseIncome = st.cfg.baseIncome;
+                const upkeep = extraWalls * WALL_UPKEEP_PER_EXTRA;
+                const holeDrain = unpatchedHoles * HOLE_DRAIN_PER_OPEN;
+                const rawNet = baseIncome - upkeep - holeDrain;
+                const floorClamped = rawNet < MIN_NET_INCOME;
+                const netIncome = Math.max(MIN_NET_INCOME, rawNet);
+
+                return {
+                    baseIncome,
+                    extraWalls,
+                    upkeep,
+                    unpatchedHoles,
+                    holeDrain,
+                    rawNet,
+                    floorClamped,
+                    netIncome
+                };
             }
 
             /**
@@ -2317,20 +2506,41 @@
                 return null;
             }
 
+            /**
+             * Adds a new firewall layer. When `isPurchased === true`, spawns the new wall
+             * directly at its `targetXNorm` with deploy glow (`flash = 1.0`) and marks any
+             * mid-flight ball that already breached `prevInnerWall` (or is already past
+             * `wall.targetXNorm`) as having passed the new wall so panic-buying cannot
+             * retroactively block Core-bound shots.
+             */
             function addWall(st, isPurchased = true) {
-                const startX = isPurchased ? HOME_BASE_X_NORM - 0.03 : 0.5;
+                const prevInnerWall = st.walls.length > 0 ? st.walls[st.walls.length - 1] : null;
                 const wall = {
                     id: st.nextId++,
                     index: st.walls.length,
-                    xNorm: startX,
-                    prevXNorm: startX,
-                    targetXNorm: startX,
+                    xNorm: 0.5,
+                    prevXNorm: 0.5,
+                    targetXNorm: 0.5,
                     costFactor: getWallFactor(st.walls.length),
                     holes: [],
                     flash: isPurchased ? 1.0 : 0
                 };
                 st.walls.push(wall);
                 recomputeWallTargets(st, !isPurchased);
+
+                if (isPurchased) {
+                    // Snap purchased wall directly to its final target X (outer walls slide smoothly)
+                    wall.xNorm = wall.targetXNorm;
+                    wall.prevXNorm = wall.targetXNorm;
+                    wall.flash = 1.0;
+
+                    // Prevent newly bought wall from retroactively blocking already-breached Core-bound balls
+                    for (const b of st.balls) {
+                        if ((prevInnerWall && b.passedWallIds.has(prevInnerWall.id)) || b.xNorm >= wall.targetXNorm) {
+                            b.passedWallIds.add(wall.id);
+                        }
+                    }
+                }
 
                 const holeCount = Math.random() < 0.5 ? 2 : 3;
                 for (let i = 0; i < holeCount; i++) {
@@ -2565,7 +2775,6 @@
                     };
                 }
 
-                // Direct single-type modes (or 'any' after collapsing to 'ai' / 'human')
                 if (eff.desiredType === 'human') {
                     const responder = pickIdleDefender(st, wall.xNorm, hole.yNorm, 'human', isAltClick);
                     return {
@@ -2598,8 +2807,6 @@
                     };
                 }
 
-                // Ambiguous 'any' mode (`human_first` or `nearest`): player owns BOTH Humans & AI Bots,
-                // and this hole has NO Human assigned/queued yet.
                 const responder = pickIdleDefender(st, wall.xNorm, hole.yNorm, 'any', isAltClick);
                 if (responder) {
                     if (responder.type === 'ai') {
@@ -2617,7 +2824,6 @@
                         };
                     }
 
-                    // Primary idle responder is a Human Engineer:
                     if (st.money >= humanCost) {
                         return {
                             blockedReason: null,
@@ -2633,7 +2839,6 @@
                         };
                     }
 
-                    // Cannot afford Human (1.0x), but owns AI Bot(s) — check 0.15x AI fallback!
                     if (st.money >= aiCost) {
                         const idleAi = pickIdleDefender(st, wall.xNorm, hole.yNorm, 'ai', isAltClick);
                         return {
@@ -2650,7 +2855,6 @@
                         };
                     }
 
-                    // Cannot afford even AI Bot (0.15x)
                     return {
                         blockedReason: null,
                         desiredType: 'ai',
@@ -2665,7 +2869,6 @@
                     };
                 }
 
-                // All units are busy in 'any' mode -> Ambiguous Queue Escrow logic:
                 if (st.money >= humanCost) {
                     return {
                         blockedReason: null,
@@ -2742,12 +2945,11 @@
             }
 
             /**
-             * Manual Recall / Abort Mechanic (v3.3):
+             * Manual Recall / Abort Mechanic:
              * - Immediately transitions a `'moving'` or `'patching'` defender to `'returning'`.
              * - Clears `targetWallId` and `targetHoleId`, and forfeits `def.paidCost` (NO refund).
              * - If a recalled Human was actively `'patching'`, preserves the partial weld closure
              *   without ever enlarging the hole, and recomputes `hole.cost`.
-             * - Plays `audio.playCancel()`, marks `rosterDirty = true`, and spawns `'RECALLED'` (`#ffbe0b`).
              */
             function recallDefender(st, def) {
                 if (!st || !def) return false;
@@ -2786,10 +2988,6 @@
 
             /**
              * Claims the oldest eligible queued ticket across all holes for an `idle` defender.
-             * - Prevents a Human from claiming a ticket on a hole that already has a Human assigned/queued.
-             * - If an AI Bot claims an escrowed `'any'` ticket, immediately refunds the `0.85x` delta
-             *   (`ticket.paidCost - aiCost`) to `state.money`, sets `defender.paidCost = aiCost`,
-             *   and spawns `+$X AI RATE` floating text.
              */
             function tryClaimQueuedJob(st, defender) {
                 if (defender.state !== 'idle') return false;
@@ -2958,14 +3156,7 @@
             }
 
             /**
-             * Unified Arena Click / Tap / Long-Press Router (v3.3):
-             * - Open arena space (no hole under pointer): clicking/tapping a `'moving'` defender recalls it.
-             * - `Shift + Left-Click` on any hole: forces Alt-Unit Dispatch regardless of active workers/queues.
-             * - Secondary Action (`isAltClick` via Right-Click / Touch Long-Press, or Left-Click in `recallMode`):
-             *   1. Cancel newest queued ticket (LIFO) with 100% refund.
-             *   2. Else recall 1 active worker (Human prioritized, else newest AI Bot; NO refund).
-             *   3. Else on an untouched hole: Right-Click / Long-Press performs Alt-Unit Dispatch;
-             *      `recallMode` Left-Click shows subtle feedback without accidentally buying a repair.
+             * Unified Arena Click / Tap / Long-Press Router.
              */
             function handleArenaClick(px, py, opts = false) {
                 if (gameMode !== 'playing' || !state) return;
@@ -2976,7 +3167,6 @@
 
                 const hit = findHoleAtPointer(state, px, py);
 
-                // No hole under pointer -> check direct click/tap on a 'moving' defender in open arena space
                 if (!hit) {
                     const movingDef = findMovingDefenderAtPointer(state, px, py);
                     if (movingDef) {
@@ -2987,15 +3177,12 @@
 
                 const { wall, hole } = hit;
 
-                // 1. Shift + Left-Click forces Alt-Unit Dispatch even when workers/tickets exist
                 if (forceAltDispatch) {
                     executeHoleDispatch(wall, hole, true);
                     return;
                 }
 
-                // 2. Secondary Action (Right-Click, Touch Long-Press, or Left-Click in RECALL/CANCEL mode)
                 if (isAltClick || isRecallModeClick) {
-                    // 2a. Cancel Queue First (LIFO, 100% Refund)
                     if (hole.queueTickets.length > 0) {
                         const canceledTicket = hole.queueTickets.pop();
                         hole.cost = computeHoleCost(hole.logicalSizeNorm, wall.index);
@@ -3005,26 +3192,21 @@
                         return;
                     }
 
-                    // 2b. Recall Active Worker (Human first, else most recently assigned AI Bot; No Refund)
                     const workerToRecall = pickWorkerToRecallFromHole(state, hole.id);
                     if (workerToRecall) {
                         recallDefender(state, workerToRecall);
                         return;
                     }
 
-                    // 2c. Untouched Hole (0 active workers & 0 queue tickets)
                     if (isRecallModeClick && !isAltClick) {
-                        // Recall toggle mode: never accidentally buy a repair on an untouched hole
                         addFloatingTextNorm(state, wall.xNorm, hole.yNorm - 0.03, 'NO UNIT TO RECALL', '#8499be');
                         return;
                     }
 
-                    // Right-Click or Touch Long-Press on an untouched hole -> Alt-Unit Dispatch
                     executeHoleDispatch(wall, hole, true);
                     return;
                 }
 
-                // 3. Primary Left-Click / Tap -> Standard Dispatch
                 executeHoleDispatch(wall, hole, false);
             }
 
@@ -3402,14 +3584,6 @@
             /* =========================================================================
              * 9. MULTIPLICATIVE CLOSURE, SUPERVISED SYNERGY & BURNOUT ABORT
              * ========================================================================= */
-
-            /**
-             * Full Closure (`M = 0`): Removes `hole` and enforces the Abort & Forfeit rule:
-             * - All remaining `hole.queueTickets` are cleared with NO refund.
-             * - All co-working defenders (`'moving'` or `'patching'`) targeting `hole.id`
-             *   forfeit `paidCost`, stop welding immediately (preserving remaining HP),
-             *   and transition cleanly to `'returning'`.
-             */
             function sealHoleCleanly(st, wall, hole, byType, isSupervised = false) {
                 for (const ticket of hole.queueTickets) {
                     ticket.paidCost = 0;
@@ -3471,13 +3645,6 @@
                 rosterDirty = true;
             }
 
-            /**
-             * Mid-Weld Burnout:
-             * - Do NOT refund `defender.paidCost`.
-             * - Clamp `hole.logicalSizeNorm` using `Math.max(MIN_HOLE_NORM * 0.75, hole.logicalSizeNorm * (1 - defender.patchProgress))`.
-             * - Recompute `hole.cost` in full from remaining `hole.logicalSizeNorm`.
-             * - Leave any co-working AI bots and queued tickets undisturbed on `hole`.
-             */
             function triggerMidWeldBurnout(st, defender, wall, hole) {
                 defender.hp = 0;
                 st.humanBurnouts += 1;
@@ -3514,14 +3681,6 @@
                 triggerAlert(`${defender.label} BURNED OUT MID-WELD — RETURNING TO RECHARGE!`, 'amber');
             }
 
-            /**
-             * Resolves a completed weld (`defender.patchProgress >= 1.0`) using Multiplicative Closure `M`:
-             * - Human: `M = 0`
-             * - Supervised AI Bot (Human actively `'patching'` on same hole):
-             *   50% Clean Seal (`M = 0`) / 50% Partial (`M = 0.5`) / 0% Regression!
-             * - Unsupervised AI Bot:
-             *   25% Clean (`M = 0`) / 50% Partial (`M = 0.5`) / 25% Regression (`M = 1.4`)
-             */
             function resolveCompletedWeld(st, defender, wall, hole) {
                 const wallIdx = st.walls.indexOf(wall);
                 let M = 0;
@@ -3634,17 +3793,9 @@
                     if (wall.flash > 0) wall.flash = Math.max(0, wall.flash - dt * 2.0);
                 }
 
-                // 2. Economy (drain applies to holes with zero actively welding units)
-                let unpatchedHoles = 0;
-                for (const w of state.walls) {
-                    for (const h of w.holes) {
-                        if (getHolePatchingDefenders(state, h.id).length === 0) unpatchedHoles += 1;
-                    }
-                }
-                const extraWalls = Math.max(0, state.walls.length - 2);
-                const upkeep = extraWalls * WALL_UPKEEP_PER_EXTRA;
-                const holeDrain = unpatchedHoles * HOLE_DRAIN_PER_OPEN;
-                state.netIncome = Math.max(MIN_NET_INCOME, state.cfg.baseIncome - upkeep - holeDrain);
+                // 2. Economy
+                const econ = computeEconomicBreakdown(state);
+                state.netIncome = econ.netIncome;
                 state.money += state.netIncome * dt;
 
                 // 3. ARTEX Mode
@@ -3790,7 +3941,6 @@
                     def.bobPhase += dt * 4.2;
                     const unitSpeedPx = def.type === 'ai' ? baseSpeedPx * 1.22 : baseSpeedPx;
 
-                    // A. Burned-Out Rest State at Home Base
                     if (def.state === 'burned_out') {
                         def.xNorm += (HOME_BASE_X_NORM - def.xNorm) * Math.min(1, dt * 10);
                         def.yNorm += (def.homeYNorm - def.yNorm) * Math.min(1, dt * 10);
@@ -3808,7 +3958,6 @@
                         continue;
                     }
 
-                    // B. Idle State at Home Base
                     if (def.state === 'idle') {
                         def.xNorm += (HOME_BASE_X_NORM - def.xNorm) * Math.min(1, dt * 10);
                         def.yNorm += (def.homeYNorm - def.yNorm) * Math.min(1, dt * 10);
@@ -3822,7 +3971,6 @@
                         continue;
                     }
 
-                    // C. Returning Home (Normal RTB or Returning from Mid-Weld Burnout)
                     if (def.state === 'returning' || def.state === 'returning_burnout') {
                         const isBurnoutTrip = def.state === 'returning_burnout';
                         const dxPx = (HOME_BASE_X_NORM - def.xNorm) * arena.width;
@@ -3851,11 +3999,9 @@
                         continue;
                     }
 
-                    // D. Moving or Actively Welding a Hole
                     const wall = state.walls.find((w) => w.id === def.targetWallId);
                     const hole = wall ? wall.holes.find((h) => h.id === def.targetHoleId) : null;
 
-                    // Missing-hole fallback: NO refund (spent cost is forfeited when hole seals)
                     if (!wall || !hole) {
                         def.paidCost = 0;
                         def.patchProgress = 0;
@@ -3894,7 +4040,6 @@
                         def.xNorm = targetXNorm;
                         def.yNorm += (targetYNorm - def.yNorm) * Math.min(1, dt * 16);
 
-                        // Distinct Welding Audio Loops
                         def.weldSfxTimer -= dt;
                         if (def.weldSfxTimer <= 0) {
                             if (def.type === 'human') {
@@ -3908,7 +4053,6 @@
 
                         const weldDuration = Math.max(0.4, def.patchDuration || HUMAN_BASE_PATCH_TIME);
 
-                        // Human Engineer Stamina Drain & Mid-Weld Burnout Check
                         if (def.type === 'human') {
                             const hpNeededThisStep = humanDrainPerSec * dt;
                             if (def.hp <= hpNeededThisStep) {
@@ -3933,15 +4077,17 @@
                     }
                 }
 
-                // Sync live collision & rendered aperture (`hole.currentSizeNorm`) across all surviving holes
+                // Sync live collision & rendered aperture across all surviving holes
                 for (const wall of state.walls) {
                     for (const hole of wall.holes) {
                         updateHoleLiveAperture(state, hole);
                     }
                 }
 
-                // 9. Balls: Swept Wall Collisions (against `hole.currentSizeNorm`), Arkanoid Paddle & Core Breach
-                const ballRadiusNormY = Math.max(4.5, canvasH * 0.01) / Math.max(1, arena.height);
+                // 9. Balls: Top/Bottom Rail Ricochets, Swept Wall Collisions, Arkanoid Paddle & Core Breach
+                const ballRadiusNormY = getBallRadiusPx() / Math.max(1, arena.height);
+                const minY = ballRadiusNormY;
+                const maxY = 1 - ballRadiusNormY;
 
                 for (let i = state.balls.length - 1; i >= 0; i--) {
                     const b = state.balls[i];
@@ -3950,10 +4096,22 @@
                     b.xNorm += b.vxNorm * dt;
                     b.yNorm += b.vyNorm * dt;
 
+                    // Clean Ceiling & Floor Ricochets off top/bottom neon arena rails
+                    if (b.yNorm < minY) {
+                        b.yNorm = Math.max(minY, Math.min(maxY, minY + (minY - b.yNorm)));
+                        b.vyNorm = Math.abs(b.vyNorm);
+                        spawnParticlesNorm(state, b.xNorm, minY, '#00bbf9', 3, 28, 95);
+                    } else if (b.yNorm > maxY) {
+                        b.yNorm = Math.max(minY, Math.min(maxY, maxY - (b.yNorm - maxY)));
+                        b.vyNorm = -Math.abs(b.vyNorm);
+                        spawnParticlesNorm(state, b.xNorm, maxY, '#00bbf9', 3, 28, 95);
+                    }
+
                     b.trail.push({ xNorm: b.xNorm, yNorm: b.yNorm });
                     if (b.trail.length > 8) b.trail.shift();
 
-                    if (b.yNorm < -0.06 || b.yNorm > 1.06 || b.xNorm < -0.05 || b.xNorm > 1.05) {
+                    // Horizontal out-of-bounds cleanup only
+                    if (b.xNorm < -0.05 || b.xNorm > 1.05) {
                         state.balls.splice(i, 1);
                         continue;
                     }
@@ -3983,7 +4141,7 @@
                             if (breachedHole) {
                                 b.passedWallIds.add(wall.id);
                                 b.xNorm = wall.xNorm + 0.003;
-                                b.yNorm = crossYNorm;
+                                b.yNorm = Math.max(minY, Math.min(maxY, crossYNorm));
                                 breachedHole.breachHits += 1;
 
                                 if (wi === 0) {
@@ -4142,6 +4300,7 @@
             function triggerCoreBreach(ball) {
                 if (gameMode !== 'playing' || !state) return;
                 gameMode = 'breaching';
+                clearPointerHover();
                 state.breachTimer = 1.15;
                 state.screenShake = 18;
                 cveBanner.style.display = 'none';
@@ -4158,6 +4317,7 @@
             function finalizeGameOver() {
                 if (!state) return;
                 gameMode = 'gameover';
+                clearPointerHover();
                 const { isNew, best } = saveBestTime(state.cfg.key, state.elapsed);
 
                 goSubtitle.textContent = `${state.cfg.label} DIFFICULTY — INCIDENT POSTMORTEM`;
@@ -4395,10 +4555,6 @@
                 ctx.restore();
             }
 
-            /**
-             * Builds dynamic multi-actor status & cost text for a hole's center pill badge.
-             * Dynamically reflects `shownCost` (`1.0x` Human / escrow vs `0.15x` AI rate).
-             */
             function formatHolePillBadge(hole, workers, patchingWorkers, shownCost) {
                 const qCount = hole.queueTickets.length;
 
@@ -4532,7 +4688,7 @@
                         const openPx = Math.max(4, hole.currentSizeNorm * r.height);
                         const halfPx = openPx * 0.5;
 
-                        const isHovered = pointer.hovered && pointer.hovered.hole.id === hole.id;
+                        const isHovered = gameMode === 'playing' && pointer.hovered && pointer.hovered.hole.id === hole.id;
                         const isLocked = wi === 0 && st.attacker.lockedHoleIds.includes(hole.id);
                         const workers = getHoleDefenders(st, hole.id);
                         const patchingWorkers = workers.filter((d) => d.state === 'patching');
@@ -4547,7 +4703,6 @@
 
                         ctx.save();
 
-                        // Subtle faint bracket showing canonical `logicalSizeNorm` while actively shrinking
                         if (isPatching && hole.logicalSizeNorm > hole.currentSizeNorm + 0.008) {
                             const logHalfPx = (hole.logicalSizeNorm * r.height) * 0.5;
                             ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
@@ -4701,7 +4856,6 @@
                         ctx.textBaseline = 'middle';
                         ctx.fillText(badgeText, wx, hy + 0.5);
 
-                        // Dynamic Hover Tooltip (Recall Mode aware!)
                         if (isHovered) {
                             ctx.font = '700 9px "Share Tech Mono", monospace';
                             if (recallMode) {
@@ -4751,7 +4905,7 @@
             }
 
             function drawHoverDispatchPreview(st) {
-                if (!pointer.hovered || recallMode) return;
+                if (gameMode !== 'playing' || !pointer.hovered || recallMode) return;
                 const { wall, hole } = pointer.hovered;
 
                 const plan = planHoleAction(st, wall, hole, false);
@@ -4789,10 +4943,6 @@
                 ctx.restore();
             }
 
-            /**
-             * Renders glowing cyan-to-violet Human-in-the-Loop synergy arcs between an actively
-             * welding Human Engineer and all co-welding AI Bot(s) on the same hole.
-             */
             function drawSynergyLinks(st) {
                 for (const wall of st.walls) {
                     for (const hole of wall.holes) {
@@ -5013,7 +5163,7 @@
                     const isAi = d.type === 'ai';
                     const isReturning = d.state === 'returning' || d.state === 'returning_burnout';
                     const isBurnout = d.state === 'burned_out' || d.state === 'returning_burnout';
-                    const isHoveredForRecall = pointer.hoveredDefender && pointer.hoveredDefender.id === d.id;
+                    const isHoveredForRecall = gameMode === 'playing' && pointer.hoveredDefender && pointer.hoveredDefender.id === d.id;
                     const px = normToPxX(d.xNorm);
                     const py = normToPxY(d.yNorm) + (d.state === 'idle' ? Math.sin(d.bobPhase) * 2.5 : 0);
 
@@ -5111,7 +5261,6 @@
                         ctx.stroke();
                     }
 
-                    // Hover recall ring on en-route ('moving') defenders in open arena space
                     if (isHoveredForRecall) {
                         ctx.shadowBlur = 0;
                         ctx.strokeStyle = '#ffbe0b';
@@ -5128,7 +5277,6 @@
                         ctx.fillText('× RECALL', px, py - 19);
                     }
 
-                    // Individual circular weld progress arc while patching
                     if (d.state === 'patching' && d.patchProgress > 0) {
                         ctx.shadowBlur = 0;
                         ctx.strokeStyle = isAi ? '#fee440' : '#00f5d4';
@@ -5151,7 +5299,6 @@
                     ctx.textBaseline = 'middle';
                     ctx.fillText(isAi ? 'AI' : 'H', px, py + 0.5);
 
-                    // Human Stamina / Health Bar beneath unit
                     if (!isAi) {
                         ctx.globalAlpha = 1.0;
                         const barW = 24;
@@ -5183,22 +5330,30 @@
                 }
             }
 
-            function drawBalls(st) {
-                const radius = Math.max(4.2, Math.min(6, canvasH * 0.01));
+            /**
+             * Renders projectiles and their trails strictly clamped inside `r.top` and `r.bottom`.
+             */
+            function drawBalls(st, r) {
+                const radius = getBallRadiusPx();
+                const minPxY = r.top + radius;
+                const maxPxY = r.bottom - radius;
+
                 for (const b of st.balls) {
                     const col = b.isFoothold ? '#ff6b00' : '#ff1e56';
                     const bx = normToPxX(b.xNorm);
-                    const by = normToPxY(b.yNorm);
+                    const by = Math.max(minPxY, Math.min(maxPxY, normToPxY(b.yNorm)));
 
                     ctx.save();
                     for (let i = 0; i < b.trail.length; i++) {
                         const pt = b.trail[i];
                         const frac = (i + 1) / b.trail.length;
+                        const tr = radius * frac * 0.85;
+                        const ty = Math.max(r.top + tr, Math.min(r.bottom - tr, normToPxY(pt.yNorm)));
                         ctx.fillStyle = b.isFoothold
                             ? `rgba(255, 107, 0, ${frac * 0.45})`
                             : `rgba(255, 30, 86, ${frac * 0.48})`;
                         ctx.beginPath();
-                        ctx.arc(normToPxX(pt.xNorm), normToPxY(pt.yNorm), radius * frac * 0.85, 0, Math.PI * 2);
+                        ctx.arc(normToPxX(pt.xNorm), ty, tr, 0, Math.PI * 2);
                         ctx.fill();
                     }
 
@@ -5276,19 +5431,35 @@
             }
 
             /* =========================================================================
-             * 12. HUD & INTERACTIVE ROSTER DOM SYNCHRONIZATION
+             * 12. HUD, ECONOMIC BREAKDOWN TOOLTIP & INTERACTIVE ROSTER SYNCHRONIZATION
              * ========================================================================= */
             function syncHUD(forceRoster = false) {
                 if (!state) return;
                 const att = state.attacker;
+                const econ = computeEconomicBreakdown(state);
+                state.netIncome = econ.netIncome;
 
                 hudMoney.textContent = `$${Math.floor(state.money).toLocaleString()}`;
-                hudIncome.textContent = `+$${state.netIncome.toFixed(1)}/s`;
-                hudIncome.className = state.netIncome <= MIN_NET_INCOME + 0.3
+                hudIncome.textContent = `+$${econ.netIncome.toFixed(1)}/s`;
+                hudIncome.className = econ.netIncome <= MIN_NET_INCOME + 0.3
                     ? 'c-magenta'
-                    : state.netIncome < state.cfg.baseIncome * 0.65
+                    : econ.netIncome < state.cfg.baseIncome * 0.65
                         ? 'c-amber'
                         : 'c-lime';
+
+                // Live Economic Breakdown Popover Telemetry
+                econBaseEl.textContent = `+$${econ.baseIncome.toFixed(2)}/s`;
+                econWallsCntEl.textContent = `(${econ.extraWalls} extra)`;
+                econUpkeepEl.textContent = `-$${econ.upkeep.toFixed(2)}/s`;
+                econHolesCntEl.textContent = `(${econ.unpatchedHoles} open)`;
+                econDrainEl.textContent = `-$${econ.holeDrain.toFixed(2)}/s`;
+                econFloorBadgeEl.classList.toggle('active', econ.floorClamped);
+                econNetEl.textContent = `+$${econ.netIncome.toFixed(2)}/s`;
+                econNetEl.className = econ.floorClamped
+                    ? 'c-magenta'
+                    : econ.netIncome < econ.baseIncome * 0.65
+                        ? 'c-amber'
+                        : 'c-cyan';
 
                 hudTime.textContent = formatTime(state.elapsed);
                 hudBlocked.textContent = state.shotsBlocked.toLocaleString();
@@ -5415,8 +5586,13 @@
             }
 
             /* =========================================================================
-             * 13. CONTROLS, RECALL MODE, TOUCH LONG-PRESS & RESIZE HANDLERS
+             * 13. CONTROLS, TOOLTIP TOGGLE, RECALL MODE, TOUCH LONG-PRESS & RESIZE
              * ========================================================================= */
+            function setEconTooltipOpen(open) {
+                chipBudget.classList.toggle('open', Boolean(open));
+                chipBudget.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
             function setDispatchMode(mode) {
                 dispatchMode = mode;
                 modeButtons.human_first.className = `mode-pill ${mode === 'human_first' ? 'active-auto' : ''}`;
@@ -5429,7 +5605,7 @@
                 recallMode = Boolean(enabled);
                 btnRecallMode.classList.toggle('active-recall', recallMode);
                 btnRecallMode.setAttribute('aria-pressed', recallMode ? 'true' : 'false');
-                canvas.classList.toggle('recall-cursor', recallMode || Boolean(pointer.hoveredDefender));
+                canvas.classList.toggle('recall-cursor', gameMode === 'playing' && (recallMode || Boolean(pointer.hoveredDefender)));
                 if (!silent) {
                     if (recallMode) {
                         audio.playCancel();
@@ -5461,18 +5637,38 @@
                 touchPress.fired = false;
             }
 
+            /**
+             * Resets the arena to a clean preview state behind the Start Menu modal
+             * so stale post-game breach states or CVE banners never bleed through.
+             */
+            function resetToStartMenu() {
+                gameMode = 'menu';
+                clearTouchLongPress();
+                clearPointerHover();
+                setRecallMode(false, true);
+                setEconTooltipOpen(false);
+                cveBanner.style.display = 'none';
+                modalPause.classList.add('hidden');
+                modalGameOver.classList.add('hidden');
+                modalStart.classList.remove('hidden');
+                lblPause.textContent = 'PAUSE';
+
+                state = createFreshState(selectedDiffKey);
+                syncDiffBadge(selectedDiffKey);
+                refreshBestLabels();
+                syncHUD(true);
+            }
+
             function startGame(diffKey = selectedDiffKey) {
                 audio.ensure();
                 clearTouchLongPress();
+                clearPointerHover();
                 setRecallMode(false, true);
+                setEconTooltipOpen(false);
                 state = createFreshState(diffKey);
                 gameMode = 'playing';
 
-                hudDiff.textContent = state.cfg.label;
-                hudDiff.className = 'diff-badge';
-                if (diffKey === 'easy') hudDiff.classList.add('easy');
-                else if (diffKey === 'hard') hudDiff.classList.add('hard');
-
+                syncDiffBadge(diffKey);
                 modalStart.classList.add('hidden');
                 modalPause.classList.add('hidden');
                 modalGameOver.classList.add('hidden');
@@ -5487,6 +5683,7 @@
                 if (gameMode === 'playing') {
                     gameMode = 'paused';
                     clearTouchLongPress();
+                    clearPointerHover();
                     modalPause.classList.remove('hidden');
                     lblPause.textContent = 'RESUME';
                 } else if (gameMode === 'paused') {
@@ -5516,12 +5713,44 @@
                 };
             }
 
+            // Economic Breakdown Popover: tap-to-toggle on touch/click & dismiss on outside tap
+            chipBudget.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const isOpen = chipBudget.classList.contains('open');
+                setEconTooltipOpen(!isOpen);
+            });
+
+            chipBudget.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const isOpen = chipBudget.classList.contains('open');
+                    setEconTooltipOpen(!isOpen);
+                } else if (e.key === 'Escape') {
+                    setEconTooltipOpen(false);
+                }
+            });
+
+            document.addEventListener('pointerdown', (e) => {
+                if (chipBudget.classList.contains('open') && !chipBudget.contains(e.target)) {
+                    setEconTooltipOpen(false);
+                }
+            });
+
+            // Gate pointer movement so modal overlays never move the Core Paddle or highlight holes
             window.addEventListener('pointermove', (e) => {
+                if (gameMode !== 'playing') return;
                 const pt = getCanvasPoint(e.clientX, e.clientY);
                 pointer.yNorm = pxToNormY(pt.y);
             });
 
             canvas.addEventListener('pointermove', (e) => {
+                if (gameMode !== 'playing') {
+                    if (pointer.active || pointer.hovered || pointer.hoveredDefender) {
+                        clearPointerHover();
+                    }
+                    return;
+                }
                 const pt = getCanvasPoint(e.clientX, e.clientY);
                 pointer.px = pt.x;
                 pointer.py = pt.y;
@@ -5546,13 +5775,11 @@
             });
 
             canvas.addEventListener('pointerleave', () => {
-                pointer.active = false;
-                pointer.hovered = null;
-                pointer.hoveredDefender = null;
+                clearPointerHover();
             });
 
             canvas.addEventListener('pointerdown', (e) => {
-                if (e.button === 2) return;
+                if (gameMode !== 'playing' || e.button === 2) return;
                 audio.ensure();
                 const pt = getCanvasPoint(e.clientX, e.clientY);
                 pointer.px = pt.x;
@@ -5572,7 +5799,7 @@
 
                     touchPress.timer = setTimeout(() => {
                         touchPress.timer = null;
-                        if (!touchPress.active || touchPress.moved) return;
+                        if (!touchPress.active || touchPress.moved || gameMode !== 'playing') return;
                         touchPress.fired = true;
                         touchPress.lastLongPressMs = performance.now();
                         handleArenaClick(touchPress.startX, touchPress.startY, { isAltClick: true });
@@ -5596,8 +5823,7 @@
                 const wasMoved = touchPress.moved;
                 clearTouchLongPress();
 
-                // Suppress subsequent tap if long-press already fired, or if finger dragged
-                if (wasFired || wasMoved) return;
+                if (wasFired || wasMoved || gameMode !== 'playing') return;
 
                 handleArenaClick(pt.x, pt.y, {
                     forceAltDispatch: Boolean(e.shiftKey),
@@ -5613,6 +5839,7 @@
 
             canvas.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
+                if (gameMode !== 'playing') return;
                 // Suppress synthetic contextmenu emitted right after a touch long-press
                 if (performance.now() - touchPress.lastLongPressMs < 650) return;
                 audio.ensure();
@@ -5645,6 +5872,12 @@
                     selectedDiffKey = card.dataset.diff;
                     audio.ensure();
                     audio.playQueue();
+
+                    if (gameMode === 'menu') {
+                        state = createFreshState(selectedDiffKey);
+                        syncDiffBadge(selectedDiffKey);
+                        syncHUD(true);
+                    }
                 });
             });
 
@@ -5666,27 +5899,11 @@
 
             btnStart.addEventListener('click', () => startGame(selectedDiffKey));
             btnReplay.addEventListener('click', () => startGame(state ? state.cfg.key : selectedDiffKey));
-            btnMenu.addEventListener('click', () => {
-                gameMode = 'menu';
-                clearTouchLongPress();
-                setRecallMode(false, true);
-                modalGameOver.classList.add('hidden');
-                modalStart.classList.remove('hidden');
-                refreshBestLabels();
-            });
+            btnMenu.addEventListener('click', resetToStartMenu);
 
             btnPause.addEventListener('click', togglePause);
             btnResume.addEventListener('click', togglePause);
-            btnQuit.addEventListener('click', () => {
-                gameMode = 'menu';
-                clearTouchLongPress();
-                setRecallMode(false, true);
-                modalPause.classList.add('hidden');
-                modalStart.classList.remove('hidden');
-                cveBanner.style.display = 'none';
-                lblPause.textContent = 'PAUSE';
-                refreshBestLabels();
-            });
+            btnQuit.addEventListener('click', resetToStartMenu);
 
             btnSound.addEventListener('click', () => {
                 const on = audio.toggle();
@@ -5745,6 +5962,7 @@
             window.onload = function () {
                 refreshBestLabels();
                 state = createFreshState(selectedDiffKey);
+                syncDiffBadge(selectedDiffKey);
                 resizeCanvas();
                 syncHUD(true);
                 requestAnimationFrame(gameLoop);
