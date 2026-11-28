@@ -3,13 +3,27 @@
              * ========================================================================= */
             const TUTORIAL_PREF_KEY = 'ai_hacker_defender_tutorial_opt_in';
             const TUTORIAL_REGISTRY = [
+                { id: 'dispatch-basics', priority: 5 },
                 { id: 'buy-human', priority: 10 },
                 { id: 'buy-ai', priority: 20 },
-                { id: 'buy-wall', priority: 30 }
+                { id: 'buy-wall', priority: 30 },
+                { id: 'worker-recall', priority: 40 },
+                { id: 'queue-cancel', priority: 45 },
+                { id: 'human-stamina', priority: 50 },
+                { id: 'core-shield', priority: 55 },
+                { id: 'human-burnout', priority: 60 },
+                { id: 'ai-dispatch', priority: 65 },
+                { id: 'human-ai-supervision', priority: 70 },
+                { id: 'multi-ai-repair', priority: 75 },
+                { id: 'queue-escrow', priority: 80 },
+                { id: 'budget-breakdown', priority: 85 },
+                { id: 'ai-regression', priority: 90 }
             ];
+            const TUTORIAL_STALE_IF_GONE = new Set(['worker-recall', 'queue-cancel']);
 
             let tutorialRunEnabled = false;
             const tutorialSeen = new Set();
+            const tutorialFacts = new Set();
             const tutorialQueue = [];
             let tutorialActiveId = null;
             let tutorialReturnFocus = null;
@@ -32,7 +46,56 @@
                 return lesson;
             }
 
+            function tutorialNote(id) {
+                if (!tutorialRunEnabled || !id || tutorialSeen.has(id) || tutorialActiveId === id) return;
+                tutorialFacts.add(id);
+            }
+
+            function tutorialHasHuman(st) {
+                return st.defenders.some((d) => d.type === 'human');
+            }
+
+            function tutorialHasAi(st) {
+                return st.defenders.some((d) => d.type === 'ai');
+            }
+
+            function tutorialHasTicket(st) {
+                return st.walls.some((w) => w.holes.some((h) => h.queueTickets.length > 0));
+            }
+
+            function tutorialHasRecallable(st) {
+                return st.defenders.some((d) => d.state === 'moving' || d.state === 'patching');
+            }
+
+            function tutorialStillActionable(st, id) {
+                if (id === 'worker-recall') return tutorialHasRecallable(st);
+                if (id === 'queue-cancel') return tutorialHasTicket(st);
+                return true;
+            }
+
+            function tutorialObserve(st) {
+                if (st.defenders.length > 0 && st.walls.length > 0) tutorialNote('dispatch-basics');
+                if (tutorialHasRecallable(st)) tutorialNote('worker-recall');
+                if (tutorialHasTicket(st)) tutorialNote('queue-cancel');
+                if (st.defenders.some((d) => d.type === 'human' && d.state === 'patching')) tutorialNote('human-stamina');
+                if (st.manualSaves > 0 || (tutorialHasHuman(st) && !getPaddleChampionHuman(st) && st.defenders.some((d) => d.type === 'human' && d.state !== 'idle'))) {
+                    tutorialNote('core-shield');
+                }
+                if (st.humanBurnouts > 0) tutorialNote('human-burnout');
+                if (st.aisBought >= 1) {
+                    tutorialNote('ai-dispatch');
+                    if (tutorialHasHuman(st)) tutorialNote('human-ai-supervision');
+                }
+                if (st.aisBought >= 2) tutorialNote('multi-ai-repair');
+                if (tutorialHasTicket(st) && tutorialHasAi(st) && st.walls.some((w) => w.holes.some((h) => h.queueTickets.some((t) => t.desiredType === 'any')))) {
+                    tutorialNote('queue-escrow');
+                }
+                if (st.wallsBought >= 1 || computeEconomicBreakdown(st).floorClamped) tutorialNote('budget-breakdown');
+                if (st.aiRegressions > 0) tutorialNote('ai-regression');
+            }
+
             function tutorialEligible(st, id) {
+                if (tutorialFacts.has(id)) return tutorialStillActionable(st, id);
                 if (id === 'buy-human') return purchaseOffer(st, 'human').affordable;
                 if (id === 'buy-ai') return purchaseOffer(st, 'ai').affordable;
                 if (id === 'buy-wall') return purchaseOffer(st, 'wall').affordable;
@@ -60,6 +123,7 @@
             function tutorialResetRun() {
                 tutorialRunEnabled = false;
                 tutorialSeen.clear();
+                tutorialFacts.clear();
                 tutorialQueue.length = 0;
                 tutorialActiveId = null;
                 const modal = tutorialModal();
@@ -75,6 +139,7 @@
 
             function tutorialEvaluate() {
                 if (!tutorialRunEnabled || gameMode !== 'playing' || !state) return;
+                tutorialObserve(state);
                 const fresh = [];
                 for (const entry of TUTORIAL_REGISTRY) {
                     if (tutorialSeen.has(entry.id) || tutorialQueue.includes(entry.id) || tutorialActiveId === entry.id) continue;
@@ -89,6 +154,10 @@
             function tutorialOpenNext() {
                 while (tutorialQueue.length) {
                     const id = tutorialQueue.shift();
+                    if (TUTORIAL_STALE_IF_GONE.has(id) && state && !tutorialStillActionable(state, id)) {
+                        tutorialFacts.delete(id);
+                        continue;
+                    }
                     const lesson = tutorialLessonCopy(id);
                     if (!lesson) {
                         tutorialSeen.add(id);
@@ -96,6 +165,7 @@
                     }
                     tutorialActiveId = id;
                     tutorialSeen.add(id);
+                    tutorialFacts.delete(id);
                     gameMode = 'tutorial';
                     clearTouchLongPress();
                     clearPointerHover();
@@ -136,6 +206,7 @@
             function tutorialDisableForRun() {
                 tutorialRunEnabled = false;
                 tutorialQueue.length = 0;
+                tutorialFacts.clear();
                 tutorialContinue();
             }
 
