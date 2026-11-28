@@ -70,7 +70,12 @@
             function perfRewriteUpdate() {
                 let source = update.toString();
                 source = perfSplice(source, '// 7. Holes:', "perfBegin('hole-growth');\n                try {\n                // 7. Holes:");
-                source = perfSplice(source, '// 8. Defenders:', "} finally { perfEnd('hole-growth'); }\n                perfBegin('defenders');\n                try {\n                // 8. Defenders:");
+                source = perfSplice(source, '// 8. Defenders:', "} finally { perfEnd('hole-growth'); }\n                // 8. Defenders:");
+                source = perfSplice(
+                    source,
+                    'const arena = getArenaRect();',
+                    "const arena = getArenaRect();\n                perfBegin('defenders');\n                try {"
+                );
                 source = perfSplice(source, '// Sync live collision', "} finally { perfEnd('defenders'); }\n                perfBegin('aperture');\n                try {\n                // Sync live collision");
                 source = perfSplice(source, '// 9. Balls:', "} finally { perfEnd('aperture'); }\n                perfBegin('collision');\n                try {\n                // 9. Balls:");
                 source = perfSplice(source, '// Track hovered hole', "} finally { perfEnd('collision'); }\n                perfBegin('hud');\n                try {\n                // Track hovered hole");
