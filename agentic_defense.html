@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>AI HACKER vs AI DEFENDER — Definitive Edition v3.2</title>
+    <title>AI HACKER vs AI DEFENDER — Definitive Edition v3.3</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -388,6 +388,10 @@
             touch-action: none;
         }
 
+        #gameCanvas.recall-cursor {
+            cursor: pointer;
+        }
+
         /* Floating Alert & CVE Countdown Banners */
         #alert-banner {
             position: absolute;
@@ -548,6 +552,34 @@
             box-shadow: 0 0 12px rgba(255, 190, 11, 0.32);
         }
 
+        .mode-pill.recall-pill {
+            border-color: rgba(255, 190, 11, 0.38);
+            color: #ffcf66;
+        }
+
+        .mode-pill.recall-pill:hover {
+            border-color: var(--amber);
+            color: #ffffff;
+        }
+
+        .mode-pill.active-recall {
+            border-color: var(--magenta);
+            background: linear-gradient(180deg, rgba(255, 30, 86, 0.34) 0%, rgba(255, 190, 11, 0.22) 100%);
+            color: #ffffff;
+            box-shadow: 0 0 14px rgba(255, 30, 86, 0.48), inset 0 0 6px rgba(255, 190, 11, 0.3);
+            animation: recallPulse 0.9s infinite alternate;
+        }
+
+        @keyframes recallPulse {
+            from {
+                box-shadow: 0 0 10px rgba(255, 30, 86, 0.38);
+            }
+
+            to {
+                box-shadow: 0 0 18px rgba(255, 190, 11, 0.62);
+            }
+        }
+
         .arcade-btn {
             font-family: 'Orbitron', sans-serif;
             font-size: 11px;
@@ -666,6 +698,7 @@
             border: 1px solid rgba(57, 255, 20, 0.4);
             color: #dcffe0;
             white-space: nowrap;
+            transition: transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
         }
 
         .roster-pill.ai {
@@ -682,6 +715,44 @@
         .roster-pill.shield-champ {
             border-color: var(--cyan);
             box-shadow: 0 0 8px rgba(0, 245, 212, 0.28);
+        }
+
+        .roster-pill.recallable {
+            cursor: pointer;
+            padding-right: 5px;
+        }
+
+        .roster-pill.recallable:hover {
+            border-color: var(--amber);
+            background: rgba(44, 24, 10, 0.94);
+            box-shadow: 0 0 10px rgba(255, 190, 11, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .roster-pill.recallable:active {
+            transform: translateY(0);
+        }
+
+        .recall-x {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            height: 14px;
+            margin-left: 2px;
+            border-radius: 50%;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            font-weight: 900;
+            line-height: 1;
+            color: #ffbe0b;
+            background: rgba(255, 190, 11, 0.18);
+            border: 1px solid rgba(255, 190, 11, 0.55);
+        }
+
+        .roster-pill.recallable:hover .recall-x {
+            background: var(--amber);
+            color: #090c1c;
         }
 
         .roster-dot {
@@ -1044,8 +1115,8 @@
             <!-- START MODAL -->
             <section id="modal-start" class="overlay">
                 <div class="modal-card">
-                    <div class="edition-pill">DEFINITIVE EDITION v3.2 · 0.15× AI ECONOMY &amp; HUMAN-IN-THE-LOOP SYNERGY
-                    </div>
+                    <div class="edition-pill">DEFINITIVE EDITION v3.3 · MANUAL RECALL, TOUCH UX &amp; HUMAN-IN-THE-LOOP
+                        SYNERGY</div>
                     <h1 class="modal-title">
                         <span class="c-magenta">AI HACKER</span>
                         <span style="color:#fee440;font-size:0.7em;margin:0 6px;">VS</span>
@@ -1054,8 +1125,8 @@
                     <p class="modal-sub">
                         ENDURANCE CYBER-ARCADE — Hold the Protected Core against an autonomous <strong
                             class="c-magenta">ARTEX + REA</strong> attacker. Scale <strong class="c-violet">0.15× Cost
-                            AI Swarms</strong>, pair them with <strong class="c-lime">Human Supervision</strong> for
-                        zero regressions, and aim your <strong class="c-cyan">Arkanoid Core Paddle</strong>!
+                            AI Swarms</strong>, pair them with <strong class="c-lime">Human Supervision</strong>, and
+                        <strong class="c-amber">recall units on demand</strong> to save the Core!
                     </p>
 
                     <div class="diff-grid">
@@ -1104,16 +1175,18 @@
                             breaching, then locks on at <strong>1/3 spread &amp; 1.4× burst</strong>. Repeated hits
                             stage Web-Shell turrets; REA ports aligned inner holes.</div>
                         <div><strong class="c-lime">Human-in-the-Loop Synergy:</strong> Up to <strong>1 Human (4.0× buy)
-                                + N AI Bots (1.2× buy)</strong> can co-weld a hole! While a Human is <strong>actively
+                                + N AI Bots (1.2× buy)</strong> co-weld holes! While a Human is <strong>actively
                                 welding</strong>, AI completions roll <strong>50% Clean / 50% Partial / 0%
                                 Regression</strong>!</div>
-                        <div><strong class="c-cyan">Arkanoid Core Paddle:</strong> Move your cursor up/down! The
-                            healthiest <strong>idle Human at Base</strong> powers a last-ditch shield paddle sized to
-                            their HP. Blocking by hand costs <strong>90% of remaining HP</strong>!</div>
-                        <div><strong class="c-violet">0.15× AI Fix Rate &amp; Smart Escrow:</strong> AI Bots repair
-                            holes at <strong>0.15× Human cost</strong> (solo roll: 25% Clean / 50% Partial / 25%
-                            Regression). Auto-queues escrow 1.0× &amp; <strong>auto-refund 0.85×</strong> if claimed by
-                            AI!</div>
+                        <div><strong class="c-amber">Manual Recall &amp; Touch UX:</strong>
+                            <strong>Right-Click</strong>, <strong>Long-Press</strong>, or toggle <strong>RECALL
+                                [R/X]</strong> to cancel queues (100% refund) or recall active workers (Human-first,
+                            partial weld kept). Tap active roster pills or en-route units directly;
+                            <strong>Shift+Click</strong> forces alt-unit dispatch.</div>
+                        <div><strong class="c-cyan">Arkanoid Core Paddle &amp; 0.15× AI Rate:</strong> Idle Humans at
+                            Base power a cursor-aimed Core Shield (blocking costs 90% HP). AI Bots fix breaches at
+                            <strong>0.15× cost</strong>; auto-queues escrow 1.0× &amp; <strong>refund 0.85×</strong> if
+                            claimed by AI!</div>
                     </div>
 
                     <div class="modal-actions">
@@ -1194,7 +1267,7 @@
         <!-- BOTTOM CONTROL BAR -->
         <footer id="bottom-bar">
             <div class="controls-row">
-                <!-- Dispatch Mode Selector -->
+                <!-- Dispatch Mode Selector & Recall Mode Toggle -->
                 <div class="dispatch-group">
                     <span class="kbd" title="Press TAB to cycle dispatch mode">TAB</span>
                     <button id="mode-auto" class="mode-pill active-auto" data-mode="human_first"
@@ -1212,6 +1285,11 @@
                     <button id="mode-nearest" class="mode-pill" data-mode="nearest"
                         title="Dispatch nearest available unit (1.0× Human / 0.15× AI, smart escrow when busy)">
                         NEAREST
+                    </button>
+                    <button id="btn-recall-mode" class="mode-pill recall-pill"
+                        title="Toggle RECALL / CANCEL Mode (Hotkeys: R or X) — Single-click/tap holes to cancel queues (100% refund) or recall active workers (no refund)">
+                        <span class="kbd">R/X</span>
+                        <span>RECALL / CANCEL</span>
                     </button>
                 </div>
 
@@ -1247,8 +1325,8 @@
                     <span class="roster-label">ROSTER:</span>
                 </div>
                 <div class="controls-hint">
-                    Move Cursor: Aim Paddle · L-Click Hole: Dispatch/Supervise (1H + N×AI @ 0.15×) · R-Click: Alt Unit /
-                    Cancel Queue
+                    L-Click: Dispatch · R-Click / Hold / [R/X]: Cancel Queue or Recall · Shift+Click: Alt Unit · Tap
+                    Moving Unit or Pill ×: Recall
                 </div>
             </div>
         </footer>
@@ -1323,7 +1401,7 @@
                 }
             };
 
-            // Economy & Entity Scaling Constants (Phase 2 v3.2)
+            // Economy & Entity Scaling Constants
             const STARTING_MONEY = 50;
             const FIRST_WALL_COST = 100;
             const WALL_PRICE_SCALE = 1.75;
@@ -1358,6 +1436,11 @@
             const SPAWN_MAX_HOLE_NORM = 0.145;
             const MAX_HOLE_NORM = 0.26;
             const WORKER_FAN_SPACING_NORM = 0.018; // Vertical fan-out spacing for co-working units on one hole
+
+            // Touch Long-Press & Direct Sprite Hit Constants
+            const TOUCH_LONG_PRESS_MS = 380;
+            const TOUCH_MOVE_CANCEL_PX = 12;
+            const DEFENDER_SPRITE_HIT_PX = 24;
 
             // Attacker Combat Constants
             const INITIAL_COOLDOWN = 3.0;
@@ -1657,6 +1740,7 @@
                 ai_only: document.getElementById('mode-ai'),
                 nearest: document.getElementById('mode-nearest')
             };
+            const btnRecallMode = document.getElementById('btn-recall-mode');
             const hudHReady = document.getElementById('hud-h-ready');
             const hudAReady = document.getElementById('hud-a-ready');
 
@@ -1777,6 +1861,7 @@
              * ========================================================================= */
             let selectedDiffKey = 'medium';
             let dispatchMode = 'human_first';
+            let recallMode = false;
             let gameMode = 'menu';
 
             let state = null;
@@ -1790,7 +1875,20 @@
                 py: -999,
                 yNorm: 0.5, // Vertical aim coordinate for Arkanoid paddle (0..1)
                 active: false,
-                hovered: null
+                hovered: null,
+                hoveredDefender: null
+            };
+
+            // Touch Long-Press State (380ms hold -> Secondary Action, canceled on >12px move)
+            const touchPress = {
+                active: false,
+                pointerId: null,
+                startX: 0,
+                startY: 0,
+                moved: false,
+                fired: false,
+                timer: null,
+                lastLongPressMs: 0
             };
 
             function createFreshState(diffKey) {
@@ -1799,6 +1897,7 @@
                     cfg,
                     nextId: 1,
                     queueSeq: 1,
+                    assignedSeq: 1,
                     elapsed: 0,
                     money: STARTING_MONEY,
                     netIncome: cfg.baseIncome,
@@ -2260,6 +2359,7 @@
                     patchProgress: 0,
                     patchDuration: 0,
                     paidCost: 0,
+                    assignedOrder: 0,
                     weldSfxTimer: 0,
                     targetWallId: null,
                     targetHoleId: null,
@@ -2326,7 +2426,7 @@
             }
 
             /* =========================================================================
-             * 7. MULTI-ACTOR DISPATCHING, 0.15× AI PRICING & SMART ESCROW QUEUE
+             * 7. MULTI-ACTOR DISPATCHING, MANUAL RECALL & SMART ESCROW QUEUE
              * ========================================================================= */
             function resolveDesiredFilter(isAltClick) {
                 if (!isAltClick) {
@@ -2582,8 +2682,6 @@
                 }
 
                 if (st.money >= aiCost) {
-                    // Cannot afford humanCost (1.0x), owns AI Bot, and CAN afford aiCost (0.15x):
-                    // Queue specifically as desiredType = 'ai' at aiCost!
                     return {
                         blockedReason: null,
                         desiredType: 'ai',
@@ -2598,7 +2696,6 @@
                     };
                 }
 
-                // Cannot afford aiCost either
                 return {
                     blockedReason: null,
                     desiredType: 'ai',
@@ -2620,6 +2717,7 @@
                 defender.patchProgress = 0;
                 defender.patchDuration = 0;
                 defender.paidCost = paidCost;
+                defender.assignedOrder = state ? state.assignedSeq++ : 0;
                 defender.weldSfxTimer = 0;
                 rosterDirty = true;
             }
@@ -2627,6 +2725,63 @@
             function playDefenderDispatchSfx(defender) {
                 if (defender.type === 'ai') audio.playAiDispatch();
                 else audio.playHumanDispatch();
+            }
+
+            /**
+             * Picks the highest-priority active worker to recall from a hole:
+             * 1. Assigned Human first (so players can urgently pull a Human back to Base for the Core Shield).
+             * 2. Otherwise the most recently assigned AI Bot (`assignedOrder` descending).
+             */
+            function pickWorkerToRecallFromHole(st, holeId) {
+                const workers = getHoleDefenders(st, holeId);
+                if (workers.length === 0) return null;
+                const human = workers.find((d) => d.type === 'human');
+                if (human) return human;
+                const ais = workers.filter((d) => d.type === 'ai').sort((a, b) => b.assignedOrder - a.assignedOrder);
+                return ais[0] || workers[0];
+            }
+
+            /**
+             * Manual Recall / Abort Mechanic (v3.3):
+             * - Immediately transitions a `'moving'` or `'patching'` defender to `'returning'`.
+             * - Clears `targetWallId` and `targetHoleId`, and forfeits `def.paidCost` (NO refund).
+             * - If a recalled Human was actively `'patching'`, preserves the partial weld closure
+             *   without ever enlarging the hole, and recomputes `hole.cost`.
+             * - Plays `audio.playCancel()`, marks `rosterDirty = true`, and spawns `'RECALLED'` (`#ffbe0b`).
+             */
+            function recallDefender(st, def) {
+                if (!st || !def) return false;
+                if (def.state !== 'moving' && def.state !== 'patching') return false;
+
+                const wall = st.walls.find((w) => w.id === def.targetWallId);
+                const hole = wall ? wall.holes.find((h) => h.id === def.targetHoleId) : null;
+
+                if (def.type === 'human' && def.state === 'patching' && wall && hole) {
+                    hole.logicalSizeNorm = Math.min(
+                        hole.logicalSizeNorm,
+                        Math.max(MIN_HOLE_NORM * 0.5, hole.logicalSizeNorm * (1 - def.patchProgress))
+                    );
+                    hole.cost = computeHoleCost(hole.logicalSizeNorm, wall.index);
+                }
+
+                def.state = 'returning';
+                def.targetWallId = null;
+                def.targetHoleId = null;
+                def.paidCost = 0;
+                def.patchProgress = 0;
+                def.patchDuration = 0;
+                def.weldSfxTimer = 0;
+
+                if (hole) {
+                    updateHoleLiveAperture(st, hole);
+                }
+
+                audio.playCancel();
+                rosterDirty = true;
+                spawnRingNorm(st, def.xNorm, def.yNorm, '#ffbe0b', 32, 0.34);
+                addFloatingTextNorm(st, def.xNorm, def.yNorm - 0.03, 'RECALLED', '#ffbe0b');
+                syncHUD(true);
+                return true;
             }
 
             /**
@@ -2730,24 +2885,31 @@
                 return best;
             }
 
-            function handleArenaClick(px, py, isAltClick = false) {
-                if (gameMode !== 'playing' || !state) return;
-                const hit = findHoleAtPointer(state, px, py);
-                if (!hit) return;
+            /**
+             * Finds a `'moving'` defender sprite under `(px, py)` in open arena space for direct recall.
+             */
+            function findMovingDefenderAtPointer(st, px, py) {
+                let best = null;
+                let bestDist = DEFENDER_SPRITE_HIT_PX;
 
-                const { wall, hole } = hit;
-
-                // Right-clicking cancels the most recently queued ticket on this hole & refunds 100%
-                if (isAltClick && hole.queueTickets.length > 0) {
-                    const canceledTicket = hole.queueTickets.pop();
-                    hole.cost = computeHoleCost(hole.logicalSizeNorm, wall.index);
-                    audio.playCancel();
-                    refundEscrow(state, canceledTicket.paidCost, wall.xNorm, hole.yNorm, 'CANCELED');
-                    syncHUD(true);
-                    return;
+                for (const d of st.defenders) {
+                    if (d.state !== 'moving') continue;
+                    const dx = px - normToPxX(d.xNorm);
+                    const dy = py - normToPxY(d.yNorm);
+                    const dist = Math.hypot(dx, dy);
+                    if (dist <= bestDist) {
+                        bestDist = dist;
+                        best = d;
+                    }
                 }
+                return best;
+            }
 
-                const plan = planHoleAction(state, wall, hole, isAltClick);
+            /**
+             * Executes a dispatch or queue action onto `hole` using `useAltUnit`.
+             */
+            function executeHoleDispatch(wall, hole, useAltUnit) {
+                const plan = planHoleAction(state, wall, hole, useAltUnit);
                 if (plan.blockedReason) {
                     audio.playError();
                     const errCol = plan.blockedReason === 'MAX 1 HUMAN' ? '#ffbe0b' : '#ff1e56';
@@ -2793,6 +2955,77 @@
                 }
 
                 syncHUD(true);
+            }
+
+            /**
+             * Unified Arena Click / Tap / Long-Press Router (v3.3):
+             * - Open arena space (no hole under pointer): clicking/tapping a `'moving'` defender recalls it.
+             * - `Shift + Left-Click` on any hole: forces Alt-Unit Dispatch regardless of active workers/queues.
+             * - Secondary Action (`isAltClick` via Right-Click / Touch Long-Press, or Left-Click in `recallMode`):
+             *   1. Cancel newest queued ticket (LIFO) with 100% refund.
+             *   2. Else recall 1 active worker (Human prioritized, else newest AI Bot; NO refund).
+             *   3. Else on an untouched hole: Right-Click / Long-Press performs Alt-Unit Dispatch;
+             *      `recallMode` Left-Click shows subtle feedback without accidentally buying a repair.
+             */
+            function handleArenaClick(px, py, opts = false) {
+                if (gameMode !== 'playing' || !state) return;
+
+                const isAltClick = typeof opts === 'boolean' ? opts : Boolean(opts && opts.isAltClick);
+                const forceAltDispatch = typeof opts === 'object' && opts ? Boolean(opts.forceAltDispatch) : false;
+                const isRecallModeClick = typeof opts === 'object' && opts ? Boolean(opts.isRecallModeClick) : false;
+
+                const hit = findHoleAtPointer(state, px, py);
+
+                // No hole under pointer -> check direct click/tap on a 'moving' defender in open arena space
+                if (!hit) {
+                    const movingDef = findMovingDefenderAtPointer(state, px, py);
+                    if (movingDef) {
+                        recallDefender(state, movingDef);
+                    }
+                    return;
+                }
+
+                const { wall, hole } = hit;
+
+                // 1. Shift + Left-Click forces Alt-Unit Dispatch even when workers/tickets exist
+                if (forceAltDispatch) {
+                    executeHoleDispatch(wall, hole, true);
+                    return;
+                }
+
+                // 2. Secondary Action (Right-Click, Touch Long-Press, or Left-Click in RECALL/CANCEL mode)
+                if (isAltClick || isRecallModeClick) {
+                    // 2a. Cancel Queue First (LIFO, 100% Refund)
+                    if (hole.queueTickets.length > 0) {
+                        const canceledTicket = hole.queueTickets.pop();
+                        hole.cost = computeHoleCost(hole.logicalSizeNorm, wall.index);
+                        audio.playCancel();
+                        refundEscrow(state, canceledTicket.paidCost, wall.xNorm, hole.yNorm, 'CANCELED');
+                        syncHUD(true);
+                        return;
+                    }
+
+                    // 2b. Recall Active Worker (Human first, else most recently assigned AI Bot; No Refund)
+                    const workerToRecall = pickWorkerToRecallFromHole(state, hole.id);
+                    if (workerToRecall) {
+                        recallDefender(state, workerToRecall);
+                        return;
+                    }
+
+                    // 2c. Untouched Hole (0 active workers & 0 queue tickets)
+                    if (isRecallModeClick && !isAltClick) {
+                        // Recall toggle mode: never accidentally buy a repair on an untouched hole
+                        addFloatingTextNorm(state, wall.xNorm, hole.yNorm - 0.03, 'NO UNIT TO RECALL', '#8499be');
+                        return;
+                    }
+
+                    // Right-Click or Touch Long-Press on an untouched hole -> Alt-Unit Dispatch
+                    executeHoleDispatch(wall, hole, true);
+                    return;
+                }
+
+                // 3. Primary Left-Click / Tap -> Standard Dispatch
+                executeHoleDispatch(wall, hole, false);
             }
 
             function buyDefender(type) {
@@ -3306,7 +3539,6 @@
                     }
                 }
 
-                // Clear finishing actor's weld fields and transition to returning
                 defender.paidCost = 0;
                 defender.patchProgress = 0;
                 defender.patchDuration = 0;
@@ -3852,7 +4084,18 @@
                     }
                 }
 
-                pointer.hovered = pointer.active ? findHoleAtPointer(state, pointer.px, pointer.py) : null;
+                // Track hovered hole or hovered 'moving' defender sprite in open space
+                if (pointer.active) {
+                    pointer.hovered = findHoleAtPointer(state, pointer.px, pointer.py);
+                    pointer.hoveredDefender = pointer.hovered
+                        ? null
+                        : findMovingDefenderAtPointer(state, pointer.px, pointer.py);
+                } else {
+                    pointer.hovered = null;
+                    pointer.hoveredDefender = null;
+                }
+
+                canvas.classList.toggle('recall-cursor', recallMode || Boolean(pointer.hoveredDefender));
 
                 rosterSyncAccum += dt;
                 if (rosterSyncAccum >= 0.25) {
@@ -3935,7 +4178,7 @@
             }
 
             /* =========================================================================
-             * 11. CANVAS RENDERER (Dynamic 0.15× Pricing & Synergy Link Arcs)
+             * 11. CANVAS RENDERER (Dynamic 0.15× Pricing, Synergy Arcs & Recall Cues)
              * ========================================================================= */
             function render() {
                 ctx.save();
@@ -3983,8 +4226,8 @@
                 }
                 ctx.stroke();
 
-                ctx.strokeStyle = 'rgba(0, 187, 249, 0.28)';
-                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = recallMode ? 'rgba(255, 190, 11, 0.45)' : 'rgba(0, 187, 249, 0.28)';
+                ctx.lineWidth = recallMode ? 2 : 1.5;
                 ctx.beginPath();
                 ctx.moveTo(0, r.top);
                 ctx.lineTo(canvasW, r.top);
@@ -4299,7 +4542,6 @@
                         const hasAiWorker = workers.some((d) => d.type === 'ai');
                         const activeSynergy = isHoleInActiveSynergy(st, hole.id);
 
-                        // Dynamic pricing under current dispatchMode & roster state
                         const plan = planHoleAction(st, wall, hole, false);
                         const canAfford = plan.canAfford;
 
@@ -4332,7 +4574,9 @@
                         ctx.fillRect(wx - 6, hy - halfPx, 12, openPx);
 
                         let capColor;
-                        if (activeSynergy || (hasHumanWorker && hasAiWorker)) {
+                        if (recallMode && isHovered && (hasQueue || workers.length > 0)) {
+                            capColor = '#ffbe0b';
+                        } else if (activeSynergy || (hasHumanWorker && hasAiWorker)) {
                             capColor = '#00f5d4';
                         } else if (hasHumanWorker) {
                             capColor = '#39ff14';
@@ -4397,7 +4641,6 @@
                             topTagOffsetPx -= 11;
                         }
 
-                        // Small SUPERVISED indicator above the hole when Human + AI are simultaneously patching
                         if (activeSynergy) {
                             const supText = 'SUPERVISED';
                             ctx.font = '800 8px Orbitron, sans-serif';
@@ -4458,10 +4701,23 @@
                         ctx.textBaseline = 'middle';
                         ctx.fillText(badgeText, wx, hy + 0.5);
 
-                        // Dynamic Hover Tooltip: reflects exact unit type, cost (1.0x / 0.15x / escrow), weld time & supervision
+                        // Dynamic Hover Tooltip (Recall Mode aware!)
                         if (isHovered) {
-                            if (plan.blockedReason) {
-                                ctx.font = '700 9px "Share Tech Mono", monospace';
+                            ctx.font = '700 9px "Share Tech Mono", monospace';
+                            if (recallMode) {
+                                if (hasQueue) {
+                                    const topTicket = hole.queueTickets[hole.queueTickets.length - 1];
+                                    ctx.fillStyle = '#fee440';
+                                    ctx.fillText(`CANCEL Q (+$${topTicket.paidCost})`, wx, hy + halfPx + 11);
+                                } else if (workers.length > 0) {
+                                    const target = pickWorkerToRecallFromHole(st, hole.id);
+                                    ctx.fillStyle = '#ffbe0b';
+                                    ctx.fillText(`RECALL ${target ? target.label : 'UNIT'} (NO REFUND)`, wx, hy + halfPx + 11);
+                                } else {
+                                    ctx.fillStyle = '#8499be';
+                                    ctx.fillText('RECALL MODE · UNTOUCHED', wx, hy + halfPx + 11);
+                                }
+                            } else if (plan.blockedReason) {
                                 ctx.fillStyle = '#ffbe0b';
                                 ctx.fillText(plan.blockedReason, wx, hy + halfPx + 11);
                             } else {
@@ -4480,7 +4736,6 @@
                                     subHint += humanSupervisedNow ? ' · AI 0%REG' : ' · AI 0.15×';
                                 }
 
-                                ctx.font = '700 9px "Share Tech Mono", monospace';
                                 ctx.fillStyle = plan.isEscrowAny
                                     ? '#fee440'
                                     : uType === 'ai'
@@ -4496,7 +4751,7 @@
             }
 
             function drawHoverDispatchPreview(st) {
-                if (!pointer.hovered) return;
+                if (!pointer.hovered || recallMode) return;
                 const { wall, hole } = pointer.hovered;
 
                 const plan = planHoleAction(st, wall, hole, false);
@@ -4569,7 +4824,6 @@
                             grad.addColorStop(1, '#c77dff');
 
                             ctx.save();
-                            // Outer glowing energy arc
                             ctx.strokeStyle = grad;
                             ctx.shadowColor = '#00f5d4';
                             ctx.shadowBlur = 12 + pulse * 6;
@@ -4579,7 +4833,6 @@
                             ctx.quadraticCurveTo(ctrlX, ctrlY, ax + 6, ay);
                             ctx.stroke();
 
-                            // Crisp animated inner data-link shimmer
                             ctx.shadowBlur = 0;
                             ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
                             ctx.lineWidth = 1;
@@ -4760,6 +5013,7 @@
                     const isAi = d.type === 'ai';
                     const isReturning = d.state === 'returning' || d.state === 'returning_burnout';
                     const isBurnout = d.state === 'burned_out' || d.state === 'returning_burnout';
+                    const isHoveredForRecall = pointer.hoveredDefender && pointer.hoveredDefender.id === d.id;
                     const px = normToPxX(d.xNorm);
                     const py = normToPxY(d.yNorm) + (d.state === 'idle' ? Math.sin(d.bobPhase) * 2.5 : 0);
 
@@ -4825,7 +5079,9 @@
                     ctx.globalAlpha = isReturning ? 0.68 : 1.0;
 
                     let unitCol;
-                    if (isAi) {
+                    if (isHoveredForRecall) {
+                        unitCol = '#ffbe0b';
+                    } else if (isAi) {
                         unitCol = (d.state === 'patching' && isHoleActivelySupervised(st, d.targetHoleId))
                             ? '#00f5d4'
                             : '#c77dff';
@@ -4841,7 +5097,7 @@
                     ctx.strokeStyle = unitCol;
                     ctx.shadowColor = unitCol;
                     ctx.shadowBlur = isReturning ? 6 : 12;
-                    ctx.lineWidth = 2;
+                    ctx.lineWidth = isHoveredForRecall ? 2.6 : 2;
 
                     if (isAi) {
                         ctx.beginPath();
@@ -4855,7 +5111,24 @@
                         ctx.stroke();
                     }
 
-                    // Individual circular/border weld progress arc while patching
+                    // Hover recall ring on en-route ('moving') defenders in open arena space
+                    if (isHoveredForRecall) {
+                        ctx.shadowBlur = 0;
+                        ctx.strokeStyle = '#ffbe0b';
+                        ctx.setLineDash([3, 3]);
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.arc(px, py, 16, 0, Math.PI * 2);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        ctx.font = '800 8px Orbitron, sans-serif';
+                        ctx.fillStyle = '#ffbe0b';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('× RECALL', px, py - 19);
+                    }
+
+                    // Individual circular weld progress arc while patching
                     if (d.state === 'patching' && d.patchProgress > 0) {
                         ctx.shadowBlur = 0;
                         ctx.strokeStyle = isAi ? '#fee440' : '#00f5d4';
@@ -5003,7 +5276,7 @@
             }
 
             /* =========================================================================
-             * 12. HUD & ROSTER DOM SYNCHRONIZATION
+             * 12. HUD & INTERACTIVE ROSTER DOM SYNCHRONIZATION
              * ========================================================================= */
             function syncHUD(forceRoster = false) {
                 if (!state) return;
@@ -5088,6 +5361,10 @@
                 }
             }
 
+            /**
+             * Renders interactive roster pills. Units that are `'moving'` or `'patching'`
+             * include a visible `×` recall badge and can be clicked/tapped to immediately recall them.
+             */
             function renderRosterStrip(st) {
                 const champ = getPaddleChampionHuman(st);
                 let html = '<span class="roster-label">ROSTER:</span>';
@@ -5096,6 +5373,7 @@
                     const isAi = d.type === 'ai';
                     const isBurn = d.state === 'burned_out' || d.state === 'returning_burnout';
                     const isChamp = champ && champ.id === d.id;
+                    const isRecallable = d.state === 'moving' || d.state === 'patching';
 
                     let stateTxt = 'IDLE';
                     let dotCls = '';
@@ -5118,21 +5396,26 @@
                         extra = ` ${Math.round(d.hp)}%${isChamp ? ' ⚡' : ''}`;
                     }
 
-                    const pillCls = isAi
-                        ? 'ai'
-                        : isBurn
-                            ? 'burnout'
-                            : isChamp
-                                ? 'shield-champ'
-                                : '';
+                    const pillClasses = ['roster-pill'];
+                    if (isAi) pillClasses.push('ai');
+                    if (isBurn) pillClasses.push('burnout');
+                    if (isChamp) pillClasses.push('shield-champ');
+                    if (isRecallable) pillClasses.push('recallable');
 
-                    html += `<span class="roster-pill ${pillCls}"><span class="roster-dot ${dotCls}"></span>${d.label}: ${stateTxt}${extra}</span>`;
+                    const recallAttrs = isRecallable
+                        ? ` data-recall-id="${d.id}" role="button" tabindex="0" title="Click or tap to recall ${d.label} (no refund)"`
+                        : '';
+                    const recallBadge = isRecallable
+                        ? '<span class="recall-x" aria-hidden="true">×</span>'
+                        : '';
+
+                    html += `<span class="${pillClasses.join(' ')}"${recallAttrs}><span class="roster-dot ${dotCls}"></span>${d.label}: ${stateTxt}${extra}${recallBadge}</span>`;
                 }
                 rosterStrip.innerHTML = html;
             }
 
             /* =========================================================================
-             * 13. CONTROLS, LIFECYCLE & RESIZE HANDLERS
+             * 13. CONTROLS, RECALL MODE, TOUCH LONG-PRESS & RESIZE HANDLERS
              * ========================================================================= */
             function setDispatchMode(mode) {
                 dispatchMode = mode;
@@ -5142,6 +5425,24 @@
                 modeButtons.nearest.className = `mode-pill ${mode === 'nearest' ? 'active-nearest' : ''}`;
             }
 
+            function setRecallMode(enabled, silent = false) {
+                recallMode = Boolean(enabled);
+                btnRecallMode.classList.toggle('active-recall', recallMode);
+                btnRecallMode.setAttribute('aria-pressed', recallMode ? 'true' : 'false');
+                canvas.classList.toggle('recall-cursor', recallMode || Boolean(pointer.hoveredDefender));
+                if (!silent) {
+                    if (recallMode) {
+                        audio.playCancel();
+                    } else {
+                        audio.playQueue();
+                    }
+                }
+            }
+
+            function toggleRecallMode() {
+                setRecallMode(!recallMode, false);
+            }
+
             function cycleDispatchMode() {
                 const idx = DISPATCH_MODES.indexOf(dispatchMode);
                 const next = DISPATCH_MODES[(idx + 1) % DISPATCH_MODES.length];
@@ -5149,8 +5450,21 @@
                 audio.playQueue();
             }
 
+            function clearTouchLongPress() {
+                if (touchPress.timer !== null) {
+                    clearTimeout(touchPress.timer);
+                    touchPress.timer = null;
+                }
+                touchPress.active = false;
+                touchPress.pointerId = null;
+                touchPress.moved = false;
+                touchPress.fired = false;
+            }
+
             function startGame(diffKey = selectedDiffKey) {
                 audio.ensure();
+                clearTouchLongPress();
+                setRecallMode(false, true);
                 state = createFreshState(diffKey);
                 gameMode = 'playing';
 
@@ -5165,13 +5479,14 @@
                 cveBanner.style.display = 'none';
                 lblPause.textContent = 'PAUSE';
 
-                triggerAlert(`${state.cfg.label} MODE — PAIR AI BOTS (0.15×) WITH HUMANS FOR 0% REGRESSION!`, 'cyan');
+                triggerAlert(`${state.cfg.label} MODE — R-CLICK, HOLD, OR [R/X] TO CANCEL QUEUES & RECALL UNITS!`, 'cyan');
                 syncHUD(true);
             }
 
             function togglePause() {
                 if (gameMode === 'playing') {
                     gameMode = 'paused';
+                    clearTouchLongPress();
                     modalPause.classList.remove('hidden');
                     lblPause.textContent = 'RESUME';
                 } else if (gameMode === 'paused') {
@@ -5212,11 +5527,28 @@
                 pointer.py = pt.y;
                 pointer.yNorm = pxToNormY(pt.y);
                 pointer.active = true;
+
+                // Cancel pending touch long-press if finger drags beyond threshold (>12px)
+                if (
+                    e.pointerType === 'touch' &&
+                    touchPress.active &&
+                    e.pointerId === touchPress.pointerId
+                ) {
+                    const dist = Math.hypot(pt.x - touchPress.startX, pt.y - touchPress.startY);
+                    if (dist > TOUCH_MOVE_CANCEL_PX) {
+                        touchPress.moved = true;
+                        if (touchPress.timer !== null) {
+                            clearTimeout(touchPress.timer);
+                            touchPress.timer = null;
+                        }
+                    }
+                }
             });
 
             canvas.addEventListener('pointerleave', () => {
                 pointer.active = false;
                 pointer.hovered = null;
+                pointer.hoveredDefender = null;
             });
 
             canvas.addEventListener('pointerdown', (e) => {
@@ -5227,18 +5559,83 @@
                 pointer.py = pt.y;
                 pointer.yNorm = pxToNormY(pt.y);
                 pointer.active = true;
-                handleArenaClick(pt.x, pt.y, false);
+
+                // Touch Input: 380ms Long-Press triggers Secondary Action (isAltClick: true)
+                if (e.pointerType === 'touch') {
+                    clearTouchLongPress();
+                    touchPress.active = true;
+                    touchPress.pointerId = e.pointerId;
+                    touchPress.startX = pt.x;
+                    touchPress.startY = pt.y;
+                    touchPress.moved = false;
+                    touchPress.fired = false;
+
+                    touchPress.timer = setTimeout(() => {
+                        touchPress.timer = null;
+                        if (!touchPress.active || touchPress.moved) return;
+                        touchPress.fired = true;
+                        touchPress.lastLongPressMs = performance.now();
+                        handleArenaClick(touchPress.startX, touchPress.startY, { isAltClick: true });
+                    }, TOUCH_LONG_PRESS_MS);
+                    return;
+                }
+
+                // Mouse / Pen Primary Click
+                handleArenaClick(pt.x, pt.y, {
+                    forceAltDispatch: Boolean(e.shiftKey),
+                    isRecallModeClick: recallMode
+                });
+            });
+
+            canvas.addEventListener('pointerup', (e) => {
+                if (e.pointerType !== 'touch') return;
+                if (!touchPress.active || e.pointerId !== touchPress.pointerId) return;
+
+                const pt = getCanvasPoint(e.clientX, e.clientY);
+                const wasFired = touchPress.fired;
+                const wasMoved = touchPress.moved;
+                clearTouchLongPress();
+
+                // Suppress subsequent tap if long-press already fired, or if finger dragged
+                if (wasFired || wasMoved) return;
+
+                handleArenaClick(pt.x, pt.y, {
+                    forceAltDispatch: Boolean(e.shiftKey),
+                    isRecallModeClick: recallMode
+                });
+            });
+
+            canvas.addEventListener('pointercancel', (e) => {
+                if (e.pointerType === 'touch' && e.pointerId === touchPress.pointerId) {
+                    clearTouchLongPress();
+                }
             });
 
             canvas.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
+                // Suppress synthetic contextmenu emitted right after a touch long-press
+                if (performance.now() - touchPress.lastLongPressMs < 650) return;
                 audio.ensure();
                 const pt = getCanvasPoint(e.clientX, e.clientY);
                 pointer.px = pt.x;
                 pointer.py = pt.y;
                 pointer.yNorm = pxToNormY(pt.y);
                 pointer.active = true;
-                handleArenaClick(pt.x, pt.y, true);
+                handleArenaClick(pt.x, pt.y, { isAltClick: true });
+            });
+
+            // Interactive Roster Strip: Click/Tap any active ('moving' or 'patching') pill to recall that exact unit
+            rosterStrip.addEventListener('click', (e) => {
+                if (gameMode !== 'playing' || !state) return;
+                const pill = e.target.closest('.roster-pill.recallable');
+                if (!pill) return;
+                const defId = parseInt(pill.dataset.recallId, 10);
+                if (!Number.isFinite(defId)) return;
+                const def = state.defenders.find((d) => d.id === defId);
+                if (def) {
+                    audio.ensure();
+                    recallDefender(state, def);
+                }
             });
 
             diffCards.forEach((card) => {
@@ -5258,6 +5655,11 @@
                 });
             });
 
+            btnRecallMode.addEventListener('click', () => {
+                audio.ensure();
+                toggleRecallMode();
+            });
+
             btnBuyHuman.addEventListener('click', () => buyDefender('human'));
             btnBuyAi.addEventListener('click', () => buyDefender('ai'));
             btnBuyWall.addEventListener('click', buyWall);
@@ -5266,6 +5668,8 @@
             btnReplay.addEventListener('click', () => startGame(state ? state.cfg.key : selectedDiffKey));
             btnMenu.addEventListener('click', () => {
                 gameMode = 'menu';
+                clearTouchLongPress();
+                setRecallMode(false, true);
                 modalGameOver.classList.add('hidden');
                 modalStart.classList.remove('hidden');
                 refreshBestLabels();
@@ -5275,6 +5679,8 @@
             btnResume.addEventListener('click', togglePause);
             btnQuit.addEventListener('click', () => {
                 gameMode = 'menu';
+                clearTouchLongPress();
+                setRecallMode(false, true);
                 modalPause.classList.add('hidden');
                 modalStart.classList.remove('hidden');
                 cveBanner.style.display = 'none';
@@ -5299,6 +5705,11 @@
                 } else if (key === 'm') {
                     const on = audio.toggle();
                     lblSound.textContent = on ? 'SFX: ON' : 'SFX: OFF';
+                } else if (key === 'r' || key === 'x') {
+                    if (gameMode === 'playing' || gameMode === 'paused') {
+                        audio.ensure();
+                        toggleRecallMode();
+                    }
                 } else if (key === 'w') {
                     buyWall();
                 } else if (key === 'd' || key === 'h') {
