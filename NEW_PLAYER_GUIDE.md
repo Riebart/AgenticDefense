@@ -6,8 +6,8 @@ Open `index.html`, choose a difficulty, and defend the Protected Core for as lon
 
 <!-- lesson:buy-wall -->
 ### Buy a wall
-- **In the game:** Solid wall segments stop shots. You start with two walls and can buy up to eight. The first extra wall costs $100; each purchase raises the next price by 1.75×. New walls go behind the existing walls, arrive with holes, and do not stop shots that already passed the previous innermost wall.
-- **In real life:** Defense in depth combines controls such as network segmentation, identity checks, and application allowlisting.
+- **In the game:** Solid wall segments stop shots. You start with two walls and can buy up to eight. The first extra wall costs $100; each purchase raises the price of the next wall by 1.75×. New walls go behind (come in as the right-most wall) the existing walls, arrive with holes, and do not stop shots that already passed the previous innermost wall.
+- **In real life:** Defense in depth combines controls such as network segmentation, identity checks, and application allowlisting. Deeper, stronger defense is critical to ensuring that compromises do not immediately propagate through the entire environment, however maintaing additional layers and frameworks of defense is expensive, and integrating a new defense layer into an existing complex defense environment is expensive in both implementation and maintenance.
 - **Why it works this way:** Another layer buys time, but implementing and maintaining it takes work. Allowlisting, for example, can block unwanted software while adding approval and change-management overhead. The game compresses those costs into prices and new holes.
 <!-- /lesson:buy-wall -->
 
