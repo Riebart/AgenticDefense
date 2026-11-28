@@ -1,0 +1,2734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AI Hacker vs AI Defender — Neon Arcade</title>
+    <!-- Tailwind CSS for responsive layout & HUD -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Retro Arcade Neon Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-dark: #060612;
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #ff006e;
+            --neon-lime: #39ff14;
+            --neon-amber: #ffbe0b;
+            --neon-purple: #b5179e;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-dark);
+            color: #e2e8f0;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .font-arcade {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Subtle CRT scanline overlay */
+        .scanlines {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(255, 255, 255, 0),
+                rgba(255, 255, 255, 0) 50%,
+                rgba(0, 0, 0, 0.16) 50%,
+                rgba(0, 0, 0, 0.16)
+            );
+            background-size: 100% 4px;
+            z-index: 40;
+            opacity: 0.45;
+        }
+
+        /* Neon Glow Utilities */
+        .glow-cyan {
+            text-shadow: 0 0 8px rgba(0, 243, 255, 0.8), 0 0 18px rgba(0, 243, 255, 0.4);
+        }
+        .glow-magenta {
+            text-shadow: 0 0 8px rgba(255, 0, 110, 0.8), 0 0 18px rgba(255, 0, 110, 0.4);
+        }
+        .glow-lime {
+            text-shadow: 0 0 8px rgba(57, 255, 20, 0.8), 0 0 18px rgba(57, 255, 20, 0.35);
+        }
+        .glow-amber {
+            text-shadow: 0 0 8px rgba(255, 190, 11, 0.8), 0 0 18px rgba(255, 190, 11, 0.35);
+        }
+
+        /* Arcade Buttons */
+        .arcade-btn {
+            position: relative;
+            transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+            border-width: 2px;
+        }
+        .arcade-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            filter: brightness(1.15);
+        }
+        .arcade-btn:active:not(:disabled) {
+            transform: translateY(1px) scale(0.98);
+        }
+        .arcade-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+            filter: grayscale(0.4);
+        }
+
+        .btn-cyan {
+            background: linear-gradient(180deg, rgba(0, 243, 255, 0.22) 0%, rgba(0, 110, 140, 0.35) 100%);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 0 14px rgba(0, 243, 255, 0.35), inset 0 0 10px rgba(0, 243, 255, 0.15);
+        }
+        .btn-lime {
+            background: linear-gradient(180deg, rgba(57, 255, 20, 0.22) 0%, rgba(16, 110, 20, 0.35) 100%);
+            border-color: var(--neon-lime);
+            box-shadow: 0 0 14px rgba(57, 255, 20, 0.35), inset 0 0 10px rgba(57, 255, 20, 0.15);
+        }
+        .btn-magenta {
+            background: linear-gradient(180deg, rgba(255, 0, 110, 0.25) 0%, rgba(130, 0, 55, 0.4) 100%);
+            border-color: var(--neon-magenta);
+            box-shadow: 0 0 16px rgba(255, 0, 110, 0.45), inset 0 0 10px rgba(255, 0, 110, 0.15);
+        }
+        .btn-amber {
+            background: linear-gradient(180deg, rgba(255, 190, 11, 0.22) 0%, rgba(130, 85, 0, 0.35) 100%);
+            border-color: var(--neon-amber);
+            box-shadow: 0 0 14px rgba(255, 190, 11, 0.35), inset 0 0 10px rgba(255, 190, 11, 0.15);
+        }
+        .btn-purple {
+            background: linear-gradient(180deg, rgba(181, 23, 158, 0.28) 0%, rgba(86, 11, 173, 0.4) 100%);
+            border-color: #d946ef;
+            box-shadow: 0 0 14px rgba(217, 70, 239, 0.35), inset 0 0 10px rgba(217, 70, 239, 0.15);
+        }
+
+        /* Dispatch mode toggle pills */
+        .mode-pill {
+            transition: all 0.15s ease;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(15, 23, 42, 0.65);
+            color: #94a3b8;
+        }
+        .mode-pill.active-any {
+            border-color: #00f3ff;
+            background: rgba(0, 243, 255, 0.18);
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.35);
+        }
+        .mode-pill.active-human {
+            border-color: #39ff14;
+            background: rgba(57, 255, 20, 0.18);
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(57, 255, 20, 0.35);
+        }
+        .mode-pill.active-ai {
+            border-color: #d946ef;
+            background: rgba(217, 70, 239, 0.22);
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(217, 70, 239, 0.4);
+        }
+
+        /* Canvas container */
+        #canvas-wrapper {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            border-top: 1px solid rgba(0, 243, 255, 0.25);
+            border-bottom: 1px solid rgba(0, 243, 255, 0.25);
+            box-shadow: inset 0 0 40px rgba(0, 243, 255, 0.08);
+            background: radial-gradient(circle at 50% 50%, #0d0d24 0%, #050510 100%);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        /* Progress bars */
+        .mini-bar-track {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            height: 6px;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden">
+    <!-- Retro CRT Scanlines -->
+    <div class="scanlines"></div>
+
+    <!-- TOP HUD BAR -->
+    <header class="w-full px-3 sm:px-5 py-2 bg-[#09091a]/95 flex flex-wrap items-center justify-between gap-2 z-20 shrink-0">
+        <!-- Title & Difficulty Badge -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <div class="w-2.5 h-2.5 rounded-full bg-[#ff006e] shadow-[0_0_10px_#ff006e] animate-pulse"></div>
+            <h1 class="font-arcade text-sm sm:text-base md:text-lg font-black tracking-wider text-white">
+                <span class="text-[#ff006e] glow-magenta">AI HACKER</span>
+                <span class="text-slate-500 text-xs mx-1">VS</span>
+                <span class="text-[#00f3ff] glow-cyan">AI DEFENDER</span>
+            </h1>
+            <span id="hud-diff-badge" class="hidden sm:inline-block text-[11px] font-arcade px-2 py-0.5 rounded border border-amber-400/60 text-amber-300 bg-amber-500/10">
+                MEDIUM
+            </span>
+        </div>
+
+        <!-- Core Stats Row -->
+        <div class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm">
+            <div class="flex flex-col items-end">
+                <span class="text-[10px] text-slate-400 uppercase tracking-widest">Budget</span>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="hud-money" class="font-arcade font-bold text-[#39ff14] glow-lime text-sm sm:text-base">$50</span>
+                    <span id="hud-net-income" class="text-[10px] sm:text-[11px] font-bold text-[#39ff14]">+$10.0/s</span>
+                </div>
+            </div>
+            <div class="flex flex-col items-end">
+                <span class="text-[10px] text-slate-400 uppercase tracking-widest">Survived</span>
+                <span id="hud-time" class="font-arcade font-bold text-[#00f3ff] glow-cyan text-sm sm:text-base">00:00</span>
+            </div>
+            <div class="hidden md:flex flex-col items-end">
+                <span class="text-[10px] text-slate-400 uppercase tracking-widest">Blocked</span>
+                <span id="hud-blocked" class="font-arcade font-bold text-white text-sm sm:text-base">0</span>
+            </div>
+            <div class="hidden md:flex flex-col items-end">
+                <span class="text-[10px] text-slate-400 uppercase tracking-widest">Patched</span>
+                <span id="hud-patched" class="font-arcade font-bold text-amber-300 text-sm sm:text-base">0</span>
+            </div>
+        </div>
+
+        <!-- Utility Buttons -->
+        <div class="flex items-center gap-2">
+            <button id="btn-sound" class="arcade-btn btn-cyan rounded-lg px-2.5 py-1.5 text-xs font-arcade text-cyan-200" title="Toggle Sound">
+                SFX: ON
+            </button>
+            <button id="btn-pause" class="arcade-btn btn-amber rounded-lg px-2.5 py-1.5 text-xs font-arcade text-amber-200" title="Pause / Resume (Space)">
+                PAUSE
+            </button>
+        </div>
+    </header>
+
+    <!-- SECONDARY TELEMETRY STRIP (Hacker & Vulnerability Timers) -->
+    <div class="w-full px-3 sm:px-5 py-1.5 bg-[#070715] flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[11px] text-slate-300 z-20 shrink-0 border-t border-slate-800/70">
+        <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+            <span class="text-[#ff006e] font-bold">ARTEX:</span>
+            <span id="hud-mode-badge" class="px-1.5 py-0.5 rounded text-[10px] font-arcade border border-slate-600 text-slate-300 bg-slate-800/60">SCANNING</span>
+            <span>Pellets: <strong id="hud-pellets" class="text-white">1</strong></span>
+            <span>Spread: <strong id="hud-spread" class="text-white">110°</strong></span>
+            <span>Targets: <strong id="hud-targets" class="text-fuchsia-300">1</strong></span>
+            <span>CD: <strong id="hud-cd" class="text-white">3.00s</strong></span>
+        </div>
+        <div class="flex items-center gap-3 flex-1 max-w-2xl justify-end">
+            <div class="flex-1 min-w-[78px] max-w-[135px]">
+                <div class="flex justify-between text-[10px] mb-0.5">
+                    <span class="text-rose-400">UPGRADE</span>
+                    <span id="hud-upgrade-timer" class="text-rose-200">15.0s</span>
+                </div>
+                <div class="mini-bar-track">
+                    <div id="bar-upgrade" class="h-full bg-gradient-to-r from-[#ff006e] to-[#ff6b9d] transition-all duration-75" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="flex-1 min-w-[78px] max-w-[135px]">
+                <div class="flex justify-between text-[10px] mb-0.5">
+                    <span id="label-hole-timer" class="text-amber-400">NEW HOLE</span>
+                    <span id="hud-hole-timer" class="text-amber-200">18.0s</span>
+                </div>
+                <div class="mini-bar-track">
+                    <div id="bar-hole" class="h-full bg-gradient-to-r from-[#ffbe0b] to-[#fb5607] transition-all duration-75" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="hidden sm:block flex-1 min-w-[78px] max-w-[135px]">
+                <div class="flex justify-between text-[10px] mb-0.5">
+                    <span class="text-fuchsia-400">REA PORT</span>
+                    <span id="hud-rea-pct" class="text-fuchsia-200">0%</span>
+                </div>
+                <div class="mini-bar-track">
+                    <div id="bar-rea" class="h-full bg-gradient-to-r from-purple-500 to-fuchsia-400 transition-all duration-75" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="hidden md:block flex-1 min-w-[78px] max-w-[135px]">
+                <div class="flex justify-between text-[10px] mb-0.5">
+                    <span class="text-red-400">0-DAY WAVE</span>
+                    <span id="hud-wave-timer" class="text-red-200">55.0s</span>
+                </div>
+                <div class="mini-bar-track">
+                    <div id="bar-wave" class="h-full bg-gradient-to-r from-red-600 to-orange-400 transition-all duration-75" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN GAME ARENA CANVAS -->
+    <main id="canvas-wrapper">
+        <canvas id="game-canvas"></canvas>
+
+        <!-- START / DIFFICULTY MODAL -->
+        <div id="modal-start" class="absolute inset-0 z-30 flex items-center justify-center bg-[#04040e]/85 backdrop-blur-sm p-4">
+            <div class="w-full max-w-xl rounded-2xl border-2 border-[#00f3ff]/70 bg-[#0b0b1f]/95 p-5 sm:p-7 shadow-[0_0_45px_rgba(0,243,255,0.22)]">
+                <div class="text-center mb-5">
+                    <div class="inline-block px-3 py-1 rounded-full bg-[#ff006e]/15 border border-[#ff006e]/50 text-[#ff006e] text-xs font-arcade tracking-widest mb-2">
+                        ENDURANCE CYBER-ARCADE
+                    </div>
+                    <h2 class="font-arcade text-2xl sm:text-3xl font-black tracking-wider">
+                        <span class="text-[#ff006e] glow-magenta">AI HACKER</span>
+                        <span class="text-slate-500 text-lg mx-1">VS</span>
+                        <span class="text-[#00f3ff] glow-cyan">AI DEFENDER</span>
+                    </h2>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-2 leading-relaxed">
+                        Defend the Core against an autonomous <strong class="text-[#ff006e]">2026 ARTEX + REA</strong> attacker. Breached holes trigger <strong class="text-rose-300">1/3-spread lock-on bursts</strong> and stage <strong class="text-fuchsia-300">web-shell turrets</strong>. If even <strong class="text-[#ff006e]">ONE ball</strong> reaches the Core, you lose.
+                    </p>
+                </div>
+
+                <!-- Quick Controls Summary -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5 text-xs">
+                    <div class="rounded-xl bg-slate-900/80 border border-cyan-500/30 p-3">
+                        <div class="font-arcade text-[#00f3ff] font-bold mb-1">1. RETURN-TO-BASE</div>
+                        <p class="text-slate-400">Defenders must return home before taking another job. Click a hole while one returns to queue it.</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-900/80 border border-fuchsia-500/30 p-3">
+                        <div class="font-arcade text-fuchsia-400 font-bold mb-1">2. HUMAN VS AI</div>
+                        <p class="text-slate-400">Humans (3s) always seal cleanly. AI bots (1.5s, ½ cost) roll 25% Clean, 50% Partial, or 25% Regression!</p>
+                    </div>
+                    <div class="rounded-xl bg-slate-900/80 border border-amber-500/30 p-3">
+                        <div class="font-arcade text-[#ffbe0b] font-bold mb-1">3. NO COASTING</div>
+                        <p class="text-slate-400">Sealing Wall 1 triggers 3× Fuzzing Overdrive. Open holes grow & drain cash; 0-Day waves hit all walls.</p>
+                    </div>
+                </div>
+
+                <!-- Difficulty Selector -->
+                <div class="mb-5">
+                    <div class="text-center text-xs font-arcade text-slate-400 tracking-widest mb-2.5">SELECT DIFFICULTY</div>
+                    <div class="grid grid-cols-3 gap-2.5">
+                        <button data-diff="easy" class="diff-option arcade-btn rounded-xl p-2.5 text-center border-lime-400/50 bg-lime-500/10 hover:bg-lime-500/20">
+                            <div class="font-arcade text-sm font-bold text-[#39ff14]">EASY</div>
+                            <div class="text-[10px] text-slate-300 mt-1">$15/s · Holes 24s<br>0-Day 75s</div>
+                        </button>
+                        <button data-diff="medium" class="diff-option arcade-btn rounded-xl p-2.5 text-center border-amber-400 bg-amber-500/20 shadow-[0_0_15px_rgba(255,190,11,0.35)]">
+                            <div class="font-arcade text-sm font-bold text-[#ffbe0b]">MEDIUM</div>
+                            <div class="text-[10px] text-slate-200 mt-1">$10/s · Holes 18s<br>0-Day 55s</div>
+                        </button>
+                        <button data-diff="hard" class="diff-option arcade-btn rounded-xl p-2.5 text-center border-rose-500/50 bg-rose-500/10 hover:bg-rose-500/20">
+                            <div class="font-arcade text-sm font-bold text-[#ff006e]">HARD</div>
+                            <div class="text-[10px] text-slate-300 mt-1">$7/s · Holes 14s<br>0-Day 40s</div>
+                        </button>
+                    </div>
+                </div>
+
+                <button id="btn-start-game" class="w-full arcade-btn btn-cyan rounded-xl py-3.5 font-arcade font-black text-base sm:text-lg tracking-widest text-white">
+                    INITIALIZE DEFENSE
+                </button>
+            </div>
+        </div>
+
+        <!-- PAUSE OVERLAY -->
+        <div id="modal-pause" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-[#04040e]/75 backdrop-blur-sm p-4">
+            <div class="rounded-2xl border-2 border-amber-400/80 bg-[#0b0b1f]/95 p-6 text-center max-w-sm w-full shadow-[0_0_35px_rgba(255,190,11,0.25)]">
+                <h2 class="font-arcade text-2xl font-black text-amber-300 glow-amber mb-2">SYSTEM PAUSED</h2>
+                <p class="text-slate-400 text-xs mb-5">Firewall telemetry frozen. Resume when ready.</p>
+                <div class="flex flex-col gap-2.5">
+                    <button id="btn-resume" class="arcade-btn btn-cyan rounded-xl py-2.5 font-arcade font-bold text-sm text-white">RESUME</button>
+                    <button id="btn-restart-from-pause" class="arcade-btn btn-magenta rounded-xl py-2.5 font-arcade font-bold text-sm text-white">RESTART / DIFFICULTY</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- GAME OVER MODAL -->
+        <div id="modal-gameover" class="hidden absolute inset-0 z-30 flex items-center justify-center bg-[#12020a]/85 backdrop-blur-sm p-4">
+            <div class="w-full max-w-md rounded-2xl border-2 border-[#ff006e] bg-[#0d0614]/95 p-6 text-center shadow-[0_0_50px_rgba(255,0,110,0.4)]">
+                <div class="inline-block px-3 py-1 rounded-full bg-[#ff006e]/20 border border-[#ff006e] text-[#ff006e] text-xs font-arcade tracking-widest mb-2">
+                    CORE COMPROMISED
+                </div>
+                <h2 class="font-arcade text-2xl sm:text-3xl font-black text-white glow-magenta mb-1">SYSTEM BREACHED</h2>
+                <p class="text-slate-400 text-xs mb-5">A hacker projectile bypassed your final firewall.</p>
+
+                <div class="grid grid-cols-2 gap-3 mb-5 text-left">
+                    <div class="rounded-xl bg-slate-900/90 border border-cyan-500/30 p-3">
+                        <div class="text-[10px] text-slate-400 uppercase">Time Survived</div>
+                        <div id="over-time" class="font-arcade text-xl font-black text-[#00f3ff] glow-cyan">00:00</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-900/90 border border-rose-500/30 p-3">
+                        <div class="text-[10px] text-slate-400 uppercase">Shots Blocked</div>
+                        <div id="over-blocked" class="font-arcade text-xl font-black text-white">0</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-900/90 border border-amber-500/30 p-3">
+                        <div class="text-[10px] text-slate-400 uppercase">Holes Patched</div>
+                        <div id="over-patched" class="font-arcade text-xl font-black text-[#ffbe0b]">0</div>
+                    </div>
+                    <div class="rounded-xl bg-slate-900/90 border border-lime-500/30 p-3">
+                        <div class="text-[10px] text-slate-400 uppercase">Final Defense</div>
+                        <div id="over-defense" class="font-arcade text-sm font-bold text-[#39ff14] mt-1">2 Walls · 1 Bot</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button id="btn-play-again" class="flex-1 arcade-btn btn-cyan rounded-xl py-3 font-arcade font-bold text-sm text-white">
+                        PLAY AGAIN
+                    </button>
+                    <button id="btn-change-diff" class="flex-1 arcade-btn btn-magenta rounded-xl py-3 font-arcade font-bold text-sm text-white">
+                        MAIN MENU
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- BOTTOM ACTION BAR (OUTSIDE CANVAS) -->
+    <footer class="w-full px-3 sm:px-5 py-2 bg-[#09091a]/95 flex flex-wrap items-center justify-center lg:justify-between gap-2 z-20 shrink-0">
+        <!-- Dispatch Mode Selector -->
+        <div class="flex items-center gap-1.5 text-[11px]">
+            <span class="hidden sm:inline text-slate-400 font-arcade text-[10px] mr-1">DISPATCH:</span>
+            <button id="mode-any" class="mode-pill active-any rounded-lg px-2.5 py-1.5 font-arcade text-[10px] font-bold" title="Dispatch nearest available defender">
+                ANY
+            </button>
+            <button id="mode-human" class="mode-pill rounded-lg px-2.5 py-1.5 font-arcade text-[10px] font-bold" title="Dispatch Human Engineer (3s, 100% clean)">
+                HUMAN <span id="hud-humans-ready" class="text-[#39ff14]">1/1</span>
+            </button>
+            <button id="mode-ai" class="mode-pill rounded-lg px-2.5 py-1.5 font-arcade text-[10px] font-bold" title="Dispatch AI Bot (1.5s, 25/50/25 gamble)">
+                AI <span id="hud-ais-ready" class="text-fuchsia-300">0/0</span>
+            </button>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+            <button id="btn-buy-human" class="arcade-btn btn-lime rounded-xl px-3 sm:px-4 py-2 flex items-center gap-2 text-left">
+                <div class="text-base leading-none">👷</div>
+                <div>
+                    <div class="font-arcade text-[11px] sm:text-xs font-bold text-white leading-tight">+ HUMAN</div>
+                    <div class="text-[10px] text-lime-200 leading-tight">
+                        <strong id="cost-human" class="text-[#39ff14]">$50</strong>
+                        <span class="text-slate-300">· 3s clean</span>
+                    </div>
+                </div>
+            </button>
+
+            <button id="btn-buy-ai" class="arcade-btn btn-purple rounded-xl px-3 sm:px-4 py-2 flex items-center gap-2 text-left">
+                <div class="text-base leading-none">🤖</div>
+                <div>
+                    <div class="font-arcade text-[11px] sm:text-xs font-bold text-white leading-tight">+ AI BOT</div>
+                    <div class="text-[10px] text-fuchsia-200 leading-tight">
+                        <strong id="cost-ai" class="text-fuchsia-300">$25</strong>
+                        <span class="text-slate-300">· 1.5s risky</span>
+                    </div>
+                </div>
+            </button>
+
+            <button id="btn-buy-wall" class="arcade-btn btn-cyan rounded-xl px-3 sm:px-4 py-2 flex items-center gap-2 text-left">
+                <div class="text-base leading-none">🧱</div>
+                <div>
+                    <div class="font-arcade text-[11px] sm:text-xs font-bold text-white leading-tight">+ WALL</div>
+                    <div class="text-[10px] text-cyan-200 leading-tight">
+                        <strong id="cost-wall" class="text-[#00f3ff]">$100</strong>
+                        <span id="wall-next-mult" class="text-slate-300">(2.25×)</span>
+                    </div>
+                </div>
+            </button>
+        </div>
+
+        <!-- Tip / Hint -->
+        <div class="hidden xl:block text-[10px] text-slate-400 text-right leading-tight">
+            <div>Left-click: dispatch active mode</div>
+            <div>Right-click: dispatch alternate type</div>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * =====================================================================
+         * AI HACKER VS AI DEFENDER — 2026 ARTEX + REA EDITION
+         * =====================================================================
+         * Single-file HTML5 Canvas endurance defense game.
+         * - ARTEX Attacker: 1/3 spread lock-on burst mode, persistent web-shell
+         *   footholds, multi-agent concurrent targeting, REA exploit porting,
+         *   and 3x Fuzzing Overdrive when Wall 1 is fully sealed.
+         * - Defense Team: Mandatory home-base return trips with 1-target queue,
+         *   Human Engineers (3s, 100% reliable) vs AI Bots (1.5s, half cost,
+         *   25% clean / 50% partial / 25% hallucinated regression).
+         * - Economy & Pressure: Extra wall upkeep (-$1.5/s), open-hole incident
+         *   drain (-$0.5/s) + gradual hole growth, +$2/s net income floor, and
+         *   periodic Zero-Day / Supply-Chain waves across all walls.
+         */
+
+        // =====================================================================
+        // 1. RETRO WEB AUDIO SYNTHESIZER (No external URLs needed)
+        // =====================================================================
+        class RetroAudio {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) {
+                        this.ctx = new AudioCtx();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume().catch(() => {});
+                }
+            }
+
+            toggle() {
+                this.enabled = !this.enabled;
+                return this.enabled;
+            }
+
+            playTone(freq, endFreq, duration, type = 'square', volume = 0.08) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+
+                try {
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+                    if (endFreq !== freq) {
+                        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+                    }
+                    gain.gain.setValueAtTime(volume, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + duration);
+                } catch (e) {
+                    // Silently ignore audio scheduling errors
+                }
+            }
+
+            playShotgun() {
+                this.playTone(180, 55, 0.14, 'sawtooth', 0.08);
+                this.playTone(95, 35, 0.16, 'triangle', 0.09);
+            }
+
+            playBlock() {
+                this.playTone(520 + Math.random() * 160, 260, 0.06, 'square', 0.035);
+            }
+
+            playPassThrough() {
+                this.playTone(440, 880, 0.11, 'sawtooth', 0.065);
+            }
+
+            playDispatch() {
+                this.playTone(360, 620, 0.09, 'sine', 0.07);
+            }
+
+            playPatchComplete() {
+                this.playTone(523, 784, 0.12, 'triangle', 0.08);
+                setTimeout(() => this.playTone(784, 1046, 0.15, 'triangle', 0.08), 80);
+            }
+
+            playBuy() {
+                this.playTone(440, 660, 0.1, 'square', 0.06);
+                setTimeout(() => this.playTone(660, 880, 0.14, 'square', 0.06), 75);
+            }
+
+            playUpgrade() {
+                this.playTone(220, 440, 0.14, 'sawtooth', 0.08);
+                setTimeout(() => this.playTone(330, 660, 0.18, 'sawtooth', 0.08), 110);
+            }
+
+            playNewHole() {
+                this.playTone(300, 140, 0.18, 'sawtooth', 0.07);
+            }
+
+            playLockOn() {
+                this.playTone(620, 940, 0.09, 'square', 0.06);
+            }
+
+            playFoothold() {
+                this.playTone(190, 520, 0.16, 'sawtooth', 0.075);
+            }
+
+            playRegression() {
+                this.playTone(260, 95, 0.22, 'sawtooth', 0.09);
+                setTimeout(() => this.playTone(170, 70, 0.18, 'square', 0.08), 90);
+            }
+
+            playZeroDay() {
+                this.playTone(420, 160, 0.22, 'sawtooth', 0.1);
+                setTimeout(() => this.playTone(420, 160, 0.22, 'sawtooth', 0.1), 160);
+            }
+
+            playError() {
+                this.playTone(150, 110, 0.12, 'square', 0.06);
+            }
+
+            playGameOver() {
+                this.playTone(280, 55, 0.45, 'sawtooth', 0.13);
+                setTimeout(() => this.playTone(180, 40, 0.55, 'square', 0.12), 180);
+            }
+        }
+
+        const audio = new RetroAudio();
+
+        // =====================================================================
+        // 2. DIFFICULTY PRESETS & CONSTANTS
+        // =====================================================================
+        const DIFFICULTIES = {
+            easy: {
+                label: 'EASY',
+                badgeClass: 'border-lime-400/60 text-lime-300 bg-lime-500/10',
+                incomePerSec: 15,
+                holeCadence: 24,
+                upgradeCadence: 18,
+                cdDecayRate: 0.0075,
+                waveCadence: 75,
+                reaPerBlock: 3.5,
+                holeGrowthPerSec: 0.0005
+            },
+            medium: {
+                label: 'MEDIUM',
+                badgeClass: 'border-amber-400/60 text-amber-300 bg-amber-500/10',
+                incomePerSec: 10,
+                holeCadence: 18,
+                upgradeCadence: 15,
+                cdDecayRate: 0.01,
+                waveCadence: 55,
+                reaPerBlock: 5.0,
+                holeGrowthPerSec: 0.0009
+            },
+            hard: {
+                label: 'HARD',
+                badgeClass: 'border-rose-500/60 text-rose-300 bg-rose-500/10',
+                incomePerSec: 7,
+                holeCadence: 14,
+                upgradeCadence: 12,
+                cdDecayRate: 0.0125,
+                waveCadence: 40,
+                reaPerBlock: 7.0,
+                holeGrowthPerSec: 0.0014
+            }
+        };
+
+        const WALL_PATCH_FACTOR = 1.5;      // Multiplicative per inner wall
+        const FIRST_WALL_COST = 100;        // First purchasable wall
+        const WALL_PRICE_SCALE = 1.75;      // Price multiplier per wall bought
+        const FIRST_HUMAN_COST = 50;        // Half the first purchasable wall
+        const FIRST_AI_COST = 25;           // Half the Human defender cost
+        const DEFENDER_PRICE_SCALE = 4;     // Quadruples each purchase per ladder
+        const HUMAN_PATCH_DURATION = 3.0;   // Seconds for Human to weld cleanly
+        const AI_PATCH_DURATION = 1.5;      // Seconds for AI Bot (2x faster, risky)
+        const MAX_WALLS = 8;                // Practical cap for arena readability
+        const BASE_COOLDOWN = 3.0;          // Starting fire cooldown (seconds)
+        const MIN_COOLDOWN = 0.25;          // Floor for playability
+        const LOCK_BURST_MULT = 0.72;       // Compressed burst speed when locked on
+        const INITIAL_SPREAD_DEG = 110;     // Starting total spread cone (degrees)
+        const MIN_SPREAD_DEG = 6;           // Minimum spread cone (degrees)
+        const MAX_CONCURRENT_TARGETS = 4;   // Max ARTEX multi-agent targets
+        const WALL_UPKEEP_PER_EXTRA = 1.5;  // $/sec per wall beyond starting 2
+        const HOLE_DRAIN_PER_OPEN = 0.5;    // $/sec per unpatched hole
+        const MIN_NET_INCOME = 2.0;         // Net income floor to prevent soft-lock
+        const MAX_HOLE_SIZE_NORM = 0.24;    // Max height a hole can grow to
+        const HOME_BASE_X = 0.89;           // Back-wall staging line for defenders
+
+        const ZERO_DAY_NAMES = [
+            'CVE-2026 DISCLOSURE',
+            'SUPPLY CHAIN COMPROMISE',
+            'ZERO-DAY KERNEL WORM',
+            'DEPENDENCY CONFUSION'
+        ];
+
+        // =====================================================================
+        // 3. DOM REFERENCES
+        // =====================================================================
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const canvasWrapper = document.getElementById('canvas-wrapper');
+
+        const hudMoney = document.getElementById('hud-money');
+        const hudNetIncome = document.getElementById('hud-net-income');
+        const hudTime = document.getElementById('hud-time');
+        const hudBlocked = document.getElementById('hud-blocked');
+        const hudPatched = document.getElementById('hud-patched');
+        const hudDiffBadge = document.getElementById('hud-diff-badge');
+
+        const hudModeBadge = document.getElementById('hud-mode-badge');
+        const hudPellets = document.getElementById('hud-pellets');
+        const hudSpread = document.getElementById('hud-spread');
+        const hudTargets = document.getElementById('hud-targets');
+        const hudCd = document.getElementById('hud-cd');
+
+        const hudUpgradeTimer = document.getElementById('hud-upgrade-timer');
+        const labelHoleTimer = document.getElementById('label-hole-timer');
+        const hudHoleTimer = document.getElementById('hud-hole-timer');
+        const hudReaPct = document.getElementById('hud-rea-pct');
+        const hudWaveTimer = document.getElementById('hud-wave-timer');
+        const barUpgrade = document.getElementById('bar-upgrade');
+        const barHole = document.getElementById('bar-hole');
+        const barRea = document.getElementById('bar-rea');
+        const barWave = document.getElementById('bar-wave');
+
+        const modeAnyBtn = document.getElementById('mode-any');
+        const modeHumanBtn = document.getElementById('mode-human');
+        const modeAiBtn = document.getElementById('mode-ai');
+        const hudHumansReady = document.getElementById('hud-humans-ready');
+        const hudAisReady = document.getElementById('hud-ais-ready');
+
+        const btnBuyHuman = document.getElementById('btn-buy-human');
+        const btnBuyAi = document.getElementById('btn-buy-ai');
+        const btnBuyWall = document.getElementById('btn-buy-wall');
+        const costHumanEl = document.getElementById('cost-human');
+        const costAiEl = document.getElementById('cost-ai');
+        const costWallEl = document.getElementById('cost-wall');
+        const wallNextMultEl = document.getElementById('wall-next-mult');
+
+        const btnSound = document.getElementById('btn-sound');
+        const btnPause = document.getElementById('btn-pause');
+
+        const modalStart = document.getElementById('modal-start');
+        const modalPause = document.getElementById('modal-pause');
+        const modalGameOver = document.getElementById('modal-gameover');
+        const btnStartGame = document.getElementById('btn-start-game');
+        const btnResume = document.getElementById('btn-resume');
+        const btnRestartFromPause = document.getElementById('btn-restart-from-pause');
+        const btnPlayAgain = document.getElementById('btn-play-again');
+        const btnChangeDiff = document.getElementById('btn-change-diff');
+
+        const overTime = document.getElementById('over-time');
+        const overBlocked = document.getElementById('over-blocked');
+        const overPatched = document.getElementById('over-patched');
+        const overDefense = document.getElementById('over-defense');
+
+        // =====================================================================
+        // 4. GAME STATE
+        // =====================================================================
+        let selectedDifficulty = 'medium';
+        let dispatchMode = 'any'; // 'any' | 'human' | 'ai'
+        let gameState = 'menu'; // 'menu' | 'playing' | 'paused' | 'gameover'
+        let width = 800;
+        let height = 500;
+        let dpr = 1;
+
+        let state = null;
+        let pointer = { x: -1000, y: -1000, hoveredHole: null };
+        let lastFrameTime = 0;
+
+        /**
+         * Creates a fresh game state for the chosen difficulty.
+         */
+        function createInitialState(diffKey) {
+            const cfg = DIFFICULTIES[diffKey];
+            const st = {
+                diffKey,
+                cfg,
+                elapsed: 0,
+                money: 50,
+                netIncome: cfg.incomePerSec,
+                shotsBlocked: 0,
+                holesPatched: 0,
+                wallsBought: 0,
+                humansBought: 0,
+                aisBought: 0,
+
+                // Timers
+                fireTimer: 1.5,
+                currentCooldown: BASE_COOLDOWN,
+                upgradeTimer: cfg.upgradeCadence,
+                holeSpawnTimer: cfg.holeCadence,
+                waveTimer: cfg.waveCadence,
+
+                // 2026 ARTEX + REA Attacker state
+                attacker: {
+                    pellets: 1,
+                    spreadDeg: INITIAL_SPREAD_DEG,
+                    maxTargets: 1,
+                    lockedHoleIds: [],   // Hole IDs on Wall 1 currently locked onto
+                    fuzzingOverdrive: false,
+                    reaProgress: 0,      // 0..100; at 100 ports a hole to an inner wall
+                    recoil: 0
+                },
+
+                // Entities
+                walls: [],
+                defenders: [],
+                balls: [],
+                particles: [],
+                floatingTexts: [],
+                breachRings: [],
+                reaBeams: [],
+                banner: null,
+                screenShake: 0,
+
+                // Unique ID counter
+                nextId: 1
+            };
+
+            // Create 2 initial walls with 2-3 random holes each
+            addWallToState(st, false);
+            addWallToState(st, false);
+
+            // Create 1 initial Human defender at home base
+            st.defenders.push({
+                id: st.nextId++,
+                type: 'human', // 'human' | 'ai'
+                xNorm: HOME_BASE_X,
+                yNorm: 0.50,
+                homeYNorm: 0.50,
+                state: 'idle', // 'idle' | 'moving' | 'patching' | 'returning'
+                targetWallId: null,
+                targetHoleId: null,
+                queuedWallId: null,
+                queuedHoleId: null,
+                bobPhase: Math.random() * Math.PI * 2
+            });
+
+            return st;
+        }
+
+        // =====================================================================
+        // 5. WALL, HOLE & COST HELPERS
+        // =====================================================================
+        function getWallCostFactor(wallIndex) {
+            return Math.pow(WALL_PATCH_FACTOR, wallIndex);
+        }
+
+        function getNextWallPrice(st) {
+            return Math.round(FIRST_WALL_COST * Math.pow(WALL_PRICE_SCALE, st.wallsBought));
+        }
+
+        function getNextHumanPrice(st) {
+            return Math.round(FIRST_HUMAN_COST * Math.pow(DEFENDER_PRICE_SCALE, st.humansBought));
+        }
+
+        function getNextAiPrice(st) {
+            return Math.round(FIRST_AI_COST * Math.pow(DEFENDER_PRICE_SCALE, st.aisBought));
+        }
+
+        /**
+         * Computes the patch cost for a hole based on its normalized height (size)
+         * and the multiplicative cost factor of its wall.
+         */
+        function computeHoleCost(sizeNorm, wallIndex) {
+            const baseCost = sizeNorm * 225;
+            return Math.max(5, Math.round(baseCost * getWallCostFactor(wallIndex)));
+        }
+
+        /**
+         * Computes live net income per second (with +$2/s floor to prevent soft-lock).
+         */
+        function computeNetIncome(st) {
+            const extraWalls = Math.max(0, st.walls.length - 2);
+            const wallUpkeep = extraWalls * WALL_UPKEEP_PER_EXTRA;
+            let openHoles = 0;
+            for (const w of st.walls) openHoles += w.holes.length;
+            const holeDrain = openHoles * HOLE_DRAIN_PER_OPEN;
+            return Math.max(MIN_NET_INCOME, st.cfg.incomePerSec - wallUpkeep - holeDrain);
+        }
+
+        /**
+         * Computes normalized X positions for all walls between attacker (0.10) and core (0.91).
+         */
+        function recomputeWallPositions(st) {
+            const count = st.walls.length;
+            const startX = 0.24;
+            const endX = 0.80;
+            for (let i = 0; i < count; i++) {
+                const t = count === 1 ? 0.5 : i / (count - 1);
+                const minSpan = count === 2 ? 0.34 : startX;
+                const maxSpan = count === 2 ? 0.68 : endX;
+                st.walls[i].xNorm = minSpan + t * (maxSpan - minSpan);
+                st.walls[i].index = i;
+            }
+        }
+
+        /**
+         * Attempts to place a hole on a specific wall.
+         * Optional `forcedYNorm` (used by REA Exploit Porting) and `forcedSizeNorm` (used by 0-Day Waves).
+         */
+        function spawnHoleOnWall(st, wall, announce = false, options = {}) {
+            const sizeNorm = options.forcedSizeNorm || (0.085 + Math.random() * 0.085);
+            const margin = 0.08 + sizeNorm / 2;
+            const wallIndex = st.walls.indexOf(wall);
+
+            let chosenY = null;
+            if (typeof options.forcedYNorm === 'number') {
+                chosenY = Math.max(margin, Math.min(1 - margin, options.forcedYNorm));
+            } else {
+                for (let attempt = 0; attempt < 25; attempt++) {
+                    const candidateY = margin + Math.random() * (1 - 2 * margin);
+                    const overlaps = wall.holes.some(h => {
+                        const minGap = (h.currentSizeNorm + sizeNorm) / 2 + 0.035;
+                        return Math.abs(h.yNorm - candidateY) < minGap;
+                    });
+                    if (!overlaps) {
+                        chosenY = candidateY;
+                        break;
+                    }
+                }
+                if (chosenY === null) {
+                    chosenY = margin + Math.random() * (1 - 2 * margin);
+                }
+            }
+
+            const hole = {
+                id: st.nextId++,
+                yNorm: chosenY,
+                initialSizeNorm: sizeNorm,
+                currentSizeNorm: sizeNorm,
+                cost: computeHoleCost(sizeNorm, wallIndex),
+                assignedDefenderId: null,
+                isPatching: false,
+                patchProgress: 0,
+                patchStartSizeNorm: sizeNorm,
+                breachHits: 0,
+                footholdActive: false,
+                footholdTimer: 2.0,
+                spawnFlash: 1.0
+            };
+
+            wall.holes.push(hole);
+
+            if (announce) {
+                audio.playNewHole();
+                const hx = wall.xNorm * width;
+                const hy = hole.yNorm * height;
+                const color = options.color || '#ffbe0b';
+                spawnParticles(st, hx, hy, color, 16, 140);
+                addFloatingText(st, hx, hy - 18, options.label || 'VULNERABILITY!', color);
+            }
+            return hole;
+        }
+
+        /**
+         * Adds a new wall at the back (innermost position) with 2-3 random holes.
+         */
+        function addWallToState(st, isPurchased = true) {
+            const wall = {
+                id: st.nextId++,
+                index: st.walls.length,
+                xNorm: 0.75,
+                holes: [],
+                spawnFlash: isPurchased ? 1.0 : 0
+            };
+            st.walls.push(wall);
+            recomputeWallPositions(st);
+
+            const holeCount = Math.random() < 0.5 ? 2 : 3;
+            for (let i = 0; i < holeCount; i++) {
+                spawnHoleOnWall(st, wall, false);
+            }
+        }
+
+        // =====================================================================
+        // 6. VISUAL EFFECTS HELPERS
+        // =====================================================================
+        function spawnParticles(st, x, y, color, count = 10, speed = 120) {
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const spd = (0.3 + Math.random() * 0.7) * speed;
+                st.particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * spd,
+                    vy: Math.sin(angle) * spd,
+                    life: 0.3 + Math.random() * 0.35,
+                    maxLife: 0.65,
+                    size: 1.8 + Math.random() * 2.5,
+                    color
+                });
+            }
+        }
+
+        function addFloatingText(st, x, y, text, color = '#ffffff') {
+            st.floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                life: 1.15,
+                maxLife: 1.15
+            });
+        }
+
+        function triggerBanner(st, title, subtitle, color = '#ff006e') {
+            st.banner = {
+                title,
+                subtitle,
+                color,
+                life: 2.3,
+                maxLife: 2.3
+            };
+        }
+
+        // =====================================================================
+        // 7. ATTACKER AI (2026 ARTEX + REA) & BALL PHYSICS
+        // =====================================================================
+        function getLockedWall1Holes(st) {
+            const wall1 = st.walls[0];
+            if (!wall1) return [];
+            return st.attacker.lockedHoleIds
+                .map(id => wall1.holes.find(h => h.id === id))
+                .filter(Boolean);
+        }
+
+        function fireVolley(st) {
+            const attackerX = width * 0.085;
+            const attackerY = height * 0.5;
+            const ballSpeed = Math.max(260, width * 0.34);
+            const lockedHoles = getLockedWall1Holes(st);
+            const wall1 = st.walls[0];
+
+            if (lockedHoles.length > 0 && wall1) {
+                // ARTEX LOCK-ON MODE: 1/3 spread cone, split pellets across all locked targets
+                const lockedSpreadRad = ((st.attacker.spreadDeg / 3) * Math.PI) / 180;
+                const wx = wall1.xNorm * width;
+
+                for (let i = 0; i < st.attacker.pellets; i++) {
+                    const targetHole = lockedHoles[i % lockedHoles.length];
+                    const targetY = targetHole.yNorm * height;
+                    const baseAngle = Math.atan2(targetY - attackerY, wx - (attackerX + 18));
+                    const finalAngle = baseAngle + (Math.random() - 0.5) * lockedSpreadRad;
+
+                    st.balls.push({
+                        id: st.nextId++,
+                        x: attackerX + 18,
+                        y: attackerY,
+                        vx: Math.cos(finalAngle) * ballSpeed,
+                        vy: Math.sin(finalAngle) * ballSpeed,
+                        radius: Math.max(4.5, Math.min(6.5, height * 0.011)),
+                        passedWallIndex: -1,
+                        isFootholdShot: false,
+                        trail: []
+                    });
+                }
+            } else {
+                // WIDE SCANNING MODE
+                const spreadRad = (st.attacker.spreadDeg * Math.PI) / 180;
+                for (let i = 0; i < st.attacker.pellets; i++) {
+                    const offset = (Math.random() - 0.5) * spreadRad;
+                    st.balls.push({
+                        id: st.nextId++,
+                        x: attackerX + 18,
+                        y: attackerY,
+                        vx: Math.cos(offset) * ballSpeed,
+                        vy: Math.sin(offset) * ballSpeed,
+                        radius: Math.max(4.5, Math.min(6.5, height * 0.011)),
+                        passedWallIndex: -1,
+                        isFootholdShot: false,
+                        trail: []
+                    });
+                }
+            }
+
+            st.attacker.recoil = 1.0;
+            audio.playShotgun();
+            spawnParticles(st, attackerX + 20, attackerY, lockedHoles.length > 0 ? '#ff3b8d' : '#ff006e', 10, 150);
+        }
+
+        /**
+         * Fires an automated mini-probe from a staged web-shell foothold on `wallIndex`
+         * toward the best hole on `wallIndex + 1`.
+         */
+        function fireFootholdProbe(st, wall, hole, wallIndex) {
+            const wx = wall.xNorm * width;
+            const hy = hole.yNorm * height;
+            const speed = Math.max(245, width * 0.31);
+
+            const ball = {
+                id: st.nextId++,
+                x: wx + 4,
+                y: hy,
+                vx: speed,
+                vy: 0,
+                radius: Math.max(3.8, Math.min(5.5, height * 0.0095)),
+                passedWallIndex: wallIndex,
+                isFootholdShot: true,
+                trail: []
+            };
+            reshootBallFromHole(st, ball, wallIndex);
+            st.balls.push(ball);
+            spawnParticles(st, wx + 4, hy, '#d946ef', 6, 95);
+        }
+
+        /**
+         * Re-shoots a ball from a hole on `wallIndex` toward the best hole on `wallIndex + 1`,
+         * randomized within the attacker's current spread cone.
+         */
+        function reshootBallFromHole(st, ball, wallIndex) {
+            const nextWall = st.walls[wallIndex + 1];
+            const speed = Math.hypot(ball.vx, ball.vy);
+            const spreadRad = (st.attacker.spreadDeg * Math.PI) / 180;
+
+            let baseAngle = 0; // Default straight right toward core / next wall
+
+            if (nextWall && nextWall.holes.length > 0) {
+                const nextWallX = nextWall.xNorm * width;
+                let bestHole = null;
+                let bestScore = -Infinity;
+
+                for (const h of nextWall.holes) {
+                    const hy = h.yNorm * height;
+                    const dist = Math.hypot(nextWallX - ball.x, hy - ball.y);
+                    const holePx = h.currentSizeNorm * height;
+                    const score = (holePx * 2.2) / (dist + 80);
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestHole = h;
+                    }
+                }
+
+                if (bestHole) {
+                    const targetX = nextWallX;
+                    const targetY = bestHole.yNorm * height;
+                    baseAngle = Math.atan2(targetY - ball.y, targetX - ball.x);
+                }
+            }
+
+            // Apply attacker's current spread cone around the target angle
+            let finalAngle = baseAngle + (Math.random() - 0.5) * spreadRad;
+            const maxAngle = Math.PI * 0.44;
+            finalAngle = Math.max(-maxAngle, Math.min(maxAngle, finalAngle));
+
+            ball.vx = Math.cos(finalAngle) * speed;
+            ball.vy = Math.sin(finalAngle) * speed;
+        }
+
+        /**
+         * REA "Exploit Porting": reverses architecture and ports a hole from an outer wall
+         * straight onto an inner wall at the exact same Y-coordinate to carve a kill corridor.
+         */
+        function triggerReaExploitPort(st) {
+            st.attacker.reaProgress = 0;
+
+            // Find an outer wall with an open hole whose next wall doesn't already have a hole at that Y
+            let sourceWall = null;
+            let sourceHole = null;
+            let targetWall = null;
+
+            for (let i = 0; i < st.walls.length - 1; i++) {
+                const w = st.walls[i];
+                const nextW = st.walls[i + 1];
+                for (const h of w.holes) {
+                    const alignedExists = nextW.holes.some(nh => Math.abs(nh.yNorm - h.yNorm) < 0.06);
+                    if (!alignedExists) {
+                        sourceWall = w;
+                        sourceHole = h;
+                        targetWall = nextW;
+                        break;
+                    }
+                }
+                if (targetWall) break;
+            }
+
+            if (sourceWall && sourceHole && targetWall) {
+                const ported = spawnHoleOnWall(st, targetWall, true, {
+                    forcedYNorm: sourceHole.yNorm,
+                    forcedSizeNorm: 0.085 + Math.random() * 0.04,
+                    label: 'REA PORTED!',
+                    color: '#d946ef'
+                });
+                st.reaBeams.push({
+                    x1: sourceWall.xNorm * width,
+                    x2: targetWall.xNorm * width,
+                    y: ported.yNorm * height,
+                    life: 1.0,
+                    maxLife: 1.0
+                });
+                triggerBanner(
+                    st,
+                    'REA: EXPLOIT PORTED!',
+                    `Aligned vulnerability carved on Wall ${targetWall.index + 1}`,
+                    '#d946ef'
+                );
+            } else if (st.walls.length > 0) {
+                // Fallback: force a breach on Wall 1
+                spawnHoleOnWall(st, st.walls[0], true, {
+                    forcedSizeNorm: 0.095,
+                    label: 'REA BREACH!',
+                    color: '#d946ef'
+                });
+                triggerBanner(
+                    st,
+                    'REA: REVERSE ENGINEERED',
+                    'Fresh vulnerability discovered on Wall 1!',
+                    '#d946ef'
+                );
+            }
+            st.screenShake = 6;
+        }
+
+        /**
+         * Periodic Zero-Day / Supply-Chain wave opening a small hole on every wall.
+         */
+        function triggerZeroDayWave(st) {
+            const name = ZERO_DAY_NAMES[Math.floor(Math.random() * ZERO_DAY_NAMES.length)];
+            for (const wall of st.walls) {
+                spawnHoleOnWall(st, wall, false, {
+                    forcedSizeNorm: 0.068 + Math.random() * 0.022
+                });
+                const newest = wall.holes[wall.holes.length - 1];
+                if (newest) {
+                    spawnParticles(st, wall.xNorm * width, newest.yNorm * height, '#ff006e', 14, 150);
+                }
+            }
+            audio.playZeroDay();
+            st.screenShake = 10;
+            triggerBanner(
+                st,
+                `0-DAY WAVE: ${name}`,
+                `Simultaneous breach across all ${st.walls.length} walls!`,
+                '#ff006e'
+            );
+        }
+
+        function applyAttackerUpgrade(st) {
+            const options = ['pellet'];
+            if (st.attacker.spreadDeg > MIN_SPREAD_DEG + 0.5) options.push('narrow');
+            if (st.attacker.maxTargets < MAX_CONCURRENT_TARGETS && st.attacker.pellets >= st.attacker.maxTargets + 1) {
+                options.push('swarm');
+            }
+
+            const choice = options[Math.floor(Math.random() * options.length)];
+
+            if (choice === 'narrow') {
+                const oldSpread = st.attacker.spreadDeg;
+                st.attacker.spreadDeg = Math.max(MIN_SPREAD_DEG, st.attacker.spreadDeg * 0.82);
+                triggerBanner(
+                    st,
+                    'ARTEX UPGRADE: PRECISION',
+                    `Spread tightened ${Math.round(oldSpread)}° → ${Math.round(st.attacker.spreadDeg)}°`,
+                    '#ff006e'
+                );
+            } else if (choice === 'swarm') {
+                st.attacker.maxTargets += 1;
+                triggerBanner(
+                    st,
+                    'ARTEX UPGRADE: MULTI-AGENT',
+                    `Can now lock onto ${st.attacker.maxTargets} holes simultaneously!`,
+                    '#d946ef'
+                );
+            } else {
+                st.attacker.pellets += 1;
+                triggerBanner(
+                    st,
+                    'ARTEX UPGRADE: +1 PELLET',
+                    `Shotgun now fires ${st.attacker.pellets} balls per volley!`,
+                    '#ff006e'
+                );
+            }
+            audio.playUpgrade();
+            st.screenShake = 6;
+        }
+
+        // =====================================================================
+        // 8. PLAYER ACTIONS (DISPATCHING, QUEUING, BUYING HUMANS/AI/WALLS)
+        // =====================================================================
+        function findHoleAtPoint(st, px, py) {
+            let bestMatch = null;
+            let bestDist = Infinity;
+            const hitXPad = Math.max(26, width * 0.032);
+
+            for (const wall of st.walls) {
+                const wx = wall.xNorm * width;
+                const dx = Math.abs(px - wx);
+                if (dx > hitXPad) continue;
+
+                for (const hole of wall.holes) {
+                    const hy = hole.yNorm * height;
+                    const halfH = Math.max(22, (hole.currentSizeNorm * height) / 2 + 12);
+                    const dy = Math.abs(py - hy);
+                    if (dy <= halfH) {
+                        const dist = Math.hypot(dx, dy);
+                        if (dist < bestDist) {
+                            bestDist = dist;
+                            bestMatch = { wall, hole };
+                        }
+                    }
+                }
+            }
+            return bestMatch;
+        }
+
+        /**
+         * Resolves which defender type to look for based on current dispatchMode and right-click alt.
+         */
+        function resolveDesiredType(isAltClick) {
+            if (dispatchMode === 'human') return isAltClick ? 'ai' : 'human';
+            if (dispatchMode === 'ai') return isAltClick ? 'human' : 'ai';
+            return isAltClick ? 'ai' : 'any';
+        }
+
+        /**
+         * Finds the best available defender for a hole:
+         * 1. Nearest 'idle' defender matching desiredType.
+         * 2. Otherwise, nearest 'returning' defender matching desiredType without an existing queue.
+         */
+        function findAvailableDefender(st, targetXNorm, targetYNorm, desiredType) {
+            const matchesType = (d) => desiredType === 'any' || d.type === desiredType;
+
+            let bestIdle = null;
+            let bestIdleDist = Infinity;
+            for (const d of st.defenders) {
+                if (d.state !== 'idle' || !matchesType(d)) continue;
+                const dist = Math.hypot(d.xNorm - targetXNorm, d.yNorm - targetYNorm);
+                if (dist < bestIdleDist) {
+                    bestIdleDist = dist;
+                    bestIdle = d;
+                }
+            }
+            if (bestIdle) return { defender: bestIdle, mode: 'dispatch' };
+
+            // Check returning defenders that have an open queue slot
+            let bestReturning = null;
+            let bestReturnDist = Infinity;
+            for (const d of st.defenders) {
+                if (d.state !== 'returning' || d.queuedHoleId !== null || !matchesType(d)) continue;
+                const distToHome = Math.abs(HOME_BASE_X - d.xNorm);
+                if (distToHome < bestReturnDist) {
+                    bestReturnDist = distToHome;
+                    bestReturning = d;
+                }
+            }
+            if (bestReturning) return { defender: bestReturning, mode: 'queue' };
+
+            return null;
+        }
+
+        function handleCanvasClick(px, py, isAltClick = false) {
+            if (gameState !== 'playing' || !state) return;
+
+            const match = findHoleAtPoint(state, px, py);
+            if (!match) return;
+
+            const { wall, hole } = match;
+            const hx = wall.xNorm * width;
+            const hy = hole.yNorm * height;
+
+            if (hole.assignedDefenderId !== null) {
+                addFloatingText(state, hx, hy - 14, 'ALREADY ASSIGNED', '#00f3ff');
+                return;
+            }
+
+            const desiredType = resolveDesiredType(isAltClick);
+            if (desiredType !== 'any' && !state.defenders.some(d => d.type === desiredType)) {
+                audio.playError();
+                addFloatingText(state, hx, hy - 14, `NO ${desiredType.toUpperCase()} OWNED!`, '#ffbe0b');
+                return;
+            }
+
+            const candidate = findAvailableDefender(state, wall.xNorm, hole.yNorm, desiredType);
+            if (!candidate) {
+                audio.playError();
+                const label = desiredType === 'any' ? 'ALL DEFENDERS BUSY!' : `ALL ${desiredType.toUpperCase()} BUSY!`;
+                addFloatingText(state, hx, hy - 14, label, '#ffbe0b');
+                return;
+            }
+
+            if (state.money < hole.cost) {
+                audio.playError();
+                addFloatingText(state, hx, hy - 14, `NEED $${hole.cost}!`, '#ff006e');
+                return;
+            }
+
+            const { defender, mode } = candidate;
+            state.money -= hole.cost;
+            hole.assignedDefenderId = defender.id;
+
+            const typeColor = defender.type === 'ai' ? '#d946ef' : '#39ff14';
+            if (mode === 'dispatch') {
+                defender.state = 'moving';
+                defender.targetWallId = wall.id;
+                defender.targetHoleId = hole.id;
+                addFloatingText(state, hx, hy - 16, `-$${hole.cost} ${defender.type.toUpperCase()} SENT`, typeColor);
+            } else {
+                defender.queuedWallId = wall.id;
+                defender.queuedHoleId = hole.id;
+                addFloatingText(state, hx, hy - 16, `-$${hole.cost} QUEUED`, '#00f3ff');
+            }
+
+            audio.playDispatch();
+            spawnParticles(state, hx, hy, typeColor, 10, 90);
+        }
+
+        function buyDefender(type) {
+            if (gameState !== 'playing' || !state) return;
+            const price = type === 'ai' ? getNextAiPrice(state) : getNextHumanPrice(state);
+            if (state.money < price) {
+                audio.playError();
+                return;
+            }
+
+            state.money -= price;
+            if (type === 'ai') state.aisBought += 1;
+            else state.humansBought += 1;
+
+            const yNorm = 0.18 + Math.random() * 0.64;
+            state.defenders.push({
+                id: state.nextId++,
+                type,
+                xNorm: HOME_BASE_X,
+                yNorm,
+                homeYNorm: yNorm,
+                state: 'idle',
+                targetWallId: null,
+                targetHoleId: null,
+                queuedWallId: null,
+                queuedHoleId: null,
+                bobPhase: Math.random() * Math.PI * 2
+            });
+
+            const color = type === 'ai' ? '#d946ef' : '#39ff14';
+            audio.playBuy();
+            spawnParticles(state, width * HOME_BASE_X, height * yNorm, color, 18, 130);
+            addFloatingText(
+                state,
+                width * 0.84,
+                height * yNorm - 15,
+                type === 'ai' ? '+1 AI BOT!' : '+1 HUMAN ENG!',
+                color
+            );
+        }
+
+        function buyWall() {
+            if (gameState !== 'playing' || !state) return;
+            if (state.walls.length >= MAX_WALLS) {
+                audio.playError();
+                return;
+            }
+            const price = getNextWallPrice(state);
+            if (state.money < price) {
+                audio.playError();
+                return;
+            }
+
+            state.money -= price;
+            state.wallsBought += 1;
+            addWallToState(state, true);
+
+            const newestWall = state.walls[state.walls.length - 1];
+            audio.playBuy();
+            spawnParticles(state, newestWall.xNorm * width, height * 0.5, '#00f3ff', 24, 170);
+            addFloatingText(
+                state,
+                newestWall.xNorm * width,
+                height * 0.14,
+                `NEW WALL (${getWallCostFactor(newestWall.index).toFixed(2)}×)`,
+                '#00f3ff'
+            );
+        }
+
+        // =====================================================================
+        // 9. MAIN UPDATE LOOP
+        // =====================================================================
+        function update(dt) {
+            if (gameState !== 'playing' || !state) return;
+
+            dt = Math.min(dt, 0.05);
+            state.elapsed += dt;
+
+            // Live net income (with upkeep, hole drain, and +$2/s floor)
+            state.netIncome = computeNetIncome(state);
+            state.money += state.netIncome * dt;
+
+            // Decay visual timers
+            if (state.attacker.recoil > 0) state.attacker.recoil = Math.max(0, state.attacker.recoil - dt * 5);
+            if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt * 20);
+            if (state.banner) {
+                state.banner.life -= dt;
+                if (state.banner.life <= 0) state.banner = null;
+            }
+
+            // Prune closed holes from attacker lock-on list (attacker immediately detects patch!)
+            const wall1 = state.walls[0];
+            if (wall1) {
+                state.attacker.lockedHoleIds = state.attacker.lockedHoleIds.filter(
+                    id => wall1.holes.some(h => h.id === id)
+                );
+            } else {
+                state.attacker.lockedHoleIds = [];
+            }
+
+            const isLocked = state.attacker.lockedHoleIds.length > 0;
+            state.attacker.fuzzingOverdrive = wall1 && wall1.holes.length === 0;
+
+            // Fire cooldown shrinks by decayRate/sec; compressed burst mode when locked on
+            const baseCd = Math.max(
+                MIN_COOLDOWN,
+                BASE_COOLDOWN * Math.pow(1 - state.cfg.cdDecayRate, state.elapsed)
+            );
+            state.currentCooldown = isLocked
+                ? Math.max(MIN_COOLDOWN, baseCd * LOCK_BURST_MULT)
+                : baseCd;
+
+            // Attacker fire timer
+            state.fireTimer -= dt;
+            if (state.fireTimer <= 0) {
+                fireVolley(state);
+                state.fireTimer = state.currentCooldown;
+            }
+
+            // Attacker upgrade timer
+            state.upgradeTimer -= dt;
+            if (state.upgradeTimer <= 0) {
+                applyAttackerUpgrade(state);
+                state.upgradeTimer = state.cfg.upgradeCadence;
+            }
+
+            // Spontaneous hole timer (ticks at 3x speed during Fuzzing Overdrive!)
+            const holeTickMult = state.attacker.fuzzingOverdrive ? 3.0 : 1.0;
+            state.holeSpawnTimer -= dt * holeTickMult;
+            if (state.holeSpawnTimer <= 0) {
+                if (state.walls.length > 0) {
+                    const targetWall = state.attacker.fuzzingOverdrive
+                        ? state.walls[0]
+                        : state.walls[Math.floor(Math.random() * state.walls.length)];
+                    spawnHoleOnWall(state, targetWall, true, {
+                        label: state.attacker.fuzzingOverdrive ? 'FUZZED BREACH!' : 'VULNERABILITY!',
+                        color: state.attacker.fuzzingOverdrive ? '#ff006e' : '#ffbe0b'
+                    });
+                }
+                state.holeSpawnTimer = state.cfg.holeCadence;
+            }
+
+            // REA passive creep when Wall 1 is sealed
+            if (state.attacker.fuzzingOverdrive) {
+                state.attacker.reaProgress += dt * 4.0;
+            }
+            if (state.attacker.reaProgress >= 100) {
+                triggerReaExploitPort(state);
+            }
+
+            // Zero-Day / Supply-Chain Wave timer
+            state.waveTimer -= dt;
+            if (state.waveTimer <= 0) {
+                triggerZeroDayWave(state);
+                state.waveTimer = state.cfg.waveCadence;
+            }
+
+            // Update walls, holes (slow technical debt growth & foothold turrets)
+            for (let wIdx = 0; wIdx < state.walls.length; wIdx++) {
+                const wall = state.walls[wIdx];
+                if (wall.spawnFlash > 0) wall.spawnFlash = Math.max(0, wall.spawnFlash - dt * 1.8);
+
+                for (const hole of wall.holes) {
+                    if (hole.spawnFlash > 0) hole.spawnFlash = Math.max(0, hole.spawnFlash - dt * 1.5);
+
+                    // Technical debt: unpatched holes slowly widen over time
+                    if (!hole.isPatching && hole.currentSizeNorm < MAX_HOLE_SIZE_NORM) {
+                        hole.currentSizeNorm = Math.min(
+                            MAX_HOLE_SIZE_NORM,
+                            hole.currentSizeNorm + state.cfg.holeGrowthPerSec * dt
+                        );
+                        hole.initialSizeNorm = hole.currentSizeNorm;
+                        if (hole.assignedDefenderId === null) {
+                            hole.cost = computeHoleCost(hole.currentSizeNorm, wIdx);
+                        }
+                    }
+
+                    // Persistent Foothold (Web Shell) mini-turret fires at next wall
+                    if (hole.footholdActive && wIdx < state.walls.length - 1) {
+                        hole.footholdTimer -= dt;
+                        if (hole.footholdTimer <= 0) {
+                            fireFootholdProbe(state, wall, hole, wIdx);
+                            hole.footholdTimer = Math.max(0.75, state.currentCooldown * 1.8);
+                        }
+                    }
+                }
+            }
+
+            // Update Defenders (movement, patching, Human vs AI resolution, mandatory return home)
+            const droneSpeedNorm = 0.44;
+            for (const drone of state.defenders) {
+                drone.bobPhase += dt * 3.5;
+
+                if (drone.state === 'idle') {
+                    // Gently hold at home base
+                    const dx = HOME_BASE_X - drone.xNorm;
+                    if (Math.abs(dx) > 0.005) {
+                        drone.xNorm += Math.sign(dx) * Math.min(Math.abs(dx), droneSpeedNorm * 0.6 * dt);
+                    }
+                    continue;
+                }
+
+                if (drone.state === 'returning') {
+                    // Mandatory return trip to home base at the back wall
+                    const dx = HOME_BASE_X - drone.xNorm;
+                    const dy = drone.homeYNorm - drone.yNorm;
+                    const dist = Math.hypot(dx, dy);
+                    const step = droneSpeedNorm * 1.05 * dt;
+
+                    if (dist <= step) {
+                        drone.xNorm = HOME_BASE_X;
+                        drone.yNorm = drone.homeYNorm;
+
+                        // Immediately dispatch to queued hole if one was queued
+                        if (drone.queuedHoleId !== null) {
+                            const qWall = state.walls.find(w => w.id === drone.queuedWallId);
+                            const qHole = qWall ? qWall.holes.find(h => h.id === drone.queuedHoleId) : null;
+                            drone.queuedWallId = null;
+                            drone.queuedHoleId = null;
+
+                            if (qWall && qHole) {
+                                drone.state = 'moving';
+                                drone.targetWallId = qWall.id;
+                                drone.targetHoleId = qHole.id;
+                            } else {
+                                drone.state = 'idle';
+                            }
+                        } else {
+                            drone.state = 'idle';
+                        }
+                    } else {
+                        drone.xNorm += (dx / dist) * step;
+                        drone.yNorm += (dy / dist) * step;
+                    }
+                    continue;
+                }
+
+                const wall = state.walls.find(w => w.id === drone.targetWallId);
+                const hole = wall ? wall.holes.find(h => h.id === drone.targetHoleId) : null;
+
+                if (!wall || !hole) {
+                    drone.state = 'returning';
+                    drone.targetWallId = null;
+                    drone.targetHoleId = null;
+                    continue;
+                }
+
+                const tx = wall.xNorm + 0.022;
+                const ty = hole.yNorm;
+
+                if (drone.state === 'moving') {
+                    const dx = tx - drone.xNorm;
+                    const dy = ty - drone.yNorm;
+                    const dist = Math.hypot(dx, dy);
+                    const step = droneSpeedNorm * (drone.type === 'ai' ? 1.18 : 1.0) * dt;
+                    if (dist <= step) {
+                        drone.xNorm = tx;
+                        drone.yNorm = ty;
+                        drone.state = 'patching';
+                        hole.isPatching = true;
+                        hole.patchProgress = 0;
+                        hole.patchStartSizeNorm = hole.currentSizeNorm;
+                    } else {
+                        drone.xNorm += (dx / dist) * step;
+                        drone.yNorm += (dy / dist) * step;
+                    }
+                } else if (drone.state === 'patching') {
+                    drone.xNorm = tx;
+                    drone.yNorm = ty;
+
+                    const duration = drone.type === 'ai' ? AI_PATCH_DURATION : HUMAN_PATCH_DURATION;
+                    hole.patchProgress += dt / duration;
+                    hole.currentSizeNorm = hole.patchStartSizeNorm * Math.max(0, 1 - hole.patchProgress);
+
+                    if (Math.random() < 0.45) {
+                        const sparkCol = drone.type === 'ai' ? '#d946ef' : '#39ff14';
+                        spawnParticles(state, wall.xNorm * width, hole.yNorm * height, sparkCol, 1, 75);
+                    }
+
+                    if (hole.patchProgress >= 1.0) {
+                        const hx = wall.xNorm * width;
+                        const hy = hole.yNorm * height;
+                        const wIdx = state.walls.indexOf(wall);
+
+                        if (drone.type === 'human') {
+                            // Human: 100% reliable full seal
+                            wall.holes = wall.holes.filter(h => h.id !== hole.id);
+                            state.holesPatched += 1;
+                            audio.playPatchComplete();
+                            spawnParticles(state, hx, hy, '#39ff14', 18, 130);
+                            addFloatingText(state, hx, hy - 14, 'SEALED!', '#39ff14');
+                        } else {
+                            // AI Bot: 25% Clean Fix, 50% Partial (-50%), 25% Hallucinated Regression (+40%)
+                            const roll = Math.random();
+                            if (roll < 0.25) {
+                                wall.holes = wall.holes.filter(h => h.id !== hole.id);
+                                state.holesPatched += 1;
+                                audio.playPatchComplete();
+                                spawnParticles(state, hx, hy, '#39ff14', 20, 140);
+                                addFloatingText(state, hx, hy - 14, 'AI CLEAN FIX!', '#39ff14');
+                            } else if (roll < 0.75) {
+                                const newSize = Math.max(0.032, hole.patchStartSizeNorm * 0.5);
+                                hole.currentSizeNorm = newSize;
+                                hole.initialSizeNorm = newSize;
+                                hole.cost = computeHoleCost(newSize, wIdx);
+                                hole.assignedDefenderId = null;
+                                hole.isPatching = false;
+                                hole.patchProgress = 0;
+                                audio.playNewHole();
+                                spawnParticles(state, hx, hy, '#ffbe0b', 14, 110);
+                                addFloatingText(state, hx, hy - 14, 'AI PARTIAL -50%', '#ffbe0b');
+                            } else {
+                                const newSize = Math.min(MAX_HOLE_SIZE_NORM, hole.patchStartSizeNorm * 1.4);
+                                hole.currentSizeNorm = newSize;
+                                hole.initialSizeNorm = newSize;
+                                hole.cost = computeHoleCost(newSize, wIdx);
+                                hole.assignedDefenderId = null;
+                                hole.isPatching = false;
+                                hole.patchProgress = 0;
+                                hole.spawnFlash = 0.85;
+                                audio.playRegression();
+                                spawnParticles(state, hx, hy, '#ff006e', 22, 160);
+                                addFloatingText(state, hx, hy - 14, 'AI REGRESSION +40%!', '#ff006e');
+                            }
+                        }
+
+                        // Mandatory return trip to home base!
+                        drone.state = 'returning';
+                        drone.targetWallId = null;
+                        drone.targetHoleId = null;
+                    }
+                }
+            }
+
+            // Update Balls (straight-line motion, no bounce, wall/hole collision, lock-on, foothold, core breach)
+            const coreX = width * 0.935;
+            for (let i = state.balls.length - 1; i >= 0; i--) {
+                const b = state.balls[i];
+                const prevX = b.x;
+
+                b.trail.push({ x: b.x, y: b.y });
+                if (b.trail.length > 8) b.trail.shift();
+
+                b.x += b.vx * dt;
+                b.y += b.vy * dt;
+
+                if (b.y < -20 || b.y > height + 20 || b.x < -30) {
+                    state.balls.splice(i, 1);
+                    continue;
+                }
+
+                let destroyed = false;
+                for (let wIdx = b.passedWallIndex + 1; wIdx < state.walls.length; wIdx++) {
+                    const wall = state.walls[wIdx];
+                    const wx = wall.xNorm * width;
+
+                    if (prevX <= wx && b.x >= wx) {
+                        const frac = (wx - prevX) / Math.max(0.0001, b.x - prevX);
+                        const crossY = (b.y - b.vy * dt) + (b.vy * dt) * frac;
+
+                        let passedHole = null;
+                        for (const hole of wall.holes) {
+                            const hy = hole.yNorm * height;
+                            const halfOpen = (hole.currentSizeNorm * height) / 2;
+                            if (halfOpen > 1 && Math.abs(crossY - hy) <= halfOpen) {
+                                passedHole = hole;
+                                break;
+                            }
+                        }
+
+                        if (passedHole) {
+                            b.passedWallIndex = wIdx;
+                            b.x = wx + 2;
+                            b.y = crossY;
+                            reshootBallFromHole(state, b, wIdx);
+
+                            // Wall 1 breach triggers ARTEX Lock-On!
+                            if (wIdx === 0 && !state.attacker.lockedHoleIds.includes(passedHole.id)) {
+                                if (state.attacker.lockedHoleIds.length >= state.attacker.maxTargets) {
+                                    state.attacker.lockedHoleIds.shift();
+                                }
+                                state.attacker.lockedHoleIds.push(passedHole.id);
+                                audio.playLockOn();
+                                addFloatingText(state, wx, crossY - 24, 'LOCKED ON (1/3)', '#ff006e');
+                            }
+
+                            // Persistent Foothold (Web Shell) staging on non-final walls after 2 breaches
+                            if (wIdx < state.walls.length - 1 && !passedHole.footholdActive) {
+                                passedHole.breachHits += 1;
+                                if (passedHole.breachHits >= 2) {
+                                    passedHole.footholdActive = true;
+                                    passedHole.footholdTimer = Math.max(0.9, state.currentCooldown * 1.4);
+                                    audio.playFoothold();
+                                    spawnParticles(state, wx, passedHole.yNorm * height, '#d946ef', 16, 130);
+                                    addFloatingText(state, wx, passedHole.yNorm * height - 22, 'SHELL STAGED!', '#d946ef');
+                                }
+                            }
+
+                            audio.playPassThrough();
+                            state.breachRings.push({
+                                x: wx,
+                                y: crossY,
+                                r: 6,
+                                maxR: 38,
+                                life: 0.4,
+                                maxLife: 0.4
+                            });
+                            spawnParticles(state, wx, crossY, '#ff006e', 10, 110);
+                        } else {
+                            // Blocked by solid wall — feeds REA reverse-engineering progress!
+                            state.shotsBlocked += 1;
+                            if (!b.isFootholdShot) {
+                                state.attacker.reaProgress = Math.min(100, state.attacker.reaProgress + state.cfg.reaPerBlock);
+                            }
+                            audio.playBlock();
+                            spawnParticles(state, wx, crossY, '#00f3ff', 9, 110);
+                            state.balls.splice(i, 1);
+                            destroyed = true;
+                        }
+                        break;
+                    }
+                }
+
+                if (destroyed) continue;
+
+                if (b.x + b.radius >= coreX) {
+                    triggerGameOver(b.x, b.y);
+                    return;
+                }
+            }
+
+            // Update particles, breach rings, REA beams & floating texts
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                const p = state.particles[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vx *= 0.94;
+                p.vy *= 0.94;
+                p.life -= dt;
+                if (p.life <= 0) state.particles.splice(i, 1);
+            }
+
+            for (let i = state.breachRings.length - 1; i >= 0; i--) {
+                const r = state.breachRings[i];
+                r.life -= dt;
+                r.r = r.maxR * (1 - r.life / r.maxLife);
+                if (r.life <= 0) state.breachRings.splice(i, 1);
+            }
+
+            for (let i = state.reaBeams.length - 1; i >= 0; i--) {
+                state.reaBeams[i].life -= dt;
+                if (state.reaBeams[i].life <= 0) state.reaBeams.splice(i, 1);
+            }
+
+            for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+                const ft = state.floatingTexts[i];
+                ft.y -= 28 * dt;
+                ft.life -= dt;
+                if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+            }
+
+            pointer.hoveredHole = findHoleAtPoint(state, pointer.x, pointer.y);
+        }
+
+        function triggerGameOver(breachX, breachY) {
+            gameState = 'gameover';
+            audio.playGameOver();
+            spawnParticles(state, breachX, breachY, '#ff006e', 45, 240);
+            state.screenShake = 14;
+
+            const hCount = state.defenders.filter(d => d.type === 'human').length;
+            const aCount = state.defenders.filter(d => d.type === 'ai').length;
+            overTime.textContent = formatTime(state.elapsed);
+            overBlocked.textContent = state.shotsBlocked.toLocaleString();
+            overPatched.textContent = state.holesPatched.toLocaleString();
+            overDefense.textContent = `${state.walls.length}W · ${hCount}H / ${aCount}AI`;
+
+            modalGameOver.classList.remove('hidden');
+            updateHUD();
+        }
+
+        // =====================================================================
+        // 10. RENDERING ENGINE (RETRO ARCADE NEON)
+        // =====================================================================
+        function draw() {
+            ctx.save();
+            ctx.clearRect(0, 0, width, height);
+
+            // Screen shake offset
+            if (state && state.screenShake > 0) {
+                const sx = (Math.random() - 0.5) * state.screenShake;
+                const sy = (Math.random() - 0.5) * state.screenShake;
+                ctx.translate(sx, sy);
+            }
+
+            drawBackgroundGrid();
+
+            if (!state) {
+                ctx.restore();
+                return;
+            }
+
+            drawCoreZone();
+            drawAttacker(state);
+            drawWallsAndHoles(state);
+            drawHoverDispatchPreview(state);
+            drawDefenders(state);
+            drawBalls(state);
+            drawEffects(state);
+            drawBanner(state);
+
+            ctx.restore();
+        }
+
+        function drawBackgroundGrid() {
+            const gridSize = 40;
+            ctx.strokeStyle = 'rgba(0, 243, 255, 0.055)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x <= width; x += gridSize) {
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+            }
+            for (let y = 0; y <= height; y += gridSize) {
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+            }
+            ctx.stroke();
+
+            // Subtle horizontal center guide
+            ctx.strokeStyle = 'rgba(255, 0, 110, 0.07)';
+            ctx.setLineDash([6, 8]);
+            ctx.beginPath();
+            ctx.moveTo(0, height * 0.5);
+            ctx.lineTo(width, height * 0.5);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function drawCoreZone() {
+            const coreX = width * 0.935;
+
+            // Core danger glow gradient
+            const grad = ctx.createLinearGradient(coreX - 24, 0, width, 0);
+            grad.addColorStop(0, 'rgba(0, 243, 255, 0)');
+            grad.addColorStop(0.5, 'rgba(0, 243, 255, 0.12)');
+            grad.addColorStop(1, 'rgba(0, 243, 255, 0.28)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(coreX - 24, 0, width - coreX + 24, height);
+
+            // Neon vertical Core Line
+            ctx.save();
+            ctx.strokeStyle = '#00f3ff';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = '#00f3ff';
+            ctx.shadowBlur = 16;
+            ctx.beginPath();
+            ctx.moveTo(coreX, 0);
+            ctx.lineTo(coreX, height);
+            ctx.stroke();
+
+            // Vertical label
+            ctx.translate(coreX + 18, height * 0.5);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = 'rgba(0, 243, 255, 0.85)';
+            ctx.font = 'bold 12px Orbitron, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('PROTECTED CORE', 0, 0);
+            ctx.restore();
+        }
+
+        function drawAttacker(st) {
+            const ax = width * 0.085 - st.attacker.recoil * 8;
+            const ay = height * 0.5;
+            const lockedHoles = getLockedWall1Holes(st);
+            const wall1 = st.walls[0];
+            const coneLen = Math.min(width * 0.24, 210);
+
+            ctx.save();
+
+            if (lockedHoles.length > 0 && wall1) {
+                // Draw narrow 1/3 spread laser lock cones toward every locked hole
+                const lockedSpreadRad = ((st.attacker.spreadDeg / 3) * Math.PI) / 180;
+                const wx = wall1.xNorm * width;
+                for (const lh of lockedHoles) {
+                    const hy = lh.yNorm * height;
+                    const baseAngle = Math.atan2(hy - ay, wx - ax);
+                    const dist = Math.hypot(wx - ax, hy - ay);
+
+                    const grad = ctx.createLinearGradient(ax, ay, wx, hy);
+                    grad.addColorStop(0, 'rgba(255, 0, 110, 0.34)');
+                    grad.addColorStop(1, 'rgba(255, 0, 110, 0.08)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.moveTo(ax, ay);
+                    ctx.arc(ax, ay, dist, baseAngle - lockedSpreadRad / 2, baseAngle + lockedSpreadRad / 2);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Center targeting laser
+                    ctx.strokeStyle = 'rgba(255, 45, 130, 0.65)';
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(ax + 16, ay);
+                    ctx.lineTo(wx, hy);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            } else {
+                // Wide scanning spread cone
+                const spreadRad = (st.attacker.spreadDeg * Math.PI) / 180;
+                const coneGrad = ctx.createRadialGradient(ax, ay, 8, ax, ay, coneLen);
+                coneGrad.addColorStop(0, st.attacker.fuzzingOverdrive ? 'rgba(255, 190, 11, 0.30)' : 'rgba(255, 0, 110, 0.28)');
+                coneGrad.addColorStop(1, 'rgba(255, 0, 110, 0.0)');
+                ctx.fillStyle = coneGrad;
+                ctx.beginPath();
+                ctx.moveTo(ax, ay);
+                ctx.arc(ax, ay, coneLen, -spreadRad / 2, spreadRad / 2);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.strokeStyle = st.attacker.fuzzingOverdrive ? 'rgba(255, 190, 11, 0.45)' : 'rgba(255, 0, 110, 0.38)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 5]);
+                ctx.beginPath();
+                ctx.moveTo(ax, ay);
+                ctx.lineTo(ax + Math.cos(-spreadRad / 2) * coneLen, ay + Math.sin(-spreadRad / 2) * coneLen);
+                ctx.moveTo(ax, ay);
+                ctx.lineTo(ax + Math.cos(spreadRad / 2) * coneLen, ay + Math.sin(spreadRad / 2) * coneLen);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Cooldown Charge Ring
+            const ringColor = st.attacker.fuzzingOverdrive
+                ? '#ffbe0b'
+                : lockedHoles.length > 0
+                    ? '#ff3b8d'
+                    : '#ff006e';
+
+            const cdProgress = 1 - Math.max(0, st.fireTimer / st.currentCooldown);
+            ctx.strokeStyle = 'rgba(255, 0, 110, 0.22)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(ax, ay, 27, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.strokeStyle = ringColor;
+            ctx.shadowColor = ringColor;
+            ctx.shadowBlur = 12;
+            ctx.beginPath();
+            ctx.arc(ax, ay, 27, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * cdProgress);
+            ctx.stroke();
+
+            // Shotgun Barrel
+            ctx.fillStyle = '#2a081c';
+            ctx.strokeStyle = ringColor;
+            ctx.lineWidth = 2;
+            ctx.fillRect(ax + 6, ay - 6, 20, 12);
+            ctx.strokeRect(ax + 6, ay - 6, 20, 12);
+
+            // Hacker Turret Body
+            ctx.fillStyle = '#180514';
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const a = (i * Math.PI) / 3;
+                const rx = ax + Math.cos(a) * 18;
+                const ry = ay + Math.sin(a) * 18;
+                if (i === 0) ctx.moveTo(rx, ry);
+                else ctx.lineTo(rx, ry);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Glowing Hacker Eye
+            ctx.fillStyle = ringColor;
+            ctx.beginPath();
+            ctx.arc(ax + 3, ay, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Label
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = ringColor;
+            ctx.font = 'bold 10px Orbitron, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(
+                st.attacker.fuzzingOverdrive ? 'FUZZING 3×' : lockedHoles.length > 0 ? 'LOCKED ON' : 'ARTEX AI',
+                ax,
+                ay + 44
+            );
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '10px "Share Tech Mono", monospace';
+            const shownSpread = lockedHoles.length > 0 ? Math.round(st.attacker.spreadDeg / 3) : Math.round(st.attacker.spreadDeg);
+            ctx.fillText(`×${st.attacker.pellets} | ${shownSpread}°`, ax, ay + 57);
+            ctx.restore();
+        }
+
+        function drawWallsAndHoles(st) {
+            const wallThickness = 10;
+            const pulse = 0.5 + 0.5 * Math.sin(st.elapsed * 6);
+
+            for (let wIdx = 0; wIdx < st.walls.length; wIdx++) {
+                const wall = st.walls[wIdx];
+                const wx = wall.xNorm * width;
+                const factor = getWallCostFactor(wIdx);
+
+                const sortedHoles = [...wall.holes].sort((a, b) => a.yNorm - b.yNorm);
+
+                const segments = [];
+                let cursorY = 0;
+                for (const h of sortedHoles) {
+                    const hy = h.yNorm * height;
+                    const halfH = (h.currentSizeNorm * height) / 2;
+                    const top = Math.max(0, hy - halfH);
+                    const bottom = Math.min(height, hy + halfH);
+                    if (top > cursorY) {
+                        segments.push({ y1: cursorY, y2: top });
+                    }
+                    cursorY = Math.max(cursorY, bottom);
+                }
+                if (cursorY < height) {
+                    segments.push({ y1: cursorY, y2: height });
+                }
+
+                const hue = Math.max(185, 195 + wIdx * 18);
+                const wallColor = wall.spawnFlash > 0.1
+                    ? '#ffffff'
+                    : `hsl(${hue}, 100%, 55%)`;
+
+                ctx.save();
+                ctx.fillStyle = wallColor;
+                ctx.shadowColor = wallColor;
+                ctx.shadowBlur = 12 + wall.spawnFlash * 16;
+
+                for (const seg of segments) {
+                    const segH = seg.y2 - seg.y1;
+                    if (segH > 0.5) {
+                        ctx.fillRect(wx - wallThickness / 2, seg.y1, wallThickness, segH);
+                    }
+                }
+                ctx.restore();
+
+                // Wall Header Tag
+                ctx.save();
+                ctx.fillStyle = 'rgba(6, 6, 18, 0.82)';
+                const tagW = 58;
+                ctx.fillRect(wx - tagW / 2, 6, tagW, 20);
+                ctx.strokeStyle = wallColor;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(wx - tagW / 2, 6, tagW, 20);
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = 'bold 10px "Share Tech Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`W${wIdx + 1} ${factor.toFixed(factor >= 10 ? 0 : 2).replace(/\.00$/, '')}×`, wx, 19);
+                ctx.restore();
+
+                // Draw each Hole
+                for (const hole of wall.holes) {
+                    const hy = hole.yNorm * height;
+                    const openH = hole.currentSizeNorm * height;
+                    const halfH = openH / 2;
+                    const isHovered = pointer.hoveredHole && pointer.hoveredHole.hole.id === hole.id;
+                    const isAssigned = hole.assignedDefenderId !== null;
+                    const isLockedTarget = wIdx === 0 && st.attacker.lockedHoleIds.includes(hole.id);
+                    const assignedDrone = isAssigned ? st.defenders.find(d => d.id === hole.assignedDefenderId) : null;
+                    const isQueued = assignedDrone && assignedDrone.queuedHoleId === hole.id;
+                    const canAfford = st.money >= hole.cost;
+
+                    ctx.save();
+
+                    const gapColor = isAssigned
+                        ? (assignedDrone && assignedDrone.type === 'ai' ? '#d946ef' : '#39ff14')
+                        : isLockedTarget
+                            ? '#ff006e'
+                            : isHovered
+                                ? '#00f3ff'
+                                : '#ffbe0b';
+
+                    ctx.fillStyle = isAssigned
+                        ? `rgba(57, 255, 20, ${0.14 + pulse * 0.1})`
+                        : isLockedTarget
+                            ? `rgba(255, 0, 110, ${0.22 + pulse * 0.16})`
+                            : `rgba(255, 0, 110, ${0.14 + pulse * 0.12})`;
+                    ctx.fillRect(wx - wallThickness / 2 - 4, hy - halfH, wallThickness + 8, openH);
+
+                    // Bracket caps
+                    ctx.strokeStyle = gapColor;
+                    ctx.lineWidth = isHovered || isLockedTarget ? 3 : 2;
+                    ctx.shadowColor = gapColor;
+                    ctx.shadowBlur = isHovered || isLockedTarget ? 14 : 8;
+                    ctx.beginPath();
+                    ctx.moveTo(wx - 9, hy - halfH);
+                    ctx.lineTo(wx + 9, hy - halfH);
+                    ctx.moveTo(wx - 9, hy + halfH);
+                    ctx.lineTo(wx + 9, hy + halfH);
+                    ctx.stroke();
+
+                    // Active Web-Shell Foothold turret node on the right side of the hole
+                    if (hole.footholdActive && wIdx < st.walls.length - 1) {
+                        ctx.fillStyle = '#d946ef';
+                        ctx.shadowColor = '#d946ef';
+                        ctx.shadowBlur = 12;
+                        ctx.beginPath();
+                        ctx.moveTo(wx + 14, hy);
+                        ctx.lineTo(wx + 6, hy - 6);
+                        ctx.lineTo(wx + 6, hy + 6);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    // Spawn flash ring
+                    if (hole.spawnFlash > 0) {
+                        ctx.strokeStyle = `rgba(255, 190, 11, ${hole.spawnFlash})`;
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(wx, hy, (1 - hole.spawnFlash) * 45 + 10, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
+
+                    // Cost / Status Pill Badge
+                    ctx.shadowBlur = 0;
+                    const badgeText = hole.isPatching
+                        ? `${Math.round(hole.patchProgress * 100)}%`
+                        : isQueued
+                            ? 'QUEUED'
+                            : isAssigned
+                                ? 'EN ROUTE'
+                                : `$${hole.cost}`;
+
+                    ctx.font = 'bold 11px "Share Tech Mono", monospace';
+                    const textW = ctx.measureText(badgeText).width;
+                    const pillW = Math.max(36, textW + 12);
+                    const pillH = 18;
+                    const pillX = wx - pillW / 2;
+                    const pillY = hy - pillH / 2;
+
+                    ctx.fillStyle = isAssigned
+                        ? 'rgba(10, 35, 14, 0.92)'
+                        : canAfford
+                            ? 'rgba(10, 12, 28, 0.92)'
+                            : 'rgba(38, 8, 18, 0.92)';
+                    ctx.beginPath();
+                    ctx.roundRect(pillX, pillY, pillW, pillH, 5);
+                    ctx.fill();
+
+                    ctx.strokeStyle = isAssigned
+                        ? gapColor
+                        : isHovered
+                            ? '#00f3ff'
+                            : canAfford
+                                ? (isLockedTarget ? '#ff006e' : '#ffbe0b')
+                                : '#ff006e';
+                    ctx.lineWidth = isHovered ? 2 : 1.2;
+                    ctx.stroke();
+
+                    ctx.fillStyle = isAssigned
+                        ? gapColor
+                        : canAfford
+                            ? '#ffffff'
+                            : '#ff6b9d';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(badgeText, wx, hy + 0.5);
+
+                    // Foothold / Lock status sub-tag above hole
+                    if (hole.footholdActive && wIdx < st.walls.length - 1) {
+                        ctx.fillStyle = '#e879f9';
+                        ctx.font = 'bold 9px Orbitron, sans-serif';
+                        ctx.fillText('SHELL', wx, hy - halfH - 7);
+                    } else if (hole.breachHits === 1 && wIdx < st.walls.length - 1) {
+                        ctx.fillStyle = '#fb7185';
+                        ctx.font = 'bold 9px "Share Tech Mono", monospace';
+                        ctx.fillText('1/2', wx, hy - halfH - 7);
+                    }
+
+                    ctx.restore();
+                }
+            }
+        }
+
+        function drawHoverDispatchPreview(st) {
+            if (!pointer.hoveredHole) return;
+            const { wall, hole } = pointer.hoveredHole;
+            if (hole.assignedDefenderId !== null) return;
+
+            const desiredType = resolveDesiredType(false);
+            const candidate = findAvailableDefender(st, wall.xNorm, hole.yNorm, desiredType);
+            if (!candidate) return;
+
+            const d = candidate.defender;
+            ctx.save();
+            ctx.strokeStyle = st.money >= hole.cost
+                ? (candidate.mode === 'queue' ? 'rgba(0, 243, 255, 0.55)' : (d.type === 'ai' ? 'rgba(217, 70, 239, 0.65)' : 'rgba(57, 255, 20, 0.6)'))
+                : 'rgba(255, 0, 110, 0.45)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(d.xNorm * width, d.yNorm * height);
+            if (candidate.mode === 'queue') {
+                ctx.lineTo(HOME_BASE_X * width, d.homeYNorm * height);
+            }
+            ctx.lineTo(wall.xNorm * width, hole.yNorm * height);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+        }
+
+        function drawDefenders(st) {
+            for (const d of st.defenders) {
+                const dx = d.xNorm * width;
+                const dy = d.yNorm * height + (d.state === 'idle' ? Math.sin(d.bobPhase) * 3 : 0);
+                const isAI = d.type === 'ai';
+                const isReturning = d.state === 'returning';
+
+                ctx.save();
+
+                // Subtle dashed return path back to home base
+                if (isReturning) {
+                    ctx.strokeStyle = isAI ? 'rgba(217, 70, 239, 0.3)' : 'rgba(0, 243, 255, 0.3)';
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(dx, dy);
+                    ctx.lineTo(HOME_BASE_X * width, d.homeYNorm * height);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Active welding laser beam when patching
+                if (d.state === 'patching') {
+                    const wall = st.walls.find(w => w.id === d.targetWallId);
+                    if (wall) {
+                        const wx = wall.xNorm * width;
+                        const beamCol = isAI ? '#d946ef' : '#39ff14';
+                        ctx.strokeStyle = beamCol;
+                        ctx.lineWidth = 2.5;
+                        ctx.shadowColor = beamCol;
+                        ctx.shadowBlur = 12;
+                        ctx.beginPath();
+                        ctx.moveTo(dx - 8, dy);
+                        ctx.lineTo(wx + 4, dy);
+                        ctx.stroke();
+                    }
+                }
+
+                ctx.globalAlpha = isReturning ? 0.55 : 1.0;
+
+                const droneColor = isAI
+                    ? '#d946ef'
+                    : (d.state === 'idle' ? '#00f3ff' : '#39ff14');
+
+                ctx.fillStyle = isAI ? '#1c0826' : '#071422';
+                ctx.strokeStyle = droneColor;
+                ctx.lineWidth = 2;
+                ctx.shadowColor = droneColor;
+                ctx.shadowBlur = isReturning ? 6 : 12;
+
+                if (isAI) {
+                    // AI Bot: Rounded Square / Hex Chip
+                    ctx.beginPath();
+                    ctx.roundRect(dx - 9, dy - 9, 18, 18, 4);
+                    ctx.fill();
+                    ctx.stroke();
+                } else {
+                    // Human Engineer: Glowing Diamond Shield
+                    ctx.beginPath();
+                    ctx.moveTo(dx, dy - 11);
+                    ctx.lineTo(dx + 11, dy);
+                    ctx.lineTo(dx, dy + 11);
+                    ctx.lineTo(dx - 11, dy);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // Type tag inside icon (H or A)
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 9px Orbitron, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(isAI ? 'AI' : 'H', dx, dy + 0.5);
+
+                ctx.restore();
+            }
+        }
+
+        function drawBalls(st) {
+            for (const b of st.balls) {
+                const orbCol = b.isFootholdShot ? '#d946ef' : '#ff006e';
+                ctx.save();
+
+                for (let i = 0; i < b.trail.length; i++) {
+                    const pt = b.trail[i];
+                    const alpha = (i + 1) / (b.trail.length + 1) * 0.45;
+                    ctx.fillStyle = b.isFootholdShot
+                        ? `rgba(217, 70, 239, ${alpha})`
+                        : `rgba(255, 0, 110, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, b.radius * (0.4 + 0.5 * (i / b.trail.length)), 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = orbCol;
+                ctx.shadowBlur = 14;
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = orbCol;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.restore();
+            }
+        }
+
+        function drawEffects(st) {
+            // REA exploit port laser beams
+            for (const beam of st.reaBeams) {
+                const alpha = Math.max(0, beam.life / beam.maxLife);
+                ctx.save();
+                ctx.strokeStyle = `rgba(217, 70, 239, ${alpha})`;
+                ctx.lineWidth = 4 * alpha + 1;
+                ctx.shadowColor = '#d946ef';
+                ctx.shadowBlur = 18;
+                ctx.beginPath();
+                ctx.moveTo(beam.x1, beam.y);
+                ctx.lineTo(beam.x2, beam.y);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Breach rings
+            for (const r of st.breachRings) {
+                const alpha = Math.max(0, r.life / r.maxLife);
+                ctx.save();
+                ctx.strokeStyle = `rgba(255, 0, 110, ${alpha})`;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Particles
+            for (const p of st.particles) {
+                const alpha = Math.max(0, p.life / p.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.fillStyle = p.color;
+                ctx.shadowColor = p.color;
+                ctx.shadowBlur = 6;
+                ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+                ctx.restore();
+            }
+
+            // Floating feedback texts
+            for (const ft of st.floatingTexts) {
+                const alpha = Math.max(0, ft.life / ft.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.font = 'bold 12px Orbitron, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = ft.color;
+                ctx.shadowColor = '#000000';
+                ctx.shadowBlur = 4;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+        }
+
+        function drawBanner(st) {
+            if (!st.banner) return;
+            const alpha = Math.min(1, st.banner.life * 1.4);
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            const bw = Math.min(width * 0.78, 380);
+            const bh = 54;
+            const bx = (width - bw) / 2;
+            const by = 36;
+
+            ctx.fillStyle = 'rgba(10, 4, 18, 0.9)';
+            ctx.strokeStyle = st.banner.color;
+            ctx.lineWidth = 2;
+            ctx.shadowColor = st.banner.color;
+            ctx.shadowBlur = 18;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, bh, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.shadowBlur = 0;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = st.banner.color;
+            ctx.font = 'bold 13px Orbitron, sans-serif';
+            ctx.fillText(st.banner.title, width / 2, by + 22);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.font = '12px "Share Tech Mono", monospace';
+            ctx.fillText(st.banner.subtitle, width / 2, by + 40);
+            ctx.restore();
+        }
+
+        // =====================================================================
+        // 11. HUD SYNCHRONIZATION
+        // =====================================================================
+        function formatTime(sec) {
+            const total = Math.floor(sec);
+            const mins = Math.floor(total / 60);
+            const rem = total % 60;
+            return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+        }
+
+        function updateHUD() {
+            if (!state) return;
+
+            hudMoney.textContent = `$${Math.floor(state.money).toLocaleString()}`;
+            hudNetIncome.textContent = `+$${state.netIncome.toFixed(1)}/s`;
+            if (state.netIncome <= MIN_NET_INCOME + 0.2) {
+                hudNetIncome.className = 'text-[10px] sm:text-[11px] font-bold text-[#ff006e]';
+            } else if (state.netIncome < state.cfg.incomePerSec * 0.65) {
+                hudNetIncome.className = 'text-[10px] sm:text-[11px] font-bold text-[#ffbe0b]';
+            } else {
+                hudNetIncome.className = 'text-[10px] sm:text-[11px] font-bold text-[#39ff14]';
+            }
+
+            hudTime.textContent = formatTime(state.elapsed);
+            hudBlocked.textContent = state.shotsBlocked.toLocaleString();
+            hudPatched.textContent = state.holesPatched.toLocaleString();
+
+            // ARTEX status badge
+            const lockedCount = state.attacker.lockedHoleIds.length;
+            if (state.attacker.fuzzingOverdrive) {
+                hudModeBadge.textContent = 'OVERDRIVE 3×';
+                hudModeBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-arcade border border-amber-400 text-amber-300 bg-amber-500/20 animate-pulse';
+            } else if (lockedCount > 0) {
+                hudModeBadge.textContent = `LOCKED (${lockedCount}) 1/3`;
+                hudModeBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-arcade border border-rose-500 text-rose-300 bg-rose-500/20';
+            } else {
+                hudModeBadge.textContent = 'SCANNING';
+                hudModeBadge.className = 'px-1.5 py-0.5 rounded text-[10px] font-arcade border border-slate-600 text-slate-300 bg-slate-800/60';
+            }
+
+            hudPellets.textContent = state.attacker.pellets;
+            const effectiveSpread = lockedCount > 0 ? state.attacker.spreadDeg / 3 : state.attacker.spreadDeg;
+            hudSpread.textContent = `${Math.round(effectiveSpread)}°`;
+            hudTargets.textContent = state.attacker.maxTargets;
+            hudCd.textContent = `${state.currentCooldown.toFixed(2)}s`;
+
+            // Timers & progress bars
+            hudUpgradeTimer.textContent = `${Math.max(0, state.upgradeTimer).toFixed(1)}s`;
+            const upPct = 100 * (1 - state.upgradeTimer / state.cfg.upgradeCadence);
+            barUpgrade.style.width = `${Math.max(0, Math.min(100, upPct))}%`;
+
+            labelHoleTimer.textContent = state.attacker.fuzzingOverdrive ? 'FUZZ 3×' : 'NEW HOLE';
+            hudHoleTimer.textContent = `${Math.max(0, state.holeSpawnTimer).toFixed(1)}s`;
+            const holePct = 100 * (1 - state.holeSpawnTimer / state.cfg.holeCadence);
+            barHole.style.width = `${Math.max(0, Math.min(100, holePct))}%`;
+
+            hudReaPct.textContent = `${Math.round(state.attacker.reaProgress)}%`;
+            barRea.style.width = `${Math.max(0, Math.min(100, state.attacker.reaProgress))}%`;
+
+            hudWaveTimer.textContent = `${Math.max(0, state.waveTimer).toFixed(1)}s`;
+            const wavePct = 100 * (1 - state.waveTimer / state.cfg.waveCadence);
+            barWave.style.width = `${Math.max(0, Math.min(100, wavePct))}%`;
+
+            // Human & AI ready counts
+            const humans = state.defenders.filter(d => d.type === 'human');
+            const humansIdle = humans.filter(d => d.state === 'idle').length;
+            const ais = state.defenders.filter(d => d.type === 'ai');
+            const aisIdle = ais.filter(d => d.state === 'idle').length;
+            hudHumansReady.textContent = `${humansIdle}/${humans.length}`;
+            hudAisReady.textContent = `${aisIdle}/${ais.length}`;
+
+            // Purchase Buttons (separate 4x ladders)
+            const humanPrice = getNextHumanPrice(state);
+            costHumanEl.textContent = `$${humanPrice.toLocaleString()}`;
+            btnBuyHuman.disabled = gameState !== 'playing' || state.money < humanPrice;
+
+            const aiPrice = getNextAiPrice(state);
+            costAiEl.textContent = `$${aiPrice.toLocaleString()}`;
+            btnBuyAi.disabled = gameState !== 'playing' || state.money < aiPrice;
+
+            const wallPrice = getNextWallPrice(state);
+            const atMaxWalls = state.walls.length >= MAX_WALLS;
+            if (atMaxWalls) {
+                costWallEl.textContent = 'MAX';
+                wallNextMultEl.textContent = `(${MAX_WALLS})`;
+                btnBuyWall.disabled = true;
+            } else {
+                const nextFactor = getWallCostFactor(state.walls.length);
+                costWallEl.textContent = `$${wallPrice.toLocaleString()}`;
+                wallNextMultEl.textContent = `(${nextFactor.toFixed(2).replace(/\.00$/, '')}×)`;
+                btnBuyWall.disabled = gameState !== 'playing' || state.money < wallPrice;
+            }
+        }
+
+        // =====================================================================
+        // 12. CANVAS RESIZING & INPUT LISTENERS
+        // =====================================================================
+        function resizeCanvas() {
+            const rect = canvasWrapper.getBoundingClientRect();
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = Math.max(320, rect.width);
+            height = Math.max(240, rect.height);
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            draw();
+        }
+
+        function getCanvasCoords(clientX, clientY) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            const pt = getCanvasCoords(e.clientX, e.clientY);
+            pointer.x = pt.x;
+            pointer.y = pt.y;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            pointer.x = -1000;
+            pointer.y = -1000;
+            pointer.hoveredHole = null;
+        });
+
+        canvas.addEventListener('click', (e) => {
+            audio.init();
+            const pt = getCanvasCoords(e.clientX, e.clientY);
+            handleCanvasClick(pt.x, pt.y, false);
+        });
+
+        canvas.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            audio.init();
+            const pt = getCanvasCoords(e.clientX, e.clientY);
+            handleCanvasClick(pt.x, pt.y, true);
+        });
+
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) {
+                e.preventDefault();
+                audio.init();
+                const t = e.touches[0];
+                const pt = getCanvasCoords(t.clientX, t.clientY);
+                pointer.x = pt.x;
+                pointer.y = pt.y;
+                handleCanvasClick(pt.x, pt.y, false);
+            }
+        }, { passive: false });
+
+        function setDispatchMode(mode) {
+            dispatchMode = mode;
+            modeAnyBtn.className = `mode-pill rounded-lg px-2.5 py-1.5 font-arcade text-[10px] font-bold ${mode === 'any' ? 'active-any' : ''}`;
+            modeHumanBtn.className = `mode-pill rounded-lg px-2.5 py-1.5 font-arcade text-[10px] font-bold ${mode === 'human' ? 'active-human' : ''}`;
+            modeAiBtn.className = `mode-pill rounded-lg px-2.5 py-1.5 font-arcade text-[10px] font-bold ${mode === 'ai' ? 'active-ai' : ''}`;
+        }
+
+        modeAnyBtn.addEventListener('click', () => setDispatchMode('any'));
+        modeHumanBtn.addEventListener('click', () => setDispatchMode('human'));
+        modeAiBtn.addEventListener('click', () => setDispatchMode('ai'));
+
+        // Difficulty selection buttons
+        document.querySelectorAll('.diff-option').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedDifficulty = btn.dataset.diff;
+                document.querySelectorAll('.diff-option').forEach(b => {
+                    b.classList.remove('ring-2', 'ring-white', 'shadow-[0_0_15px_rgba(255,190,11,0.35)]');
+                });
+                btn.classList.add('ring-2', 'ring-white');
+            });
+        });
+
+        function startGame(diffKey = selectedDifficulty) {
+            audio.init();
+            state = createInitialState(diffKey);
+            gameState = 'playing';
+
+            const cfg = DIFFICULTIES[diffKey];
+            hudDiffBadge.textContent = cfg.label;
+            hudDiffBadge.className = `hidden sm:inline-block text-[11px] font-arcade px-2 py-0.5 rounded border ${cfg.badgeClass}`;
+
+            modalStart.classList.add('hidden');
+            modalPause.classList.add('hidden');
+            modalGameOver.classList.add('hidden');
+            btnPause.textContent = 'PAUSE';
+
+            updateHUD();
+        }
+
+        function togglePause() {
+            if (gameState === 'playing') {
+                gameState = 'paused';
+                modalPause.classList.remove('hidden');
+                btnPause.textContent = 'RESUME';
+            } else if (gameState === 'paused') {
+                gameState = 'playing';
+                modalPause.classList.add('hidden');
+                btnPause.textContent = 'PAUSE';
+                lastFrameTime = performance.now();
+            }
+        }
+
+        // Button bindings
+        btnStartGame.addEventListener('click', () => startGame(selectedDifficulty));
+        btnPlayAgain.addEventListener('click', () => startGame(selectedDifficulty));
+        btnChangeDiff.addEventListener('click', () => {
+            gameState = 'menu';
+            modalGameOver.classList.add('hidden');
+            modalStart.classList.remove('hidden');
+        });
+        btnResume.addEventListener('click', togglePause);
+        btnRestartFromPause.addEventListener('click', () => {
+            gameState = 'menu';
+            modalPause.classList.add('hidden');
+            modalStart.classList.remove('hidden');
+        });
+
+        btnPause.addEventListener('click', togglePause);
+        btnSound.addEventListener('click', () => {
+            const on = audio.toggle();
+            btnSound.textContent = on ? 'SFX: ON' : 'SFX: OFF';
+        });
+
+        btnBuyHuman.addEventListener('click', () => buyDefender('human'));
+        btnBuyAi.addEventListener('click', () => buyDefender('ai'));
+        btnBuyWall.addEventListener('click', buyWall);
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' && (gameState === 'playing' || gameState === 'paused')) {
+                e.preventDefault();
+                togglePause();
+            }
+        });
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // =====================================================================
+        // 13. MAIN ANIMATION LOOP (Started on window.onload)
+        // =====================================================================
+        function gameLoop(timestamp) {
+            if (!lastFrameTime) lastFrameTime = timestamp;
+            const dt = (timestamp - lastFrameTime) / 1000;
+            lastFrameTime = timestamp;
+
+            update(dt);
+            draw();
+            updateHUD();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.onload = function () {
+            state = createInitialState(selectedDifficulty);
+            resizeCanvas();
+            updateHUD();
+            requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
