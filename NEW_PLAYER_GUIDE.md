@@ -28,7 +28,7 @@ Open `index.html`, choose a difficulty, and defend the Protected Core for as lon
 <!-- lesson:dispatch-basics -->
 ### Dispatch, travel, and queues
 - **In the game:** Click or tap a hole to send an eligible idle unit, or pay to queue a job when the right workers are busy. Cycle between `AUTO (H 1ST)`, `NEAREST`, `HUMAN ONLY`, and `AI BOT ONLY`. Workers must return to Base before taking another job. A worker en route or queued is not yet repairing the hole. Move the mouse or drag vertically to aim the Core Shield.
-- **In real life:** Incident queues assign work by availability, skills, and priority; responders need time to pick up and hand off jobs.
+- **In real life:** Incident queues assign work by availability, skills, and priority; responders need time to pick up and hand off jobs, and finishing response requires documentation and reallocation.
 - **Why it works this way:** Assigning a job is not the same as containing it. Travel and return time make it worth deciding which breach needs attention first.
 <!-- /lesson:dispatch-basics -->
 
