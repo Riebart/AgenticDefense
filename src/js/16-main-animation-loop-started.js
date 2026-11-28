@@ -9,14 +9,17 @@
                 lastTimestamp = timestamp;
                 if (gameMode !== 'playing' && gameMode !== 'breaching') lastTimestamp = 0;
 
+                if (perfOn) perfFrameStart(timestamp);
                 update(dt);
                 if (gameMode === 'playing') tutorialEvaluate();
                 render();
+                if (perfOn) perfFrameEnd(timestamp);
 
                 requestAnimationFrame(gameLoop);
             }
 
             window.onload = function () {
+                perfEnableFromUrl();
                 const tutorialBox = document.getElementById('tutorial-opt-in');
                 if (tutorialBox) {
                     tutorialBox.checked = loadTutorialPref();
