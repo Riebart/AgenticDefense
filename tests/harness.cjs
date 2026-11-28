@@ -1,0 +1,32 @@
+const { execFileSync } = require('node:child_process');
+const path = require('node:path');
+const vm = require('node:vm');
+
+function loadGame({ seed = 1, root = path.resolve(__dirname, '..') } = {}) {
+  const source = execFileSync('python3', ['-c', 'import sys; sys.path.insert(0, "tools"); import build_index; print(build_index.javascript(), end="")'], { cwd: root, encoding: 'utf8' });
+  const end = /\}\)\(\);\s*$/;
+  if (!end.test(source)) throw new Error('Expected the game IIFE at the end of the assembled script');
+  const elements = new Map();
+  const element = id => {
+    if (!elements.has(id)) elements.set(id, { style: {}, classList: { add() {}, remove() {}, toggle() {} }, getContext: () => ({}) });
+    return elements.get(id);
+  };
+  let randomCalls = 0;
+  const math = Object.create(Math);
+  math.random = () => {
+    randomCalls++;
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  const sandbox = { Math: math, window: {}, document: { getElementById: element }, requestAnimationFrame() {} };
+  const hook = `globalThis.gameTest = {
+    getArenaRect, normToPxY, pxToNormY, update, gameLoop, createFreshState,
+    setSize(w, h) { canvasW = w; canvasH = h; },
+    setState(next, mode) { state = next; gameMode = mode; },
+    snapshot() { return JSON.stringify({ gameMode, state }, (_, value) => value instanceof Set ? [...value] : value); }
+  };`;
+  vm.runInNewContext(source.replace(end, () => `${hook}\n})();`), sandbox, { filename: 'assembled-game.test.js' });
+  return { ...sandbox.gameTest, randomCalls: () => randomCalls };
+}
+
+module.exports = { loadGame };
