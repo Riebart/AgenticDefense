@@ -1,6 +1,5 @@
-name: Tutorial lessons
+name: Check game source
 on:
-  push:
   pull_request:
 jobs:
   check:
@@ -10,5 +9,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Reject stale or invalid embedded lessons
+      - name: Validate tutorial lessons
         run: python tools/sync_lessons.py --check
+      - name: Require index.html to match the build
+        run: python tools/build_index.py --check

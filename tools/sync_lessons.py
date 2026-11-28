@@ -1,19 +1,11 @@
 #!/usr/bin/env python3
-"""Validate tutorial lessons and write the source fragment.
+"""Validate tutorial lessons in NEW_PLAYER_GUIDE.md.
 
-NEW_PLAYER_GUIDE.md is the only hand-edited prose source. --write updates
-src/tutorial-lessons.html and does not modify index.html. The build workflow
-publishes index.html after that fragment exists.
+The guide is the only lesson source. index.html is produced by
+tools/build_index.py, which embeds the generated lesson block. This script
+does not write a checked-in fragment.
 
     python tools/sync_lessons.py --check
-    python tools/sync_lessons.py --write
-
-Later phases can pass --registry tutorial_registry.json, a JSON list of lesson
-IDs or an object with a top-level "ids" array. Every registry ID must exist in
-the guide. The check does not require the registry until that file exists.
-
-getLesson(id) returns null or {id, title, inTheGame, inRealLife, why}.
-Callers must use that function rather than reading the JSON block directly.
 """
 
 import argparse
@@ -24,8 +16,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE = ROOT / "NEW_PLAYER_GUIDE.md"
-HTML = ROOT / "index.html"
-FRAGMENT = ROOT / "src" / "tutorial-lessons.html"
 BEGIN = "<!-- TUTORIAL_LESSONS:BEGIN -->"
 END = "<!-- TUTORIAL_LESSONS:END -->"
 OPEN_RE = re.compile(r"<!-- lesson:([a-z0-9]+(?:-[a-z0-9]+)*) -->")
@@ -121,22 +111,6 @@ def serialize(lessons):
     ])
 
 
-def fragment_text(lessons):
-    return serialize(lessons) + "\n"
-
-
-def replace_block(html, block):
-    pattern = re.compile(re.escape(BEGIN) + r".*?" + re.escape(END), re.S)
-    found = pattern.findall(html)
-    if len(found) > 1:
-        raise ValueError("multiple tutorial blocks")
-    if found:
-        return pattern.sub(lambda _match: block, html, count=1), True
-    if "</body>" not in html:
-        raise ValueError("index.html has no </body>")
-    return html.replace("</body>", block + "\n</body>", 1), False
-
-
 def check_registry(lessons, path):
     if not path.exists():
         return 0
@@ -151,9 +125,7 @@ def check_registry(lessons, path):
 
 def main():
     parser = argparse.ArgumentParser()
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--check", action="store_true")
-    mode.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true", required=True)
     parser.add_argument("--registry", type=Path, default=ROOT / "tutorial_registry.json")
     args = parser.parse_args()
     parsed = parse_guide(GUIDE.read_text(encoding="utf-8"))
@@ -162,28 +134,7 @@ def main():
     registry_result = check_registry(parsed, args.registry)
     if registry_result:
         return registry_result
-    block = serialize(parsed)
-    text = fragment_text(parsed)
-    if args.write:
-        current = FRAGMENT.read_text(encoding="utf-8") if FRAGMENT.exists() else None
-        if current != text:
-            FRAGMENT.parent.mkdir(parents=True, exist_ok=True)
-            FRAGMENT.write_text(text, encoding="utf-8", newline="\n")
-            print("updated src/tutorial-lessons.html")
-        else:
-            print("tutorial source already matches the guide")
-        return 0
-    html = HTML.read_text(encoding="utf-8")
-    try:
-        updated, replaced = replace_block(html, block)
-    except ValueError as exc:
-        return fail(str(exc))
-    if updated != html:
-        return fail("embedded lessons are missing or stale; update the source fragment, then build index.html")
-    fragment = FRAGMENT.read_text(encoding="utf-8") if FRAGMENT.exists() else ""
-    if fragment != text:
-        return fail("src/tutorial-lessons.html is stale; run python tools/sync_lessons.py --write")
-    print(f"{len(parsed)} lessons {'replaced' if replaced else 'already embedded'}")
+    print(f"{len(parsed)} lessons valid")
     return 0
 
 
