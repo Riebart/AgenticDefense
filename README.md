@@ -1,5 +1,7 @@
 # AgenticDefense
 
+Refer to the [New Player Guide](./NEW_PLAYER_GUIDE.md) to learn about the key mechanics, and then [start playing](https://riebart.github.io/AgenticDefense/)!
+
 ## What it is
 
 A zero-dependency, single-file HTML5 Canvas retro cyber-arcade endurance game pitting a human-directed blue-team defense against an escalating, autonomous 2026-era AI attacker (**ARTEX + REA**).
