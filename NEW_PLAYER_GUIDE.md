@@ -20,8 +20,8 @@ Open `index.html`, choose a difficulty, and defend the Protected Core for as lon
 
 <!-- lesson:buy-ai -->
 ### Buy an AI Bot
-- **In the game:** The first Bot costs $25, and each later Bot costs 1.2× the previous price. Bots travel and weld faster, cost about 15% of the Human repair fee, and do not burn out.
-- **In real life:** Automated remediation can be added more cheaply than specialist headcount, but it still needs oversight.
+- **In the game:** The first Bot costs $25, and each later Bot costs 1.2× the previous price. Bots travel and weld faster, cost about 15% of the Human repair fee, and do not burn out. AI bots cannot block anything that passes the last wall of defense.
+- **In real life:** Automated remediation can be added more cheaply than specialist headcount, but it still needs oversight. It can run continuously, but will often result in regressions or incomplete remediation as security configurations are typically expressed as dense, machine-readable configurations, where LLMs do not have a lot of tokens to ensure correctness.
 - **Why it works this way:** The shallow price ladder makes a swarm affordable. Cost and speed alone do not make an unsupervised result reliable.
 <!-- /lesson:buy-ai -->
 
