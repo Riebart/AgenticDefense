@@ -110,6 +110,7 @@
                             : state.walls[Math.floor(Math.random() * state.walls.length)];
                         const res = spawnOrWidenHoleOnWall(state, targetWall);
                         if (res) {
+                            if (!res.wasWidened) tutorialNote('breach-emergence');
                             targetWall.flash = 0.85;
                             audio.playNewHole();
                             const col = wall1Sealed ? '#ff1e56' : '#ffbe0b';
@@ -350,10 +351,12 @@
                     if (b.yNorm < minY) {
                         b.yNorm = Math.max(minY, Math.min(maxY, minY + (minY - b.yNorm)));
                         b.vyNorm = Math.abs(b.vyNorm);
+                        tutorialNote('projectile-routing');
                         spawnParticlesNorm(state, b.xNorm, minY, '#00bbf9', 3, 28, 95);
                     } else if (b.yNorm > maxY) {
                         b.yNorm = Math.max(minY, Math.min(maxY, maxY - (b.yNorm - maxY)));
                         b.vyNorm = -Math.abs(b.vyNorm);
+                        tutorialNote('projectile-routing');
                         spawnParticlesNorm(state, b.xNorm, maxY, '#00bbf9', 3, 28, 95);
                     }
 

@@ -151,6 +151,7 @@
                 const by = normToPxY(ball.yNorm);
 
                 if (nextWall) {
+                    tutorialNote('projectile-routing');
                     const bestHole = chooseBestHoleOnWall(nextWall, bx, by);
                     let baseAngle = 0;
                     if (bestHole) {
@@ -167,6 +168,7 @@
                     ball.vxNorm = (Math.cos(finalAngle) * ball.speedPx) / Math.max(1, r.width);
                     ball.vyNorm = (Math.sin(finalAngle) * ball.speedPx) / Math.max(1, r.height);
                 } else {
+                    tutorialNote('core-homing');
                     const corePxX = normToPxX(CORE_X_NORM);
                     const jitterY = (Math.random() - 0.5) * 0.22;
                     const targetYNorm = Math.max(0.10, Math.min(0.90, ball.yNorm * 0.78 + 0.5 * 0.22 + jitterY));
@@ -272,6 +274,7 @@
                             res.wasWidened ? 'REA WIDENED!' : 'REA PORTED!',
                             '#e5c2ff'
                         );
+                        tutorialNote('rea-porting');
                         triggerAlert(
                             res.wasWidened
                                 ? `REA: ALIGNED BREACH WIDENED ON WALL ${dstWall.index + 1}!`
@@ -288,6 +291,7 @@
                         st.walls[0].flash = 1.0;
                         spawnRingNorm(st, st.walls[0].xNorm, res.hole.yNorm, '#c77dff', 54, 0.55);
                         addFloatingTextNorm(st, st.walls[0].xNorm, res.hole.yNorm - 0.035, 'REA BREACH!', '#e5c2ff');
+                        tutorialNote('rea-porting');
                         triggerAlert('REA: NEW ZERO-CLICK VECTOR FOUND ON WALL 1!', 'violet');
                     }
                 }
