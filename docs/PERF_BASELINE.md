@@ -1,53 +1,45 @@
 # Performance baseline procedure
 
-This is informational. It does not change gameplay unless the page is opened with `?perf=1`. Do not treat a single machine trace as a release gate until run-to-run variation is visible in the report.
+This is informational. Gameplay is unchanged unless the page is opened with `?perf=1`. Do not rank bottlenecks or justify an optimization until the same scene has been repeated and the variation is visible.
 
-The measurement branch records script phase time and entity/helper counts. Allocation, GC, raster, and compositing still require a browser Performance trace. Those do not appear in `window.__perf.report()`.
+## Build
 
-## Commands
-
-Build the single page, then open it from a local file or a local static server. Record the commit, browser, device, viewport, device pixel ratio, seed, and duration from the report object.
+The probes live in the split source. Rebuild before opening the page:
 
 ```bash
 python tools/build_index.py --write
 python -m http.server 8765
 ```
 
-Landing, five runs, 120 warmup frames and 600 measured frames:
+## Capture
+
+Landing:
 
 ```text
 http://127.0.0.1:8765/index.html?perf=1&scenario=landing&seed=20261128&runs=5&warmup=120&frames=600
 ```
 
-Ordinary seeded play: add `&scenario=seeded`, click Start, and leave the run alone until the console prints `[perf] complete`.
+Seeded play uses the same URL with `scenario=seeded`, then Start. Busy play uses `scenario=busy` and the normal first purchases. Game over uses `scenario=game-over` and stays on the failure screen for the armed frames. Add `audio=0` for the audio-off diagnostic and repeat the same scene with audio left on. Repeat at device pixel ratio 1 and 2 with browser display settings. The code does not change the canvas backing store.
 
-Representative busy play: add `&scenario=busy`, then buy the usual first defenders and let holes accumulate. This is a manual scene, not a stress fixture.
-
-Game over: add `&scenario=game-over` and keep the failure screen up for the armed frame count.
-
-Audio off is diagnostic only: add `&audio=0`. Repeat the same scene with audio left on. High DPR is also diagnostic: repeat on a 1x display and a 2x display, or with browser device emulation. The code does not change the canvas backing store.
-
-Stress fixture, labeled separately from play:
+The stress fixture is not a play scene. Start a run, then in the console:
 
 ```js
 __perf.stress()
 __perf.arm({ scenario: 'stress', warmup: 120, frames: 600, runs: 5 })
 ```
 
-After the console reports completion:
+When the armed runs finish, the page downloads `perf-<scenario>-<time>.json` and prints the same object. `__perf.save()` downloads the current report early. Allocation, GC, raster, and compositing are not in that file. Record a DevTools Performance trace during the run; script phases are named `perf:*`.
 
-```js
-copy(JSON.stringify(__perf.report(), null, 2))
+## Analysis
+
+```bash
+python tools/summarize_perf.py perf-landing-TIMESTAMP.json
 ```
 
-For the trace, open DevTools Performance with screenshots and memory enabled before the run. Script phases are named `perf:*`. Use the flame chart for GC and the Layers/Rendering lanes for raster and compositing.
+The summary prints median, p95, p99, missed-frame rate, run-to-run median variation, and phases ranked by summed time. Keep the downloaded JSON and the DevTools trace with the run. If `splitError` is set, the hole-growth, defender, collision, and HUD blocks were not separated from `update`.
 
-## What is measured
-
-`update`, `tutorial`, `render`, `economy`, `aperture`, `hud`, and each Canvas draw function are wrapped only after `?perf=1`. Helper counts include `getArenaRect`, `normToPxX`, `normToPxY`, and `planHoleAction`. Entity counts cover walls, holes, tickets, defenders, balls, particles, rings, and floating text.
-
-Hole-growth, defender-loop, and collision time currently remain inside `update`. Splitting those inline loops is a follow-up if the update total is large enough to justify it. The report's missed-frame threshold is 25 ms.
+`update` time includes the inner groups. Summing every phase will exceed the frame interval. Compare groups with each other, not against a total that already contains them.
 
 ## Results
 
-No browser run has been captured in this commit. Do not fill median, p95, p99, or bottleneck rank from estimates.
+No browser report is checked in with this commit. Do not fill baseline numbers from estimates.

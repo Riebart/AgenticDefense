@@ -6,47 +6,46 @@
             let perfSeed = null;
             let perfAudioOff = false;
             let perfAudioSuspended = false;
-            let perfFrameCount = 0;
             let perfWarmupLeft = 0;
             let perfRunFrames = 0;
             let perfRunsLeft = 0;
             let perfRunIndex = 0;
+            let perfLastFrame = 0;
+            let perfMissLimitMs = 25;
+            let perfSplitError = '';
             const perfIntervals = [];
             const perfPhases = {};
             const perfCounts = {};
             const perfEntities = [];
             const perfRuns = [];
             const perfLongTasks = [];
-            let perfLastFrame = 0;
-            let perfMissLimitMs = 25;
+            const perfStack = [];
+            const perfArmState = { warmup: 120, frames: 600 };
 
-            function perfAdd(name, ms) {
-                const row = perfPhases[name] || (perfPhases[name] = { ms: 0, n: 0 });
-                row.ms += ms;
+            function perfBegin(name) {
+                if (!perfOn) return;
+                perfStack.push({ name: name, t: performance.now() });
+                performance.mark('perf:' + name + ':start');
+            }
+
+            function perfEnd(name) {
+                if (!perfOn) return;
+                const top = perfStack.pop();
+                if (!top) return;
+                const row = perfPhases[top.name] || (perfPhases[top.name] = { ms: 0, n: 0 });
+                row.ms += performance.now() - top.t;
                 row.n += 1;
+                performance.mark('perf:' + top.name + ':end');
+                try {
+                    performance.measure('perf:' + top.name, 'perf:' + top.name + ':start', 'perf:' + top.name + ':end');
+                } catch (error) {
+                    perfCounts.measureErrors = (perfCounts.measureErrors || 0) + 1;
+                }
             }
 
             function perfCount(name) {
                 if (!perfOn) return;
                 perfCounts[name] = (perfCounts[name] || 0) + 1;
-            }
-
-            function perfBegin(name) {
-                if (!perfOn) return;
-                performance.mark('perf:' + name + ':start');
-                perfPhases[name] = perfPhases[name] || { ms: 0, n: 0, t: 0 };
-                perfPhases[name].t = performance.now();
-            }
-
-            function perfEnd(name) {
-                if (!perfOn) return;
-                const row = perfPhases[name];
-                if (!row || !row.t) return;
-                row.ms += performance.now() - row.t;
-                row.n += 1;
-                row.t = 0;
-                performance.mark('perf:' + name + ':end');
-                performance.measure('perf:' + name, 'perf:' + name + ':start', 'perf:' + name + ':end');
             }
 
             function perfWrap(fn, countName, phaseName) {
@@ -63,17 +62,49 @@
                 };
             }
 
+            function perfSplice(source, needle, insert) {
+                if (source.indexOf(needle) < 0) throw new Error('missing phase marker: ' + needle);
+                return source.replace(needle, insert);
+            }
+
+            function perfRewriteUpdate() {
+                let source = update.toString();
+                source = perfSplice(source, '// 7. Holes:', "perfBegin('hole-growth');\n                try {\n                // 7. Holes:");
+                source = perfSplice(source, '// 8. Defenders:', "} finally { perfEnd('hole-growth'); }\n                perfBegin('defenders');\n                try {\n                // 8. Defenders:");
+                source = perfSplice(source, '// Sync live collision', "} finally { perfEnd('defenders'); }\n                perfBegin('aperture');\n                try {\n                // Sync live collision");
+                source = perfSplice(source, '// 9. Balls:', "} finally { perfEnd('aperture'); }\n                perfBegin('collision');\n                try {\n                // 9. Balls:");
+                source = perfSplice(source, '// Track hovered hole', "} finally { perfEnd('collision'); }\n                perfBegin('hud');\n                try {\n                // Track hovered hole");
+                source = perfSplice(
+                    source,
+                    'syncHUD(false);\n                }\n            }',
+                    "syncHUD(false);\n                }\n                } finally { perfEnd('hud'); }\n            }"
+                );
+                update = eval('(' + source + ')');
+            }
+
             function perfInstallWrappers() {
+                try {
+                    perfRewriteUpdate();
+                } catch (error) {
+                    perfSplitError = String(error && error.message || error);
+                }
                 computeEconomicBreakdown = perfWrap(computeEconomicBreakdown, 'computeEconomicBreakdown', 'economy');
-                updateHoleLiveAperture = perfWrap(updateHoleLiveAperture, 'updateHoleLiveAperture', 'aperture');
-                syncHUD = perfWrap(syncHUD, 'syncHUD', 'hud');
+                updateHoleLiveAperture = perfWrap(updateHoleLiveAperture, 'updateHoleLiveAperture');
+                syncHUD = perfWrap(syncHUD, 'syncHUD');
                 tutorialEvaluate = perfWrap(tutorialEvaluate, 'tutorialEvaluate', 'tutorial');
+                if (typeof tutorialOpen === 'function') tutorialOpen = perfWrap(tutorialOpen, 'tutorialOpen', 'tutorial-modal');
                 update = perfWrap(update, 'update', 'update');
                 render = perfWrap(render, 'render', 'render');
                 getArenaRect = perfWrap(getArenaRect, 'getArenaRect');
                 normToPxX = perfWrap(normToPxX, 'normToPxX');
                 normToPxY = perfWrap(normToPxY, 'normToPxY');
                 planHoleAction = perfWrap(planHoleAction, 'planHoleAction');
+                if (typeof getHolePatchingDefenders === 'function') {
+                    getHolePatchingDefenders = perfWrap(getHolePatchingDefenders, 'getHolePatchingDefenders');
+                }
+                if (typeof getMaxAllowedHoleSizeAt === 'function') {
+                    getMaxAllowedHoleSizeAt = perfWrap(getMaxAllowedHoleSizeAt, 'getMaxAllowedHoleSizeAt');
+                }
                 drawArenaGrid = perfWrap(drawArenaGrid, 'drawArenaGrid', 'canvas-grid');
                 drawHomeBasePaddleAndCore = perfWrap(drawHomeBasePaddleAndCore, 'drawHomeBasePaddleAndCore', 'canvas-base');
                 drawWallsAndHoles = perfWrap(drawWallsAndHoles, 'drawWallsAndHoles', 'canvas-walls');
@@ -94,7 +125,6 @@
             function perfSummarize(intervals) {
                 const sorted = intervals.slice().sort((a, b) => a - b);
                 const missed = intervals.filter((ms) => ms > perfMissLimitMs).length;
-                const mean = intervals.reduce((sum, ms) => sum + ms, 0) / Math.max(1, intervals.length);
                 return {
                     frames: intervals.length,
                     medianMs: perfQuantile(sorted, 0.5),
@@ -108,23 +138,13 @@
             function perfResetAccumulators() {
                 perfIntervals.length = 0;
                 perfEntities.length = 0;
-                Object.keys(perfPhases).forEach((key) => { perfPhases[key].ms = 0; perfPhases[key].n = 0; });
-                Object.keys(perfCounts).forEach((key) => { perfCounts[key] = 0; });
-            }
-
-            function perfSnapshotRun() {
-                const summary = perfSummarize(perfIntervals);
-                const phases = {};
+                perfStack.length = 0;
                 Object.keys(perfPhases).forEach((key) => {
-                    phases[key] = { ms: Number(perfPhases[key].ms.toFixed(3)), calls: perfPhases[key].n };
+                    perfPhases[key].ms = 0;
+                    perfPhases[key].n = 0;
                 });
-                perfRuns.push({
-                    index: perfRunIndex,
-                    scenario: perfScenario,
-                    summary,
-                    phases,
-                    counts: Object.assign({}, perfCounts),
-                    entities: perfEntities.slice(-1)[0] || null
+                Object.keys(perfCounts).forEach((key) => {
+                    perfCounts[key] = 0;
                 });
             }
 
@@ -138,14 +158,73 @@
                 }
                 return {
                     walls: state.walls.length,
-                    holes,
-                    tickets,
+                    holes: holes,
+                    tickets: tickets,
                     defenders: state.defenders.length,
                     balls: state.balls.length,
                     particles: state.particles.length,
                     rings: state.rings.length,
                     texts: state.floatingTexts.length
                 };
+            }
+
+            function perfSnapshotRun() {
+                const phases = {};
+                Object.keys(perfPhases).forEach((key) => {
+                    phases[key] = {
+                        ms: Number(perfPhases[key].ms.toFixed(3)),
+                        calls: perfPhases[key].n
+                    };
+                });
+                perfRuns.push({
+                    index: perfRunIndex,
+                    scenario: perfScenario,
+                    summary: perfSummarize(perfIntervals),
+                    phases: phases,
+                    counts: Object.assign({}, perfCounts),
+                    entities: perfEntities[perfEntities.length - 1] || null
+                });
+            }
+
+            function perfReport() {
+                const medians = perfRuns.map((run) => run.summary.medianMs).filter((ms) => ms != null);
+                const mean = medians.reduce((sum, ms) => sum + ms, 0) / Math.max(1, medians.length);
+                const variance = medians.reduce((sum, ms) => sum + (ms - mean) ** 2, 0) / Math.max(1, medians.length);
+                return {
+                    informational: true,
+                    branch: 'track-2.1-perf-baselines',
+                    scenario: perfScenario,
+                    seed: perfSeed,
+                    splitError: perfSplitError,
+                    browser: navigator.userAgent,
+                    device: {
+                        platform: navigator.platform,
+                        hardwareConcurrency: navigator.hardwareConcurrency || null,
+                        deviceMemoryGb: navigator.deviceMemory || null
+                    },
+                    viewport: { width: window.innerWidth, height: window.innerHeight },
+                    dpr: window.devicePixelRatio,
+                    audioOff: perfAudioOff,
+                    missLimitMs: perfMissLimitMs,
+                    warmupFrames: perfArmState.warmup,
+                    durationFrames: perfArmState.frames,
+                    runCount: perfRuns.length,
+                    medianVariationMs: Number(Math.sqrt(variance).toFixed(3)),
+                    runs: perfRuns,
+                    longTasks: perfLongTasks.slice(),
+                    trace: 'DevTools Performance trace is required for allocation, GC, raster, and compositing. Script phases are performance.measure entries named perf:*.'
+                };
+            }
+
+            function perfSave(report) {
+                const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'perf-' + perfScenario + '-' + Date.now() + '.json';
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                console.info('[perf] saved', link.download, report);
             }
 
             function perfFrameStart(timestamp) {
@@ -166,7 +245,6 @@
                 }
                 perfIntervals.push(interval);
                 perfEntities.push(perfSampleEntities());
-                perfFrameCount += 1;
                 perfRunFrames -= 1;
                 if (perfRunFrames > 0) return;
                 perfSnapshotRun();
@@ -179,10 +257,8 @@
                     return;
                 }
                 perfOn = false;
-                console.info('[perf] complete', perfReport());
+                perfSave(perfReport());
             }
-
-            const perfArmState = { warmup: 120, frames: 600 };
 
             function perfArm(options) {
                 const params = options || {};
@@ -196,29 +272,6 @@
                 perfRuns.length = 0;
                 perfResetAccumulators();
                 perfOn = true;
-            }
-
-            function perfReport() {
-                const medians = perfRuns.map((run) => run.summary.medianMs).filter((ms) => ms != null);
-                const mean = medians.reduce((sum, ms) => sum + ms, 0) / Math.max(1, medians.length);
-                const variance = medians.reduce((sum, ms) => sum + (ms - mean) ** 2, 0) / Math.max(1, medians.length);
-                return {
-                    informational: true,
-                    commit: '837cc40dea51b958e6f6b4de347cb252feae3be7',
-                    scenario: perfScenario,
-                    seed: perfSeed,
-                    browser: navigator.userAgent,
-                    viewport: { width: window.innerWidth, height: window.innerHeight },
-                    dpr: window.devicePixelRatio,
-                    audioOff: perfAudioOff,
-                    missLimitMs: perfMissLimitMs,
-                    durationFrames: perfArmState.frames,
-                    runCount: perfRuns.length,
-                    medianVariationMs: Number(Math.sqrt(variance).toFixed(3)),
-                    runs: perfRuns,
-                    longTasks: perfLongTasks.slice(),
-                    trace: 'Record a DevTools Performance trace while this run is armed. Script phases are performance.measure entries named perf:*. Allocation, GC, raster, and compositing are visible only in that trace, not in this object.'
-                };
             }
 
             function perfStress() {
@@ -272,6 +325,7 @@
             window.__perf = {
                 arm: perfArm,
                 report: perfReport,
+                save: function () { perfSave(perfReport()); },
                 stress: perfStress,
                 label: function (name) { perfScenario = name; }
             };
