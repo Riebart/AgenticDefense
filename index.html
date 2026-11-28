@@ -6074,6 +6074,13 @@
                 }
                 if (st.wallsBought >= 1 || computeEconomicBreakdown(st).floorClamped) tutorialNote('budget-breakdown');
                 if (st.aiRegressions > 0) tutorialNote('ai-regression');
+                if (st.walls[0] && st.attacker.status === 'SCANNING') tutorialNote('artex-scan');
+                if (st.attacker.status === 'OVERDRIVE') tutorialNote('artex-overdrive');
+                if (st.attacker.lockedHoleIds.length >= 1) tutorialNote('artex-lock');
+                if (st.attacker.lockedHoleIds.length >= 2) tutorialNote('artex-multi-lock');
+                if (st.attacker.pellets > 1 || st.attacker.spreadDeg < INITIAL_SPREAD_DEG || st.attacker.maxTargets > 1) tutorialNote('artex-upgrade');
+                if (st.cveWarnActive) tutorialNote('cve-wave');
+                if (st.walls.some((w) => w.holes.some((h) => h.foothold))) tutorialNote('foothold');
             }
 
             function tutorialEligible(st, id) {
