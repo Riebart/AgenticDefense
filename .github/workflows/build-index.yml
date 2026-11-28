@@ -1,0 +1,31 @@
+name: Build index.html
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[build-index]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Assemble index.html from src
+        run: python tools/build_index.py --write
+      - name: Commit published game only when it changed
+        run: |
+          if git diff --quiet -- index.html; then
+            echo "index.html already matches the source build"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Rebuild index.html [build-index]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push

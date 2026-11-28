@@ -8,23 +8,24 @@ permissions:
   contents: write
 jobs:
   write:
-    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[lessons-embed]')
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[lessons-embed]') && !contains(github.event.head_commit.message, '[build-index]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Embed lessons into index.html
+      - name: Write the tutorial source fragment
         run: python tools/sync_lessons.py --write
-      - name: Commit updated game file
+      - name: Commit tutorial source only when it changed
         run: |
-          if git diff --quiet -- index.html; then
-            echo "index.html already matches the guide"
+          if git diff --quiet -- src/tutorial-lessons.html; then
+            echo "tutorial source already matches the guide"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
-          git commit -m "Embed tutorial lessons [lessons-embed]"
+          git add src/tutorial-lessons.html
+          git commit -m "Update tutorial lesson source [lessons-embed]"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
