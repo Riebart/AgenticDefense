@@ -33,10 +33,10 @@ Open `index.html`, choose a difficulty, and defend the Protected Core for as lon
 <!-- /lesson:dispatch-basics -->
 
 <!-- lesson:human-ai-supervision -->
-### Human supervision
+### Human supervision (Human-in-the-Loop)
 - **In the game:** A Bot finishing while a Human is actively welding the same hole has a 50% chance to seal it, a 50% chance to halve it, and no chance to widen it. Look for `SUPERVISED`. A Human who is traveling, queued, or welding a different hole does not count.
 - **In real life:** Human review can catch errors made by agents or other non-deterministic systems before a change is accepted.
-- **Why it works this way:** The safer roll requires the Human to be present at the finish, so scarce attention has to be coordinated with the Bot rather than merely assigned nearby.
+- **Why it works this way:** The safer roll requires the Human to be present at the finish, so scarce attention has to be coordinated with the Bot, and often deployed in tandem.
 <!-- /lesson:human-ai-supervision -->
 
 <!-- lesson:multi-ai-repair -->
