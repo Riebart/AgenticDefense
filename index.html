@@ -11,1105 +11,1103 @@
         href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Share+Tech+Mono&display=swap"
         rel="stylesheet">
 <style>
-        :root {
-            --bg-deep: #060814;
-            --bg-panel: rgba(9, 12, 28, 0.95);
-            --bg-strip: rgba(6, 9, 22, 0.96);
-            --border-dim: rgba(0, 245, 212, 0.24);
-            --cyan: #00f5d4;
-            --blue: #00bbf9;
-            --lime: #39ff14;
-            --magenta: #ff1e56;
-            --orange: #ff6b00;
-            --gold: #fee440;
-            --amber: #ffbe0b;
-            --violet: #c77dff;
-            --text-main: #e8f7ff;
-            --text-muted: #8499be;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        html,
-        body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: var(--bg-deep);
-            color: var(--text-main);
-            font-family: 'Share Tech Mono', monospace;
-        }
-
-        /* Full-viewport arcade cabinet shell */
-        #app {
-            display: flex;
-            flex-direction: column;
-            width: 100vw;
-            height: 100dvh;
-            position: relative;
-            background:
-                radial-gradient(circle at 9% 50%, rgba(255, 30, 86, 0.09), transparent 38%),
-                radial-gradient(circle at 91% 50%, rgba(0, 245, 212, 0.09), transparent 38%),
-                linear-gradient(180deg, #040610 0%, #070a18 50%, #040610 100%);
-        }
-
-        /* Subtle CRT scanline overlay */
-        #app::after {
-            content: "";
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 60;
-            background: repeating-linear-gradient(to bottom,
-                    rgba(255, 255, 255, 0) 0px,
-                    rgba(255, 255, 255, 0) 2px,
-                    rgba(0, 0, 0, 0.15) 3px,
-                    rgba(0, 0, 0, 0.15) 4px);
-            opacity: 0.5;
-        }
-
-        /* Color & Glow Helpers */
-        .c-cyan {
-            color: var(--cyan);
-            text-shadow: 0 0 8px rgba(0, 245, 212, 0.45);
-        }
-
-        .c-lime {
-            color: var(--lime);
-            text-shadow: 0 0 8px rgba(57, 255, 20, 0.45);
-        }
-
-        .c-gold {
-            color: var(--gold);
-            text-shadow: 0 0 8px rgba(254, 228, 64, 0.45);
-        }
-
-        .c-amber {
-            color: var(--amber);
-            text-shadow: 0 0 8px rgba(255, 190, 11, 0.45);
-        }
-
-        .c-magenta {
-            color: var(--magenta);
-            text-shadow: 0 0 8px rgba(255, 30, 86, 0.5);
-        }
-
-        .c-violet {
-            color: var(--violet);
-            text-shadow: 0 0 8px rgba(199, 125, 255, 0.5);
-        }
-
-        /* TOP HUD BAR */
-        #top-hud {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px 12px;
-            padding: 6px 12px;
-            background: var(--bg-panel);
-            border-bottom: 1px solid rgba(0, 245, 212, 0.18);
-            z-index: 25;
-            flex-shrink: 0;
-            position: relative;
-        }
-
-        .brand-group {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .pulse-dot {
-            width: 9px;
-            height: 9px;
-            border-radius: 50%;
-            background: var(--magenta);
-            box-shadow: 0 0 10px var(--magenta);
-            animation: dotPulse 1.2s infinite alternate;
-        }
-
-        @keyframes dotPulse {
-            from {
-                opacity: 0.55;
-                transform: scale(0.9);
-            }
-
-            to {
-                opacity: 1;
-                transform: scale(1.15);
-            }
-        }
-
-        .brand-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 14px;
-            font-weight: 900;
-            letter-spacing: 1px;
-            white-space: nowrap;
-        }
-
-        .diff-badge {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 10px;
-            font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 6px;
-            border: 1px solid var(--cyan);
-            color: var(--cyan);
-            background: rgba(0, 245, 212, 0.1);
-            letter-spacing: 0.8px;
-        }
-
-        .diff-badge.easy {
-            border-color: var(--lime);
-            color: var(--lime);
-            background: rgba(57, 255, 20, 0.1);
-        }
-
-        .diff-badge.hard {
-            border-color: var(--magenta);
-            color: var(--magenta);
-            background: rgba(255, 30, 86, 0.12);
-        }
-
-        .hud-stats {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .hud-chip {
-            display: flex;
-            flex-direction: column;
-            background: rgba(13, 19, 42, 0.88);
-            border: 1px solid rgba(0, 245, 212, 0.22);
-            border-radius: 8px;
-            padding: 3px 9px;
-            min-width: 72px;
-            position: relative;
-        }
-
-        .hud-chip.gold {
-            border-color: rgba(254, 228, 64, 0.45);
-            cursor: help;
-            transition: border-color 0.15s, box-shadow 0.15s;
-        }
-
-        .hud-chip.gold:hover,
-        .hud-chip.gold.open {
-            border-color: var(--gold);
-            box-shadow: 0 0 12px rgba(254, 228, 64, 0.3);
-        }
-
-        /* Economic Breakdown Popover */
-        #econ-tooltip {
-            position: absolute;
-            top: calc(100% + 8px);
-            left: 0;
-            width: 256px;
-            padding: 10px 12px;
-            border-radius: 10px;
-            background: linear-gradient(180deg, rgba(10, 15, 36, 0.98) 0%, rgba(5, 8, 22, 0.99) 100%);
-            border: 1.5px solid rgba(254, 228, 64, 0.55);
-            box-shadow: 0 0 22px rgba(254, 228, 64, 0.22), 0 12px 28px rgba(0, 0, 0, 0.82);
-            z-index: 50;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-4px);
-            transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
-            pointer-events: none;
-            cursor: default;
-        }
-
-        .hud-chip.gold:hover #econ-tooltip,
-        .hud-chip.gold.open #econ-tooltip {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-
-        .econ-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 9.5px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            color: var(--gold);
-            border-bottom: 1px solid rgba(254, 228, 64, 0.22);
-            padding-bottom: 5px;
-            margin-bottom: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .econ-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 11px;
-            line-height: 1.55;
-            color: #c7d7f2;
-            gap: 8px;
-        }
-
-        .econ-row .econ-sub {
-            color: var(--text-muted);
-            font-size: 10px;
-        }
-
-        .econ-divider {
-            height: 1px;
-            background: rgba(0, 245, 212, 0.22);
-            margin: 6px 0;
-        }
-
-        .econ-row.net {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 11.5px;
-            font-weight: 800;
-            color: #ffffff;
-        }
-
-        .econ-floor-badge {
-            display: none;
-            margin-top: 6px;
-            padding: 3px 7px;
-            border-radius: 5px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 9px;
-            font-weight: 800;
-            letter-spacing: 0.7px;
-            text-align: center;
-            color: #ff7aa2;
-            background: rgba(255, 30, 86, 0.18);
-            border: 1px solid rgba(255, 30, 86, 0.65);
-            box-shadow: 0 0 10px rgba(255, 30, 86, 0.25);
-        }
-
-        .econ-floor-badge.active {
-            display: block;
-        }
-
-        .hud-label {
-            font-size: 9.5px;
-            letter-spacing: 0.8px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            display: flex;
-            justify-content: space-between;
-            gap: 6px;
-            line-height: 1.1;
-        }
-
-        .hud-val {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 13px;
-            font-weight: 800;
-            line-height: 1.25;
-            white-space: nowrap;
-        }
-
-        .util-group {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .mini-btn {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 10.5px;
-            font-weight: 800;
-            padding: 5px 9px;
-            border-radius: 7px;
-            border: 1px solid rgba(132, 153, 190, 0.42);
-            background: rgba(15, 22, 46, 0.9);
-            color: #d3e3ff;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
-        }
-
-        .mini-btn:hover {
-            border-color: var(--cyan);
-            color: var(--cyan);
-            box-shadow: 0 0 10px rgba(0, 245, 212, 0.25);
-        }
-
-        .kbd {
-            display: inline-block;
-            padding: 1px 4px;
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 10px;
-            border-radius: 4px;
-            background: rgba(0, 0, 0, 0.55);
-            border: 1px solid rgba(255, 255, 255, 0.22);
-            color: var(--gold);
-        }
-
-        /* SECONDARY TELEMETRY STRIP */
-        #telemetry-strip {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px 14px;
-            padding: 5px 12px;
-            background: var(--bg-strip);
-            border-bottom: 1px solid var(--border-dim);
-            font-size: 11px;
-            z-index: 14;
-            flex-shrink: 0;
-        }
-
-        .artex-readout {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            flex-wrap: wrap;
-        }
-
-        .status-pill {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 9.5px;
-            font-weight: 800;
-            padding: 2px 7px;
-            border-radius: 5px;
-            border: 1px solid rgba(0, 245, 212, 0.45);
-            color: var(--cyan);
-            background: rgba(0, 245, 212, 0.1);
-            letter-spacing: 0.6px;
-        }
-
-        .status-pill.locked {
-            border-color: var(--magenta);
-            color: #ff7aa2;
-            background: rgba(255, 30, 86, 0.2);
-            box-shadow: 0 0 10px rgba(255, 30, 86, 0.35);
-        }
-
-        .status-pill.overdrive {
-            border-color: var(--gold);
-            color: var(--gold);
-            background: rgba(254, 228, 64, 0.18);
-            animation: overdriveBlink 0.55s infinite alternate;
-        }
-
-        @keyframes overdriveBlink {
-            from {
-                opacity: 0.7;
-            }
-
-            to {
-                opacity: 1;
-                box-shadow: 0 0 12px rgba(254, 228, 64, 0.5);
-            }
-        }
-
-        .bars-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex: 1 1 360px;
-            max-width: 620px;
-            justify-content: flex-end;
-        }
-
-        .tele-meter {
-            flex: 1 1 82px;
-            min-width: 74px;
-            max-width: 145px;
-        }
-
-        .tele-meter-top {
-            display: flex;
-            justify-content: space-between;
-            font-size: 9.5px;
-            margin-bottom: 2px;
-            letter-spacing: 0.4px;
-        }
-
-        .tele-track {
-            width: 100%;
-            height: 5px;
-            background: rgba(255, 255, 255, 0.09);
-            border-radius: 999px;
-            overflow: hidden;
-        }
-
-        .tele-fill {
-            height: 100%;
-            width: 0%;
-            border-radius: 999px;
-            transition: width 0.08s linear;
-        }
-
-        .fill-upgrade {
-            background: linear-gradient(90deg, #ff1e56, #ff7597);
-        }
-
-        .fill-hole {
-            background: linear-gradient(90deg, #ffbe0b, #ff6b00);
-        }
-
-        .fill-rea {
-            background: linear-gradient(90deg, #9d4edd, #ff1e56);
-        }
-
-        .fill-cve {
-            background: linear-gradient(90deg, #ff1e56, #fee440);
-        }
-
-        /* MAIN ARENA STAGE */
-        #stage {
-            position: relative;
-            flex: 1 1 auto;
-            min-height: 0;
-            width: 100%;
-            overflow: hidden;
-        }
-
-        #gameCanvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            cursor: crosshair;
-            touch-action: none;
-        }
-
-        #gameCanvas.recall-cursor {
-            cursor: pointer;
-        }
-
-        /* Floating Alert & CVE Countdown Banners */
-        #alert-banner {
-            position: absolute;
-            top: 10px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-16px);
-            z-index: 18;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.18s ease, transform 0.2s ease;
-            padding: 6px 16px;
-            border-radius: 999px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 11.5px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            white-space: nowrap;
-            border: 1.5px solid var(--magenta);
-            background: rgba(22, 6, 18, 0.93);
-            color: #ff6b95;
-            box-shadow: 0 0 20px rgba(255, 30, 86, 0.45);
-        }
-
-        #alert-banner.visible {
-            opacity: 1;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        #alert-banner.cyan {
-            border-color: var(--cyan);
-            background: rgba(4, 22, 28, 0.93);
-            color: var(--cyan);
-            box-shadow: 0 0 20px rgba(0, 245, 212, 0.45);
-        }
-
-        #alert-banner.amber {
-            border-color: var(--amber);
-            background: rgba(28, 16, 4, 0.93);
-            color: var(--gold);
-            box-shadow: 0 0 20px rgba(255, 190, 11, 0.45);
-        }
-
-        #alert-banner.violet {
-            border-color: var(--violet);
-            background: rgba(20, 8, 34, 0.94);
-            color: #e5c2ff;
-            box-shadow: 0 0 22px rgba(199, 125, 255, 0.5);
-        }
-
-        #cve-banner {
-            position: absolute;
-            top: 46px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 18;
-            pointer-events: none;
-            display: none;
-            padding: 6px 16px;
-            border-radius: 8px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 12px;
-            font-weight: 900;
-            letter-spacing: 1.2px;
-            color: #ffffff;
-            background: rgba(255, 30, 86, 0.92);
-            border: 1.5px solid var(--gold);
-            box-shadow: 0 0 24px rgba(255, 30, 86, 0.75);
-            animation: cvePulse 0.42s infinite alternate;
-            white-space: nowrap;
-        }
-
-        @keyframes cvePulse {
-            from {
-                transform: translateX(-50%) scale(0.98);
-            }
-
-            to {
-                transform: translateX(-50%) scale(1.03);
-            }
-        }
-
-        /* BOTTOM CONTROL DECK */
-        #bottom-bar {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            padding: 6px 12px;
-            background: var(--bg-panel);
-            border-top: 1px solid var(--border-dim);
-            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.6);
-            z-index: 15;
-            flex-shrink: 0;
-        }
-
-        .controls-row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px 10px;
-        }
-
-        .dispatch-group,
-        .buy-group {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .mode-pill {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 10px;
-            font-weight: 800;
-            padding: 6px 9px;
-            border-radius: 8px;
-            border: 1px solid rgba(132, 153, 190, 0.32);
-            background: rgba(14, 20, 42, 0.85);
-            color: #9bb0d4;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            transition: all 0.14s ease;
-        }
-
-        .mode-pill:hover {
-            border-color: rgba(0, 245, 212, 0.55);
-            color: #ffffff;
-        }
-
-        .mode-pill.active-auto {
-            border-color: var(--cyan);
-            background: rgba(0, 245, 212, 0.18);
-            color: #ffffff;
-            box-shadow: 0 0 12px rgba(0, 245, 212, 0.32);
-        }
-
-        .mode-pill.active-human {
-            border-color: var(--lime);
-            background: rgba(57, 255, 20, 0.18);
-            color: #ffffff;
-            box-shadow: 0 0 12px rgba(57, 255, 20, 0.32);
-        }
-
-        .mode-pill.active-ai {
-            border-color: var(--violet);
-            background: rgba(199, 125, 255, 0.22);
-            color: #ffffff;
-            box-shadow: 0 0 12px rgba(199, 125, 255, 0.36);
-        }
-
-        .mode-pill.active-nearest {
-            border-color: var(--amber);
-            background: rgba(255, 190, 11, 0.2);
-            color: #ffffff;
-            box-shadow: 0 0 12px rgba(255, 190, 11, 0.32);
-        }
-
-        .mode-pill.recall-pill {
-            border-color: rgba(255, 190, 11, 0.38);
-            color: #ffcf66;
-        }
-
-        .mode-pill.recall-pill:hover {
-            border-color: var(--amber);
-            color: #ffffff;
-        }
-
-        .mode-pill.active-recall {
-            border-color: var(--magenta);
-            background: linear-gradient(180deg, rgba(255, 30, 86, 0.34) 0%, rgba(255, 190, 11, 0.22) 100%);
-            color: #ffffff;
-            box-shadow: 0 0 14px rgba(255, 30, 86, 0.48), inset 0 0 6px rgba(255, 190, 11, 0.3);
-            animation: recallPulse 0.9s infinite alternate;
-        }
-
-        @keyframes recallPulse {
-            from {
-                box-shadow: 0 0 10px rgba(255, 30, 86, 0.38);
-            }
-
-            to {
-                box-shadow: 0 0 18px rgba(255, 190, 11, 0.62);
-            }
-        }
-
-        .arcade-btn {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            padding: 7px 11px;
-            border-radius: 9px;
-            border: 1.5px solid var(--cyan);
-            background: linear-gradient(180deg, rgba(0, 245, 212, 0.2) 0%, rgba(0, 140, 180, 0.14) 100%);
-            color: var(--text-main);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            box-shadow: 0 0 12px rgba(0, 245, 212, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-            transition: transform 0.1s ease, box-shadow 0.15s ease, opacity 0.15s ease;
-        }
-
-        .arcade-btn:hover:not(:disabled) {
-            transform: translateY(-1px);
-            box-shadow: 0 0 18px rgba(0, 245, 212, 0.42);
-        }
-
-        .arcade-btn:active:not(:disabled) {
-            transform: translateY(1px);
-        }
-
-        .arcade-btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            filter: grayscale(0.45);
-        }
-
-        .arcade-btn.btn-human {
-            border-color: var(--lime);
-            background: linear-gradient(180deg, rgba(57, 255, 20, 0.2) 0%, rgba(18, 110, 24, 0.18) 100%);
-            box-shadow: 0 0 12px rgba(57, 255, 20, 0.18);
-        }
-
-        .arcade-btn.btn-human:hover:not(:disabled) {
-            box-shadow: 0 0 18px rgba(57, 255, 20, 0.45);
-        }
-
-        .arcade-btn.btn-ai {
-            border-color: var(--violet);
-            background: linear-gradient(180deg, rgba(199, 125, 255, 0.24) 0%, rgba(102, 24, 168, 0.22) 100%);
-            box-shadow: 0 0 12px rgba(199, 125, 255, 0.2);
-        }
-
-        .arcade-btn.btn-ai:hover:not(:disabled) {
-            box-shadow: 0 0 18px rgba(199, 125, 255, 0.48);
-        }
-
-        .arcade-btn.primary-cta {
-            font-size: 14px;
-            padding: 12px 26px;
-            border-width: 2px;
-            border-color: var(--cyan);
-            background: linear-gradient(180deg, rgba(0, 245, 212, 0.32) 0%, rgba(0, 187, 249, 0.18) 100%);
-            color: #ffffff;
-            box-shadow: 0 0 24px rgba(0, 245, 212, 0.42);
-        }
-
-        .arcade-btn.ghost-btn {
-            border-color: rgba(132, 153, 190, 0.45);
-            background: rgba(16, 23, 46, 0.85);
-            color: #c5d7f2;
-            box-shadow: none;
-        }
-
-        .btn-price {
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 12px;
-            color: var(--gold);
-        }
-
-        .btn-sub {
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 10.5px;
-            color: #b7c9e8;
-        }
-
-        /* Roster & Hint Footer Row */
-        .roster-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        #roster-strip {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            flex-wrap: wrap;
-            font-size: 10.5px;
-        }
-
-        .roster-label {
-            color: var(--text-muted);
-            font-size: 9.5px;
-            letter-spacing: 0.8px;
-            text-transform: uppercase;
-            margin-right: 2px;
-        }
-
-        .roster-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 10px;
-            background: rgba(12, 20, 40, 0.92);
-            border: 1px solid rgba(57, 255, 20, 0.4);
-            color: #dcffe0;
-            white-space: nowrap;
-            transition: transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
-        }
-
-        .roster-pill.ai {
-            border-color: rgba(199, 125, 255, 0.5);
-            color: #f1dbff;
-        }
-
-        .roster-pill.burnout {
-            border-color: rgba(255, 30, 86, 0.7);
-            background: rgba(42, 8, 20, 0.92);
-            color: #ff8fa8;
-        }
-
-        .roster-pill.shield-champ {
-            border-color: var(--cyan);
-            box-shadow: 0 0 8px rgba(0, 245, 212, 0.28);
-        }
-
-        .roster-pill.recallable {
-            cursor: pointer;
-            padding-right: 5px;
-        }
-
-        .roster-pill.recallable:hover {
-            border-color: var(--amber);
-            background: rgba(44, 24, 10, 0.94);
-            box-shadow: 0 0 10px rgba(255, 190, 11, 0.35);
-            transform: translateY(-1px);
-        }
-
-        .roster-pill.recallable:active {
-            transform: translateY(0);
-        }
-
-        .recall-x {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 14px;
-            height: 14px;
-            margin-left: 2px;
-            border-radius: 50%;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 10px;
-            font-weight: 900;
-            line-height: 1;
-            color: #ffbe0b;
-            background: rgba(255, 190, 11, 0.18);
-            border: 1px solid rgba(255, 190, 11, 0.55);
-        }
-
-        .roster-pill.recallable:hover .recall-x {
-            background: var(--amber);
-            color: #090c1c;
-        }
-
-        .roster-dot {
-            width: 6.5px;
-            height: 6.5px;
-            border-radius: 50%;
-            background: var(--lime);
-            box-shadow: 0 0 6px var(--lime);
-        }
-
-        .roster-dot.moving {
-            background: var(--blue);
-            box-shadow: 0 0 6px var(--blue);
-        }
-
-        .roster-dot.patching {
-            background: var(--gold);
-            box-shadow: 0 0 6px var(--gold);
-        }
-
-        .roster-dot.returning {
-            background: var(--amber);
-            box-shadow: 0 0 6px var(--amber);
-        }
-
-        .roster-dot.burnout {
-            background: var(--magenta);
-            box-shadow: 0 0 6px var(--magenta);
-        }
-
-        .controls-hint {
-            font-size: 10px;
-            color: var(--text-muted);
-            white-space: nowrap;
-        }
-
-        /* MODAL OVERLAYS */
-        .overlay {
-            position: absolute;
-            inset: 0;
-            z-index: 40;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 14px;
-            background: rgba(4, 6, 16, 0.85);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-        }
-
-        .overlay.hidden {
-            display: none;
-        }
-
-        .modal-card {
-            width: 100%;
-            max-width: 780px;
-            max-height: 100%;
-            overflow-y: auto;
-            background: linear-gradient(180deg, rgba(11, 16, 38, 0.97) 0%, rgba(6, 9, 22, 0.99) 100%);
-            border: 1.5px solid rgba(0, 245, 212, 0.5);
-            border-radius: 16px;
-            padding: 20px 22px;
-            box-shadow: 0 0 44px rgba(0, 245, 212, 0.18), 0 20px 50px rgba(0, 0, 0, 0.8);
-            text-align: center;
-        }
-
-        .modal-card.breach-card {
-            border-color: rgba(255, 30, 86, 0.72);
-            box-shadow: 0 0 48px rgba(255, 30, 86, 0.3), 0 20px 50px rgba(0, 0, 0, 0.85);
-        }
-
-        .edition-pill {
-            display: inline-block;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 1.8px;
-            color: var(--gold);
-            border: 1px solid rgba(254, 228, 64, 0.45);
-            background: rgba(254, 228, 64, 0.09);
-            padding: 3px 11px;
-            border-radius: 999px;
-            margin-bottom: 8px;
-        }
-
-        .modal-title {
-            font-family: 'Orbitron', sans-serif;
-            font-size: clamp(20px, 3.6vw, 31px);
-            font-weight: 900;
-            letter-spacing: 1.5px;
-            line-height: 1.15;
-            margin-bottom: 6px;
-        }
-
-        .modal-sub {
-            font-size: 12.5px;
-            color: #b4c6e4;
-            margin-bottom: 14px;
-            line-height: 1.45;
-        }
-
-        .diff-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-bottom: 14px;
-            text-align: left;
-        }
-
-        .diff-card {
-            background: rgba(13, 20, 44, 0.84);
-            border: 1.5px solid rgba(132, 153, 190, 0.28);
-            border-radius: 12px;
-            padding: 11px;
-            cursor: pointer;
-            transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s, background 0.15s;
-        }
-
-        .diff-card:hover {
-            transform: translateY(-2px);
-            border-color: rgba(0, 245, 212, 0.55);
-        }
-
-        .diff-card.selected[data-diff="easy"] {
-            border-color: var(--lime);
-            background: rgba(57, 255, 20, 0.09);
-            box-shadow: 0 0 16px rgba(57, 255, 20, 0.22);
-        }
-
-        .diff-card.selected[data-diff="medium"] {
-            border-color: var(--cyan);
-            background: rgba(0, 245, 212, 0.1);
-            box-shadow: 0 0 16px rgba(0, 245, 212, 0.24);
-        }
-
-        .diff-card.selected[data-diff="hard"] {
-            border-color: var(--magenta);
-            background: rgba(255, 30, 86, 0.11);
-            box-shadow: 0 0 16px rgba(255, 30, 86, 0.26);
-        }
-
-        .diff-header {
-            font-family: 'Orbitron', sans-serif;
-            font-size: 13px;
-            font-weight: 800;
-            margin-bottom: 5px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .diff-best {
-            font-family: 'Share Tech Mono', monospace;
-            font-size: 10.5px;
-            color: var(--gold);
-        }
-
-        .diff-specs {
-            list-style: none;
-            font-size: 11px;
-            color: #bdcde8;
-            line-height: 1.48;
-        }
-
-        .rules-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px 12px;
-            text-align: left;
-            background: rgba(6, 10, 24, 0.82);
-            border: 1px solid rgba(0, 245, 212, 0.2);
-            border-radius: 11px;
-            padding: 10px 12px;
-            margin-bottom: 15px;
-            font-size: 11.2px;
-            color: #bccde8;
-            line-height: 1.42;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 9px;
-            margin: 14px 0;
-        }
-
-        .stat-box {
-            background: rgba(14, 21, 46, 0.9);
-            border: 1px solid rgba(0, 245, 212, 0.22);
-            border-radius: 10px;
-            padding: 9px 7px;
-        }
-
-        .stat-box.highlight {
-            border-color: rgba(254, 228, 64, 0.55);
-            background: rgba(254, 228, 64, 0.08);
-        }
-
-        .stat-box .hud-label {
-            justify-content: center;
-            margin-bottom: 4px;
-        }
-
-        .stat-box .hud-val {
-            font-size: 15.5px;
-        }
-
-        .record-tag {
-            display: inline-block;
-            margin-top: 4px;
-            padding: 2px 7px;
-            border-radius: 999px;
-            font-family: 'Orbitron', sans-serif;
-            font-size: 9px;
-            font-weight: 800;
-            background: var(--gold);
-            color: #070b1a;
-            letter-spacing: 0.8px;
-        }
-
-        .modal-actions {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-top: 8px;
-        }
-
-        @media (max-width: 860px) {
-            .brand-title {
-                font-size: 12px;
-            }
-
-            .diff-grid,
-            .rules-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .stats-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .controls-hint {
-                display: none;
-            }
-
-            .bars-group {
-                max-width: 100%;
-            }
-
-            #econ-tooltip {
-                width: 236px;
-            }
-        }
-    
+:root {
+    --bg-deep: #060814;
+    --bg-panel: rgba(9, 12, 28, 0.95);
+    --bg-strip: rgba(6, 9, 22, 0.96);
+    --border-dim: rgba(0, 245, 212, 0.24);
+    --cyan: #00f5d4;
+    --blue: #00bbf9;
+    --lime: #39ff14;
+    --magenta: #ff1e56;
+    --orange: #ff6b00;
+    --gold: #fee440;
+    --amber: #ffbe0b;
+    --violet: #c77dff;
+    --text-main: #e8f7ff;
+    --text-muted: #8499be;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    font-family: 'Share Tech Mono', monospace;
+}
+
+/* Full-viewport arcade cabinet shell */
+#app {
+    display: flex;
+    flex-direction: column;
+    width: 100vw;
+    height: 100dvh;
+    position: relative;
+    background:
+        radial-gradient(circle at 9% 50%, rgba(255, 30, 86, 0.09), transparent 38%),
+        radial-gradient(circle at 91% 50%, rgba(0, 245, 212, 0.09), transparent 38%),
+        linear-gradient(180deg, #040610 0%, #070a18 50%, #040610 100%);
+}
+
+/* Subtle CRT scanline overlay */
+#app::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    background: repeating-linear-gradient(to bottom,
+            rgba(255, 255, 255, 0) 0px,
+            rgba(255, 255, 255, 0) 2px,
+            rgba(0, 0, 0, 0.15) 3px,
+            rgba(0, 0, 0, 0.15) 4px);
+    opacity: 0.5;
+}
+
+/* Color & Glow Helpers */
+.c-cyan {
+    color: var(--cyan);
+    text-shadow: 0 0 8px rgba(0, 245, 212, 0.45);
+}
+
+.c-lime {
+    color: var(--lime);
+    text-shadow: 0 0 8px rgba(57, 255, 20, 0.45);
+}
+
+.c-gold {
+    color: var(--gold);
+    text-shadow: 0 0 8px rgba(254, 228, 64, 0.45);
+}
+
+.c-amber {
+    color: var(--amber);
+    text-shadow: 0 0 8px rgba(255, 190, 11, 0.45);
+}
+
+.c-magenta {
+    color: var(--magenta);
+    text-shadow: 0 0 8px rgba(255, 30, 86, 0.5);
+}
+
+.c-violet {
+    color: var(--violet);
+    text-shadow: 0 0 8px rgba(199, 125, 255, 0.5);
+}
+
+/* TOP HUD BAR */
+#top-hud {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 6px 12px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid rgba(0, 245, 212, 0.18);
+    z-index: 25;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.brand-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pulse-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--magenta);
+    box-shadow: 0 0 10px var(--magenta);
+    animation: dotPulse 1.2s infinite alternate;
+}
+
+@keyframes dotPulse {
+    from {
+        opacity: 0.55;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+}
+
+.brand-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.diff-badge {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    background: rgba(0, 245, 212, 0.1);
+    letter-spacing: 0.8px;
+}
+
+.diff-badge.easy {
+    border-color: var(--lime);
+    color: var(--lime);
+    background: rgba(57, 255, 20, 0.1);
+}
+
+.diff-badge.hard {
+    border-color: var(--magenta);
+    color: var(--magenta);
+    background: rgba(255, 30, 86, 0.12);
+}
+
+.hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.hud-chip {
+    display: flex;
+    flex-direction: column;
+    background: rgba(13, 19, 42, 0.88);
+    border: 1px solid rgba(0, 245, 212, 0.22);
+    border-radius: 8px;
+    padding: 3px 9px;
+    min-width: 72px;
+    position: relative;
+}
+
+.hud-chip.gold {
+    border-color: rgba(254, 228, 64, 0.45);
+    cursor: help;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.hud-chip.gold:hover,
+.hud-chip.gold.open {
+    border-color: var(--gold);
+    box-shadow: 0 0 12px rgba(254, 228, 64, 0.3);
+}
+
+/* Economic Breakdown Popover */
+#econ-tooltip {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 256px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(10, 15, 36, 0.98) 0%, rgba(5, 8, 22, 0.99) 100%);
+    border: 1.5px solid rgba(254, 228, 64, 0.55);
+    box-shadow: 0 0 22px rgba(254, 228, 64, 0.22), 0 12px 28px rgba(0, 0, 0, 0.82);
+    z-index: 50;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+    pointer-events: none;
+    cursor: default;
+}
+
+.hud-chip.gold:hover #econ-tooltip,
+.hud-chip.gold.open #econ-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.econ-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--gold);
+    border-bottom: 1px solid rgba(254, 228, 64, 0.22);
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.econ-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    line-height: 1.55;
+    color: #c7d7f2;
+    gap: 8px;
+}
+
+.econ-row .econ-sub {
+    color: var(--text-muted);
+    font-size: 10px;
+}
+
+.econ-divider {
+    height: 1px;
+    background: rgba(0, 245, 212, 0.22);
+    margin: 6px 0;
+}
+
+.econ-row.net {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.econ-floor-badge {
+    display: none;
+    margin-top: 6px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-align: center;
+    color: #ff7aa2;
+    background: rgba(255, 30, 86, 0.18);
+    border: 1px solid rgba(255, 30, 86, 0.65);
+    box-shadow: 0 0 10px rgba(255, 30, 86, 0.25);
+}
+
+.econ-floor-badge.active {
+    display: block;
+}
+
+.hud-label {
+    font-size: 9.5px;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    line-height: 1.1;
+}
+
+.hud-val {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.25;
+    white-space: nowrap;
+}
+
+.util-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mini-btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 5px 9px;
+    border-radius: 7px;
+    border: 1px solid rgba(132, 153, 190, 0.42);
+    background: rgba(15, 22, 46, 0.9);
+    color: #d3e3ff;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+
+.mini-btn:hover {
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: 0 0 10px rgba(0, 245, 212, 0.25);
+}
+
+.kbd {
+    display: inline-block;
+    padding: 1px 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: var(--gold);
+}
+
+/* SECONDARY TELEMETRY STRIP */
+#telemetry-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
+    padding: 5px 12px;
+    background: var(--bg-strip);
+    border-bottom: 1px solid var(--border-dim);
+    font-size: 11px;
+    z-index: 14;
+    flex-shrink: 0;
+}
+
+.artex-readout {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.status-pill {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 5px;
+    border: 1px solid rgba(0, 245, 212, 0.45);
+    color: var(--cyan);
+    background: rgba(0, 245, 212, 0.1);
+    letter-spacing: 0.6px;
+}
+
+.status-pill.locked {
+    border-color: var(--magenta);
+    color: #ff7aa2;
+    background: rgba(255, 30, 86, 0.2);
+    box-shadow: 0 0 10px rgba(255, 30, 86, 0.35);
+}
+
+.status-pill.overdrive {
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(254, 228, 64, 0.18);
+    animation: overdriveBlink 0.55s infinite alternate;
+}
+
+@keyframes overdriveBlink {
+    from {
+        opacity: 0.7;
+    }
+
+    to {
+        opacity: 1;
+        box-shadow: 0 0 12px rgba(254, 228, 64, 0.5);
+    }
+}
+
+.bars-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 360px;
+    max-width: 620px;
+    justify-content: flex-end;
+}
+
+.tele-meter {
+    flex: 1 1 82px;
+    min-width: 74px;
+    max-width: 145px;
+}
+
+.tele-meter-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.5px;
+    margin-bottom: 2px;
+    letter-spacing: 0.4px;
+}
+
+.tele-track {
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.09);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.tele-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    transition: width 0.08s linear;
+}
+
+.fill-upgrade {
+    background: linear-gradient(90deg, #ff1e56, #ff7597);
+}
+
+.fill-hole {
+    background: linear-gradient(90deg, #ffbe0b, #ff6b00);
+}
+
+.fill-rea {
+    background: linear-gradient(90deg, #9d4edd, #ff1e56);
+}
+
+.fill-cve {
+    background: linear-gradient(90deg, #ff1e56, #fee440);
+}
+
+/* MAIN ARENA STAGE */
+#stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+}
+
+#gameCanvas.recall-cursor {
+    cursor: pointer;
+}
+
+/* Floating Alert & CVE Countdown Banners */
+#alert-banner {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    z-index: 18;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.2s ease;
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border: 1.5px solid var(--magenta);
+    background: rgba(22, 6, 18, 0.93);
+    color: #ff6b95;
+    box-shadow: 0 0 20px rgba(255, 30, 86, 0.45);
+}
+
+#alert-banner.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+#alert-banner.cyan {
+    border-color: var(--cyan);
+    background: rgba(4, 22, 28, 0.93);
+    color: var(--cyan);
+    box-shadow: 0 0 20px rgba(0, 245, 212, 0.45);
+}
+
+#alert-banner.amber {
+    border-color: var(--amber);
+    background: rgba(28, 16, 4, 0.93);
+    color: var(--gold);
+    box-shadow: 0 0 20px rgba(255, 190, 11, 0.45);
+}
+
+#alert-banner.violet {
+    border-color: var(--violet);
+    background: rgba(20, 8, 34, 0.94);
+    color: #e5c2ff;
+    box-shadow: 0 0 22px rgba(199, 125, 255, 0.5);
+}
+#cve-banner {
+    position: absolute;
+    top: 46px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 18;
+    pointer-events: none;
+    display: none;
+    padding: 6px 16px;
+    border-radius: 8px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 1.2px;
+    color: #ffffff;
+    background: rgba(255, 30, 86, 0.92);
+    border: 1.5px solid var(--gold);
+    box-shadow: 0 0 24px rgba(255, 30, 86, 0.75);
+    animation: cvePulse 0.42s infinite alternate;
+    white-space: nowrap;
+}
+
+@keyframes cvePulse {
+    from {
+        transform: translateX(-50%) scale(0.98);
+    }
+
+    to {
+        transform: translateX(-50%) scale(1.03);
+    }
+}
+
+/* BOTTOM CONTROL DECK */
+#bottom-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 12px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border-dim);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.6);
+    z-index: 15;
+    flex-shrink: 0;
+}
+
+.controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+}
+
+.dispatch-group,
+.buy-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.mode-pill {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 6px 9px;
+    border-radius: 8px;
+    border: 1px solid rgba(132, 153, 190, 0.32);
+    background: rgba(14, 20, 42, 0.85);
+    color: #9bb0d4;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.14s ease;
+}
+
+.mode-pill:hover {
+    border-color: rgba(0, 245, 212, 0.55);
+    color: #ffffff;
+}
+
+.mode-pill.active-auto {
+    border-color: var(--cyan);
+    background: rgba(0, 245, 212, 0.18);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(0, 245, 212, 0.32);
+}
+
+.mode-pill.active-human {
+    border-color: var(--lime);
+    background: rgba(57, 255, 20, 0.18);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(57, 255, 20, 0.32);
+}
+
+.mode-pill.active-ai {
+    border-color: var(--violet);
+    background: rgba(199, 125, 255, 0.22);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(199, 125, 255, 0.36);
+}
+
+.mode-pill.active-nearest {
+    border-color: var(--amber);
+    background: rgba(255, 190, 11, 0.2);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(255, 190, 11, 0.32);
+}
+
+.mode-pill.recall-pill {
+    border-color: rgba(255, 190, 11, 0.38);
+    color: #ffcf66;
+}
+
+.mode-pill.recall-pill:hover {
+    border-color: var(--amber);
+    color: #ffffff;
+}
+
+.mode-pill.active-recall {
+    border-color: var(--magenta);
+    background: linear-gradient(180deg, rgba(255, 30, 86, 0.34) 0%, rgba(255, 190, 11, 0.22) 100%);
+    color: #ffffff;
+    box-shadow: 0 0 14px rgba(255, 30, 86, 0.48), inset 0 0 6px rgba(255, 190, 11, 0.3);
+    animation: recallPulse 0.9s infinite alternate;
+}
+
+@keyframes recallPulse {
+    from {
+        box-shadow: 0 0 10px rgba(255, 30, 86, 0.38);
+    }
+
+    to {
+        box-shadow: 0 0 18px rgba(255, 190, 11, 0.62);
+    }
+}
+
+.arcade-btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 7px 11px;
+    border-radius: 9px;
+    border: 1.5px solid var(--cyan);
+    background: linear-gradient(180deg, rgba(0, 245, 212, 0.2) 0%, rgba(0, 140, 180, 0.14) 100%);
+    color: var(--text-main);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 0 12px rgba(0, 245, 212, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition: transform 0.1s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+.arcade-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 0 18px rgba(0, 245, 212, 0.42);
+}
+
+.arcade-btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+.arcade-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    filter: grayscale(0.45);
+}
+
+.arcade-btn.btn-human {
+    border-color: var(--lime);
+    background: linear-gradient(180deg, rgba(57, 255, 20, 0.2) 0%, rgba(18, 110, 24, 0.18) 100%);
+    box-shadow: 0 0 12px rgba(57, 255, 20, 0.18);
+}
+
+.arcade-btn.btn-human:hover:not(:disabled) {
+    box-shadow: 0 0 18px rgba(57, 255, 20, 0.45);
+}
+
+.arcade-btn.btn-ai {
+    border-color: var(--violet);
+    background: linear-gradient(180deg, rgba(199, 125, 255, 0.24) 0%, rgba(102, 24, 168, 0.22) 100%);
+    box-shadow: 0 0 12px rgba(199, 125, 255, 0.2);
+}
+
+.arcade-btn.btn-ai:hover:not(:disabled) {
+    box-shadow: 0 0 18px rgba(199, 125, 255, 0.48);
+}
+
+.arcade-btn.primary-cta {
+    font-size: 14px;
+    padding: 12px 26px;
+    border-width: 2px;
+    border-color: var(--cyan);
+    background: linear-gradient(180deg, rgba(0, 245, 212, 0.32) 0%, rgba(0, 187, 249, 0.18) 100%);
+    color: #ffffff;
+    box-shadow: 0 0 24px rgba(0, 245, 212, 0.42);
+}
+
+.arcade-btn.ghost-btn {
+    border-color: rgba(132, 153, 190, 0.45);
+    background: rgba(16, 23, 46, 0.85);
+    color: #c5d7f2;
+    box-shadow: none;
+}
+
+.btn-price {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--gold);
+}
+
+.btn-sub {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10.5px;
+    color: #b7c9e8;
+}
+
+/* Roster & Hint Footer Row */
+.roster-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#roster-strip {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    font-size: 10.5px;
+}
+
+.roster-label {
+    color: var(--text-muted);
+    font-size: 9.5px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-right: 2px;
+}
+
+.roster-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    background: rgba(12, 20, 40, 0.92);
+    border: 1px solid rgba(57, 255, 20, 0.4);
+    color: #dcffe0;
+    white-space: nowrap;
+    transition: transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+}
+
+.roster-pill.ai {
+    border-color: rgba(199, 125, 255, 0.5);
+    color: #f1dbff;
+}
+
+.roster-pill.burnout {
+    border-color: rgba(255, 30, 86, 0.7);
+    background: rgba(42, 8, 20, 0.92);
+    color: #ff8fa8;
+}
+
+.roster-pill.shield-champ {
+    border-color: var(--cyan);
+    box-shadow: 0 0 8px rgba(0, 245, 212, 0.28);
+}
+
+.roster-pill.recallable {
+    cursor: pointer;
+    padding-right: 5px;
+}
+
+.roster-pill.recallable:hover {
+    border-color: var(--amber);
+    background: rgba(44, 24, 10, 0.94);
+    box-shadow: 0 0 10px rgba(255, 190, 11, 0.35);
+    transform: translateY(-1px);
+}
+
+.roster-pill.recallable:active {
+    transform: translateY(0);
+}
+
+.recall-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    margin-left: 2px;
+    border-radius: 50%;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1;
+    color: #ffbe0b;
+    background: rgba(255, 190, 11, 0.18);
+    border: 1px solid rgba(255, 190, 11, 0.55);
+}
+
+.roster-pill.recallable:hover .recall-x {
+    background: var(--amber);
+    color: #090c1c;
+}
+
+.roster-dot {
+    width: 6.5px;
+    height: 6.5px;
+    border-radius: 50%;
+    background: var(--lime);
+    box-shadow: 0 0 6px var(--lime);
+}
+
+.roster-dot.moving {
+    background: var(--blue);
+    box-shadow: 0 0 6px var(--blue);
+}
+
+.roster-dot.patching {
+    background: var(--gold);
+    box-shadow: 0 0 6px var(--gold);
+}
+
+.roster-dot.returning {
+    background: var(--amber);
+    box-shadow: 0 0 6px var(--amber);
+}
+
+.roster-dot.burnout {
+    background: var(--magenta);
+    box-shadow: 0 0 6px var(--magenta);
+}
+
+.controls-hint {
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+/* MODAL OVERLAYS */
+.overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    background: rgba(4, 6, 16, 0.85);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.overlay.hidden {
+    display: none;
+}
+
+.modal-card {
+    width: 100%;
+    max-width: 780px;
+    max-height: 100%;
+    overflow-y: auto;
+    background: linear-gradient(180deg, rgba(11, 16, 38, 0.97) 0%, rgba(6, 9, 22, 0.99) 100%);
+    border: 1.5px solid rgba(0, 245, 212, 0.5);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 0 0 44px rgba(0, 245, 212, 0.18), 0 20px 50px rgba(0, 0, 0, 0.8);
+    text-align: center;
+}
+
+.modal-card.breach-card {
+    border-color: rgba(255, 30, 86, 0.72);
+    box-shadow: 0 0 48px rgba(255, 30, 86, 0.3), 0 20px 50px rgba(0, 0, 0, 0.85);
+}
+
+.edition-pill {
+    display: inline-block;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    color: var(--gold);
+    border: 1px solid rgba(254, 228, 64, 0.45);
+    background: rgba(254, 228, 64, 0.09);
+    padding: 3px 11px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+}
+
+.modal-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(20px, 3.6vw, 31px);
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    line-height: 1.15;
+    margin-bottom: 6px;
+}
+
+.modal-sub {
+    font-size: 12.5px;
+    color: #b4c6e4;
+    margin-bottom: 14px;
+    line-height: 1.45;
+}
+
+.diff-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+    text-align: left;
+}
+
+.diff-card {
+    background: rgba(13, 20, 44, 0.84);
+    border: 1.5px solid rgba(132, 153, 190, 0.28);
+    border-radius: 12px;
+    padding: 11px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.12s, box-shadow 0.15s, background 0.15s;
+}
+
+.diff-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(0, 245, 212, 0.55);
+}
+
+.diff-card.selected[data-diff="easy"] {
+    border-color: var(--lime);
+    background: rgba(57, 255, 20, 0.09);
+    box-shadow: 0 0 16px rgba(57, 255, 20, 0.22);
+}
+
+.diff-card.selected[data-diff="medium"] {
+    border-color: var(--cyan);
+    background: rgba(0, 245, 212, 0.1);
+    box-shadow: 0 0 16px rgba(0, 245, 212, 0.24);
+}
+
+.diff-card.selected[data-diff="hard"] {
+    border-color: var(--magenta);
+    background: rgba(255, 30, 86, 0.11);
+    box-shadow: 0 0 16px rgba(255, 30, 86, 0.26);
+}
+
+.diff-header {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.diff-best {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 10.5px;
+    color: var(--gold);
+}
+
+.diff-specs {
+    list-style: none;
+    font-size: 11px;
+    color: #bdcde8;
+    line-height: 1.48;
+}
+
+.rules-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 12px;
+    text-align: left;
+    background: rgba(6, 10, 24, 0.82);
+    border: 1px solid rgba(0, 245, 212, 0.2);
+    border-radius: 11px;
+    padding: 10px 12px;
+    margin-bottom: 15px;
+    font-size: 11.2px;
+    color: #bccde8;
+    line-height: 1.42;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin: 14px 0;
+}
+
+.stat-box {
+    background: rgba(14, 21, 46, 0.9);
+    border: 1px solid rgba(0, 245, 212, 0.22);
+    border-radius: 10px;
+    padding: 9px 7px;
+}
+
+.stat-box.highlight {
+    border-color: rgba(254, 228, 64, 0.55);
+    background: rgba(254, 228, 64, 0.08);
+}
+
+.stat-box .hud-label {
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.stat-box .hud-val {
+    font-size: 15.5px;
+}
+
+.record-tag {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    font-weight: 800;
+    background: var(--gold);
+    color: #070b1a;
+    letter-spacing: 0.8px;
+}
+
+.modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+@media (max-width: 860px) {
+    .brand-title {
+        font-size: 12px;
+    }
+
+    .diff-grid,
+    .rules-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .controls-hint {
+        display: none;
+    }
+
+    .bars-group {
+        max-width: 100%;
+    }
+
+    #econ-tooltip {
+        width: 236px;
+    }
+}
 </style>
 <style>
 .tutorial-opt-in{display:flex;align-items:flex-start;gap:8px;max-width:560px;margin:0 auto 12px;text-align:left;color:#d5e4f8;font-size:13px;}
@@ -1950,17 +1948,26 @@
 
             const ARENA_TOP_PX = 38;
             const ARENA_BOT_PAD_PX = 14;
+            let arenaHeightCanvasH;
+            let arenaHeightPx;
+
+            function getArenaHeightPx() {
+                if (arenaHeightCanvasH !== canvasH) {
+                    arenaHeightPx = Math.max(ARENA_TOP_PX + 180, canvasH - ARENA_BOT_PAD_PX) - ARENA_TOP_PX;
+                    arenaHeightCanvasH = canvasH;
+                }
+                return arenaHeightPx;
+            }
 
             function getArenaRect() {
-                const top = ARENA_TOP_PX;
-                const bottom = Math.max(top + 180, canvasH - ARENA_BOT_PAD_PX);
+                const height = getArenaHeightPx();
                 return {
                     left: 0,
                     right: canvasW,
-                    top,
-                    bottom,
+                    top: ARENA_TOP_PX,
+                    bottom: ARENA_TOP_PX + height,
                     width: canvasW,
-                    height: bottom - top
+                    height
                 };
             }
 
@@ -1969,13 +1976,11 @@
             }
 
             function normToPxY(yNorm) {
-                const r = getArenaRect();
-                return r.top + yNorm * r.height;
+                return ARENA_TOP_PX + yNorm * getArenaHeightPx();
             }
 
             function pxToNormY(py) {
-                const r = getArenaRect();
-                return Math.max(0, Math.min(1, (py - r.top) / Math.max(1, r.height)));
+                return Math.max(0, Math.min(1, (py - ARENA_TOP_PX) / getArenaHeightPx()));
             }
 
             function getBallRadiusPx() {
@@ -1985,7 +1990,7 @@
             function formatTime(sec) {
                 const s = Math.max(0, sec);
                 const mins = Math.floor(s / 60);
-                const rem = s % 60;
+                const rem = s - mins * 60;
                 const whole = Math.floor(rem);
                 const tenths = Math.floor((rem - whole) * 10);
                 return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${tenths}`;
@@ -2009,7 +2014,7 @@
                     }
                     return { isNew: false, best: prev };
                 } catch (_) {
-                    return { isNew: false, best: sec };
+                    return { isNew: false, best: 0 };
                 }
             }
 
@@ -2026,7 +2031,7 @@
                 hudDiff.textContent = cfg.label;
                 hudDiff.className = 'diff-badge';
                 if (diffKey === 'easy') hudDiff.classList.add('easy');
-                else if (diffKey === 'hard') hudDiff.classList.add('hard');
+                if (diffKey === 'hard') hudDiff.classList.add('hard');
             }
             /* =========================================================================
              * 5. GAME STATE, ECONOMY SCALING, SYNERGY & INVARIANT HELPERS
@@ -4363,1098 +4368,1096 @@
                 refreshBestLabels();
                 syncHUD(true);
             }
-            /* =========================================================================
-             * 11. CANVAS RENDERER (Dynamic 0.15× Pricing, Synergy Arcs & Recall Cues)
-             * ========================================================================= */
-            function render() {
-                ctx.save();
-                ctx.clearRect(0, 0, canvasW, canvasH);
+/* =========================================================================
+ * 11. CANVAS RENDERER (Dynamic 0.15× Pricing, Synergy Arcs & Recall Cues)
+ * ========================================================================= */
+function render() {
+    ctx.save();
+    ctx.clearRect(0, 0, canvasW, canvasH);
 
-                if (state && state.screenShake > 0.2) {
-                    const sx = (Math.random() - 0.5) * state.screenShake * 1.6;
-                    const sy = (Math.random() - 0.5) * state.screenShake * 1.6;
-                    ctx.translate(sx, sy);
-                }
+    if (state && state.screenShake > 0.2) {
+        const sx = (Math.random() - 0.5) * state.screenShake * 1.6;
+        const sy = (Math.random() - 0.5) * state.screenShake * 1.6;
+        ctx.translate(sx, sy);
+    }
 
-                const r = getArenaRect();
-                drawArenaGrid(r);
+    const r = getArenaRect();
+    drawArenaGrid(r);
 
-                if (!state) {
-                    ctx.restore();
-                    return;
-                }
+    if (!state) {
+        ctx.restore();
+        return;
+    }
 
-                drawHomeBasePaddleAndCore(state, r);
-                drawWallsAndHoles(state, r);
-                drawHoverDispatchPreview(state, r);
-                drawAttacker(state, r);
-                drawSynergyLinks(state);
-                drawDefenders(state, r);
-                drawBalls(state, r);
-                drawEffects(state);
+    drawHomeBasePaddleAndCore(state, r);
+    drawWallsAndHoles(state, r);
+    drawHoverDispatchPreview(state, r);
+    drawAttacker(state, r);
+    drawSynergyLinks(state);
+    drawDefenders(state, r);
+    drawBalls(state, r);
+    drawEffects(state);
 
-                ctx.restore();
+    ctx.restore();
+}
+
+function drawArenaGrid(r) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(0, 245, 212, 0.045)';
+    ctx.lineWidth = 1;
+    const step = 38;
+    ctx.beginPath();
+    for (let x = 0; x <= canvasW; x += step) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvasH);
+    }
+    for (let y = 0; y <= canvasH; y += step) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvasW, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = recallMode ? 'rgba(255, 190, 11, 0.45)' : 'rgba(0, 187, 249, 0.28)';
+    ctx.lineWidth = recallMode ? 2 : 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, r.top);
+    ctx.lineTo(canvasW, r.top);
+    ctx.moveTo(0, r.bottom);
+    ctx.lineTo(canvasW, r.bottom);
+    ctx.stroke();
+    ctx.restore();
+}
+
+function drawHomeBasePaddleAndCore(st, r) {
+    const homeX = normToPxX(HOME_BASE_X_NORM);
+    const padX = normToPxX(PADDLE_X_NORM);
+    const coreX = normToPxX(CORE_X_NORM);
+    const pulse = 0.65 + 0.35 * Math.sin(st.elapsed * 3.8);
+    const pad = getPaddleState(st);
+
+    ctx.save();
+    // 1. Home Base staging line + docking rings
+    ctx.strokeStyle = 'rgba(0, 245, 212, 0.2)';
+    ctx.setLineDash([4, 6]);
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(homeX, r.top + 6);
+    ctx.lineTo(homeX, r.bottom - 6);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (const d of st.defenders) {
+        const slotY = normToPxY(d.homeYNorm);
+        const isBurn = d.state === 'burned_out' || d.state === 'returning_burnout';
+        ctx.strokeStyle = isBurn
+            ? 'rgba(255, 30, 86, 0.38)'
+            : d.type === 'ai'
+                ? 'rgba(199, 125, 255, 0.24)'
+                : 'rgba(57, 255, 20, 0.24)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(homeX, slotY, 13, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+
+    ctx.font = '800 9px Orbitron, sans-serif';
+    ctx.fillStyle = 'rgba(0, 245, 212, 0.58)';
+    ctx.textAlign = 'center';
+    ctx.fillText('BASE', homeX, r.top - 10);
+
+    // 2. Arkanoid Intercept Paddle Rail & Energy Bar
+    ctx.strokeStyle = pad.active ? 'rgba(0, 245, 212, 0.16)' : 'rgba(255, 30, 86, 0.14)';
+    ctx.setLineDash([2, 6]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padX, r.top + 4);
+    ctx.lineTo(padX, r.bottom - 4);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.font = '800 8.5px Orbitron, sans-serif';
+    ctx.fillStyle = pad.active ? 'rgba(0, 245, 212, 0.78)' : 'rgba(255, 117, 151, 0.55)';
+    ctx.fillText(pad.active ? 'SHIELD' : 'OFFLINE', padX, r.top - 10);
+
+    if (pad.active && pad.champion) {
+        const champ = pad.champion;
+        const champPxX = normToPxX(champ.xNorm);
+        const champPxY = normToPxY(champ.yNorm) + Math.sin(champ.bobPhase) * 2.5;
+        const padCenterY = normToPxY(pad.yNorm);
+        const padHeightPx = Math.max(8, pad.heightNorm * r.height);
+        const hpPct = champ.hp / champ.maxHp;
+
+        const padColor = st.paddleFlash > 0.15
+            ? '#ffffff'
+            : hpPct > 0.5
+                ? '#00f5d4'
+                : hpPct > 0.2
+                    ? '#ffbe0b'
+                    : '#ff1e56';
+
+        ctx.save();
+        ctx.strokeStyle = hpPct > 0.5
+            ? 'rgba(0, 245, 212, 0.36)'
+            : hpPct > 0.2
+                ? 'rgba(255, 190, 11, 0.38)'
+                : 'rgba(255, 30, 86, 0.42)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(champPxX + 10, champPxY);
+        ctx.quadraticCurveTo(
+            (champPxX + padX) * 0.5,
+            (champPxY + padCenterY) * 0.5,
+            padX - 4,
+            padCenterY
+        );
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        ctx.save();
+        const recoilShift = st.paddleFlash * 4;
+        ctx.fillStyle = '#07222c';
+        ctx.strokeStyle = padColor;
+        ctx.shadowColor = padColor;
+        ctx.shadowBlur = 14 + st.paddleFlash * 14;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(padX - 4.5 + recoilShift, padCenterY - padHeightPx * 0.5, 9, padHeightPx, 4.5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = padColor;
+        ctx.fillRect(padX - 1.2 + recoilShift, padCenterY - padHeightPx * 0.42, 2.4, padHeightPx * 0.84);
+
+        ctx.font = '700 9px "Share Tech Mono", monospace';
+        ctx.fillStyle = padColor;
+        ctx.textAlign = 'center';
+        ctx.fillText(
+            `${Math.round(hpPct * 100)}%`,
+            padX,
+            Math.max(r.top + 10, padCenterY - padHeightPx * 0.5 - 5)
+        );
+        ctx.restore();
+    } else {
+        const ghostY = normToPxY(pad.yNorm);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 30, 86, 0.28)';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(padX - 3, ghostY - 12, 6, 24);
+        ctx.restore();
+    }
+
+    // 3. Protected Core glowing barrier
+    const grad = ctx.createLinearGradient(coreX - 20, 0, canvasW, 0);
+    grad.addColorStop(0, 'rgba(0, 245, 212, 0)');
+    grad.addColorStop(0.5, `rgba(0, 245, 212, ${0.16 + pulse * 0.1})`);
+    grad.addColorStop(1, 'rgba(0, 187, 249, 0.32)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(coreX - 20, r.top, canvasW - coreX + 20, r.height);
+
+    ctx.strokeStyle = '#00f5d4';
+    ctx.shadowColor = '#00f5d4';
+    ctx.shadowBlur = 16;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(coreX, r.top + 2);
+    ctx.lineTo(coreX, r.bottom - 2);
+    ctx.stroke();
+
+    const cy = r.top + r.height * 0.5;
+    const emblemX = Math.min(canvasW - 14, coreX + 16);
+    ctx.fillStyle = '#061724';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(emblemX, cy, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#00f5d4';
+    ctx.beginPath();
+    ctx.arc(emblemX, cy, 4.5 + pulse * 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.font = '800 9px Orbitron, sans-serif';
+    ctx.fillText('CORE', coreX + 3, r.top - 10);
+    ctx.restore();
+}
+
+function formatHolePillBadge(hole, workers, patchingWorkers, shownCost) {
+    const qCount = hole.queueTickets.length;
+
+    if (patchingWorkers.length > 0) {
+        const hCount = workers.filter((d) => d.type === 'human').length;
+        const aiCount = workers.filter((d) => d.type === 'ai').length;
+        const avgProgress =
+            patchingWorkers.reduce((sum, d) => sum + d.patchProgress, 0) /
+            patchingWorkers.length;
+        const pct = Math.round(avgProgress * 100);
+
+        let teamTag;
+        if (hCount > 0 && aiCount > 0) {
+            teamTag = `H+${aiCount}AI`;
+        } else if (hCount > 0) {
+            teamTag = 'H';
+        } else if (aiCount > 1) {
+            teamTag = `${aiCount}×AI`;
+        } else {
+            teamTag = 'AI';
+        }
+        const qSuffix = qCount > 0 ? `·${qCount}Q` : '';
+        return `${teamTag} ${pct}%${qSuffix}`;
+    }
+
+    if (workers.length > 0) {
+        const hCount = workers.filter((d) => d.type === 'human').length;
+        const aiCount = workers.filter((d) => d.type === 'ai').length;
+        let moveTag;
+        if (hCount > 0 && aiCount > 0) {
+            moveTag = `H+${aiCount}AI`;
+        } else if (workers.length === 1) {
+            moveTag = workers[0].label;
+        } else {
+            moveTag = `${aiCount}×AI`;
+        }
+        return qCount > 0 ? `${moveTag} · ${qCount}Q` : moveTag;
+    }
+
+    if (qCount > 0) {
+        return `+$${shownCost} · ${qCount}Q`;
+    }
+
+    return `$${shownCost}`;
+}
+function drawWallsAndHoles(st, r) {
+    const pulse = 0.5 + 0.5 * Math.sin(st.elapsed * 6);
+
+    for (let wi = 0; wi < st.walls.length; wi++) {
+        const wall = st.walls[wi];
+        const wx = normToPxX(wall.xNorm);
+        const sortedHoles = [...wall.holes].sort((a, b) => a.yNorm - b.yNorm);
+
+        const hue = Math.min(255, 178 + wi * 14);
+        const wallColor = wall.flash > 0.12 ? '#fee440' : `hsl(${hue}, 100%, 56%)`;
+
+        ctx.save();
+        const label = `W${wi + 1} · ${wall.costFactor.toFixed(2).replace(/\.00$/, '')}×`;
+        ctx.font = '700 10px "Share Tech Mono", monospace';
+        const tw = ctx.measureText(label).width + 10;
+        ctx.fillStyle = 'rgba(7, 11, 26, 0.9)';
+        ctx.strokeStyle = wallColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(wx - tw * 0.5, r.top - 26, tw, 18, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#e8f7ff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, wx, r.top - 16.5);
+        ctx.restore();
+
+        ctx.save();
+        ctx.strokeStyle = wallColor;
+        ctx.shadowColor = wallColor;
+        ctx.shadowBlur = 12 + wall.flash * 12;
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'butt';
+
+        let cursorY = r.top;
+        for (const hole of sortedHoles) {
+            const hy = normToPxY(hole.yNorm);
+            const halfPx = (hole.currentSizeNorm * r.height) * 0.5;
+            const hTop = Math.max(r.top, hy - halfPx);
+            const hBot = Math.min(r.bottom, hy + halfPx);
+            if (hTop > cursorY + 0.5) {
+                ctx.beginPath();
+                ctx.moveTo(wx, cursorY);
+                ctx.lineTo(wx, hTop);
+                ctx.stroke();
             }
+            cursorY = Math.max(cursorY, hBot);
+        }
+        if (cursorY < r.bottom - 0.5) {
+            ctx.beginPath();
+            ctx.moveTo(wx, cursorY);
+            ctx.lineTo(wx, r.bottom);
+            ctx.stroke();
+        }
 
-            function drawArenaGrid(r) {
-                ctx.save();
-                ctx.strokeStyle = 'rgba(0, 245, 212, 0.045)';
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(235, 255, 255, 0.72)';
+        ctx.lineWidth = 1.6;
+        cursorY = r.top;
+        for (const hole of sortedHoles) {
+            const hy = normToPxY(hole.yNorm);
+            const halfPx = (hole.currentSizeNorm * r.height) * 0.5;
+            const hTop = Math.max(r.top, hy - halfPx);
+            const hBot = Math.min(r.bottom, hy + halfPx);
+            if (hTop > cursorY + 0.5) {
+                ctx.beginPath();
+                ctx.moveTo(wx, cursorY);
+                ctx.lineTo(wx, hTop);
+                ctx.stroke();
+            }
+            cursorY = Math.max(cursorY, hBot);
+        }
+        if (cursorY < r.bottom - 0.5) {
+            ctx.beginPath();
+            ctx.moveTo(wx, cursorY);
+            ctx.lineTo(wx, r.bottom);
+            ctx.stroke();
+        }
+        ctx.restore();
+
+        for (const hole of sortedHoles) {
+            const hy = normToPxY(hole.yNorm);
+            const openPx = Math.max(4, hole.currentSizeNorm * r.height);
+            const halfPx = openPx * 0.5;
+
+            const isHovered = gameMode === 'playing' && pointer.hovered && pointer.hovered.hole.id === hole.id;
+            const isLocked = wi === 0 && st.attacker.lockedHoleIds.includes(hole.id);
+            const workers = getHoleDefenders(st, hole.id);
+            const patchingWorkers = workers.filter((d) => d.state === 'patching');
+            const isPatching = patchingWorkers.length > 0;
+            const hasQueue = hole.queueTickets.length > 0;
+            const hasHumanWorker = workers.some((d) => d.type === 'human');
+            const hasAiWorker = workers.some((d) => d.type === 'ai');
+            const activeSynergy = isHoleInActiveSynergy(st, hole.id);
+
+            const plan = planHoleAction(st, wall, hole, false);
+            const canAfford = plan.canAfford;
+
+            ctx.save();
+
+            if (isPatching && hole.logicalSizeNorm > hole.currentSizeNorm + 0.008) {
+                const logHalfPx = (hole.logicalSizeNorm * r.height) * 0.5;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
                 ctx.lineWidth = 1;
-                const step = 38;
+                ctx.setLineDash([2, 3]);
                 ctx.beginPath();
-                for (let x = 0; x <= canvasW; x += step) {
-                    ctx.moveTo(x, 0);
-                    ctx.lineTo(x, canvasH);
-                }
-                for (let y = 0; y <= canvasH; y += step) {
-                    ctx.moveTo(0, y);
-                    ctx.lineTo(canvasW, y);
-                }
-                ctx.stroke();
-
-                ctx.strokeStyle = recallMode ? 'rgba(255, 190, 11, 0.45)' : 'rgba(0, 187, 249, 0.28)';
-                ctx.lineWidth = recallMode ? 2 : 1.5;
-                ctx.beginPath();
-                ctx.moveTo(0, r.top);
-                ctx.lineTo(canvasW, r.top);
-                ctx.moveTo(0, r.bottom);
-                ctx.lineTo(canvasW, r.bottom);
-                ctx.stroke();
-                ctx.restore();
-            }
-
-            function drawHomeBasePaddleAndCore(st, r) {
-                const homeX = normToPxX(HOME_BASE_X_NORM);
-                const padX = normToPxX(PADDLE_X_NORM);
-                const coreX = normToPxX(CORE_X_NORM);
-                const pulse = 0.65 + 0.35 * Math.sin(st.elapsed * 3.8);
-                const pad = getPaddleState(st);
-
-                ctx.save();
-                // 1. Home Base staging line + docking rings
-                ctx.strokeStyle = 'rgba(0, 245, 212, 0.2)';
-                ctx.setLineDash([4, 6]);
-                ctx.lineWidth = 1.4;
-                ctx.beginPath();
-                ctx.moveTo(homeX, r.top + 6);
-                ctx.lineTo(homeX, r.bottom - 6);
+                ctx.moveTo(wx - 7, hy - logHalfPx);
+                ctx.lineTo(wx + 7, hy - logHalfPx);
+                ctx.moveTo(wx - 7, hy + logHalfPx);
+                ctx.lineTo(wx + 7, hy + logHalfPx);
                 ctx.stroke();
                 ctx.setLineDash([]);
-
-                for (const d of st.defenders) {
-                    const slotY = normToPxY(d.homeYNorm);
-                    const isBurn = d.state === 'burned_out' || d.state === 'returning_burnout';
-                    ctx.strokeStyle = isBurn
-                        ? 'rgba(255, 30, 86, 0.38)'
-                        : d.type === 'ai'
-                            ? 'rgba(199, 125, 255, 0.24)'
-                            : 'rgba(57, 255, 20, 0.24)';
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.arc(homeX, slotY, 13, 0, Math.PI * 2);
-                    ctx.stroke();
-                }
-
-                ctx.font = '800 9px Orbitron, sans-serif';
-                ctx.fillStyle = 'rgba(0, 245, 212, 0.58)';
-                ctx.textAlign = 'center';
-                ctx.fillText('BASE', homeX, r.top - 10);
-
-                // 2. Arkanoid Intercept Paddle Rail & Energy Bar
-                ctx.strokeStyle = pad.active ? 'rgba(0, 245, 212, 0.16)' : 'rgba(255, 30, 86, 0.14)';
-                ctx.setLineDash([2, 6]);
-                ctx.lineWidth = 1;
-                ctx.beginPath();
-                ctx.moveTo(padX, r.top + 4);
-                ctx.lineTo(padX, r.bottom - 4);
-                ctx.stroke();
-                ctx.setLineDash([]);
-
-                ctx.font = '800 8.5px Orbitron, sans-serif';
-                ctx.fillStyle = pad.active ? 'rgba(0, 245, 212, 0.78)' : 'rgba(255, 117, 151, 0.55)';
-                ctx.fillText(pad.active ? 'SHIELD' : 'OFFLINE', padX, r.top - 10);
-
-                if (pad.active && pad.champion) {
-                    const champ = pad.champion;
-                    const champPxX = normToPxX(champ.xNorm);
-                    const champPxY = normToPxY(champ.yNorm) + Math.sin(champ.bobPhase) * 2.5;
-                    const padCenterY = normToPxY(pad.yNorm);
-                    const padHeightPx = Math.max(8, pad.heightNorm * r.height);
-                    const hpPct = champ.hp / champ.maxHp;
-
-                    const padColor = st.paddleFlash > 0.15
-                        ? '#ffffff'
-                        : hpPct > 0.5
-                            ? '#00f5d4'
-                            : hpPct > 0.2
-                                ? '#ffbe0b'
-                                : '#ff1e56';
-
-                    ctx.save();
-                    ctx.strokeStyle = hpPct > 0.5
-                        ? 'rgba(0, 245, 212, 0.36)'
-                        : hpPct > 0.2
-                            ? 'rgba(255, 190, 11, 0.38)'
-                            : 'rgba(255, 30, 86, 0.42)';
-                    ctx.lineWidth = 1.5;
-                    ctx.setLineDash([3, 4]);
-                    ctx.beginPath();
-                    ctx.moveTo(champPxX + 10, champPxY);
-                    ctx.quadraticCurveTo(
-                        (champPxX + padX) * 0.5,
-                        (champPxY + padCenterY) * 0.5,
-                        padX - 4,
-                        padCenterY
-                    );
-                    ctx.stroke();
-                    ctx.setLineDash([]);
-                    ctx.restore();
-
-                    ctx.save();
-                    const recoilShift = st.paddleFlash * 4;
-                    ctx.fillStyle = '#07222c';
-                    ctx.strokeStyle = padColor;
-                    ctx.shadowColor = padColor;
-                    ctx.shadowBlur = 14 + st.paddleFlash * 14;
-                    ctx.lineWidth = 2.4;
-                    ctx.beginPath();
-                    ctx.roundRect(padX - 4.5 + recoilShift, padCenterY - padHeightPx * 0.5, 9, padHeightPx, 4.5);
-                    ctx.fill();
-                    ctx.stroke();
-
-                    ctx.shadowBlur = 0;
-                    ctx.fillStyle = padColor;
-                    ctx.fillRect(padX - 1.2 + recoilShift, padCenterY - padHeightPx * 0.42, 2.4, padHeightPx * 0.84);
-
-                    ctx.font = '700 9px "Share Tech Mono", monospace';
-                    ctx.fillStyle = padColor;
-                    ctx.textAlign = 'center';
-                    ctx.fillText(
-                        `${Math.round(hpPct * 100)}%`,
-                        padX,
-                        Math.max(r.top + 10, padCenterY - padHeightPx * 0.5 - 5)
-                    );
-                    ctx.restore();
-                } else {
-                    const ghostY = normToPxY(pad.yNorm);
-                    ctx.save();
-                    ctx.strokeStyle = 'rgba(255, 30, 86, 0.28)';
-                    ctx.lineWidth = 1.2;
-                    ctx.strokeRect(padX - 3, ghostY - 12, 6, 24);
-                    ctx.restore();
-                }
-
-                // 3. Protected Core glowing barrier
-                const grad = ctx.createLinearGradient(coreX - 20, 0, canvasW, 0);
-                grad.addColorStop(0, 'rgba(0, 245, 212, 0)');
-                grad.addColorStop(0.5, `rgba(0, 245, 212, ${0.16 + pulse * 0.1})`);
-                grad.addColorStop(1, 'rgba(0, 187, 249, 0.32)');
-                ctx.fillStyle = grad;
-                ctx.fillRect(coreX - 20, r.top, canvasW - coreX + 20, r.height);
-
-                ctx.strokeStyle = '#00f5d4';
-                ctx.shadowColor = '#00f5d4';
-                ctx.shadowBlur = 16;
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.moveTo(coreX, r.top + 2);
-                ctx.lineTo(coreX, r.bottom - 2);
-                ctx.stroke();
-
-                const cy = r.top + r.height * 0.5;
-                const emblemX = Math.min(canvasW - 14, coreX + 16);
-                ctx.fillStyle = '#061724';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                ctx.arc(emblemX, cy, 12, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.fillStyle = '#00f5d4';
-                ctx.beginPath();
-                ctx.arc(emblemX, cy, 4.5 + pulse * 2, 0, Math.PI * 2);
-                ctx.fill();
-
-                ctx.shadowBlur = 0;
-                ctx.font = '800 9px Orbitron, sans-serif';
-                ctx.fillText('CORE', coreX + 3, r.top - 10);
-                ctx.restore();
             }
 
-            function formatHolePillBadge(hole, workers, patchingWorkers, shownCost) {
-                const qCount = hole.queueTickets.length;
+            ctx.fillStyle = activeSynergy
+                ? `rgba(0, 245, 212, ${0.22 + pulse * 0.14})`
+                : isPatching
+                    ? `rgba(57, 255, 20, ${0.16 + pulse * 0.1})`
+                    : hasQueue
+                        ? 'rgba(254, 228, 64, 0.2)'
+                        : isLocked
+                            ? `rgba(255, 30, 86, ${0.24 + pulse * 0.14})`
+                            : 'rgba(255, 30, 86, 0.13)';
+            ctx.fillRect(wx - 6, hy - halfPx, 12, openPx);
 
-                if (patchingWorkers.length > 0) {
-                    const hCount = workers.filter((d) => d.type === 'human').length;
-                    const aiCount = workers.filter((d) => d.type === 'ai').length;
-                    const avgProgress =
-                        patchingWorkers.reduce((sum, d) => sum + d.patchProgress, 0) /
-                        patchingWorkers.length;
-                    const pct = Math.round(avgProgress * 100);
-
-                    let teamTag;
-                    if (hCount > 0 && aiCount > 0) {
-                        teamTag = `H+${aiCount}AI`;
-                    } else if (hCount > 0) {
-                        teamTag = 'H';
-                    } else if (aiCount > 1) {
-                        teamTag = `${aiCount}×AI`;
-                    } else {
-                        teamTag = 'AI';
-                    }
-                    const qSuffix = qCount > 0 ? `·${qCount}Q` : '';
-                    return `${teamTag} ${pct}%${qSuffix}`;
-                }
-
-                if (workers.length > 0) {
-                    const hCount = workers.filter((d) => d.type === 'human').length;
-                    const aiCount = workers.filter((d) => d.type === 'ai').length;
-                    let moveTag;
-                    if (hCount > 0 && aiCount > 0) {
-                        moveTag = `H+${aiCount}AI`;
-                    } else if (workers.length === 1) {
-                        moveTag = workers[0].label;
-                    } else {
-                        moveTag = `${aiCount}×AI`;
-                    }
-                    return qCount > 0 ? `${moveTag} · ${qCount}Q` : moveTag;
-                }
-
-                if (qCount > 0) {
-                    return `+$${shownCost} · ${qCount}Q`;
-                }
-
-                return `$${shownCost}`;
+            let capColor;
+            if (recallMode && isHovered && (hasQueue || workers.length > 0)) {
+                capColor = '#ffbe0b';
+            } else if (activeSynergy || (hasHumanWorker && hasAiWorker)) {
+                capColor = '#00f5d4';
+            } else if (hasHumanWorker) {
+                capColor = '#39ff14';
+            } else if (hasAiWorker) {
+                capColor = '#c77dff';
+            } else if (hasQueue) {
+                capColor = '#fee440';
+            } else if (isLocked) {
+                capColor = '#ff1e56';
+            } else if (isHovered) {
+                capColor = '#00f5d4';
+            } else if (plan.unitType === 'ai') {
+                capColor = '#c77dff';
+            } else {
+                capColor = '#ffbe0b';
             }
 
-            function drawWallsAndHoles(st, r) {
-                const pulse = 0.5 + 0.5 * Math.sin(st.elapsed * 6);
+            ctx.strokeStyle = capColor;
+            ctx.lineWidth = isHovered || isLocked || activeSynergy ? 3 : 2;
+            ctx.shadowColor = capColor;
+            ctx.shadowBlur = isHovered || isLocked || activeSynergy ? 12 : 6;
+            ctx.beginPath();
+            ctx.moveTo(wx - 8, hy - halfPx);
+            ctx.lineTo(wx + 8, hy - halfPx);
+            ctx.moveTo(wx - 8, hy + halfPx);
+            ctx.lineTo(wx + 8, hy + halfPx);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
 
-                for (let wi = 0; wi < st.walls.length; wi++) {
-                    const wall = st.walls[wi];
-                    const wx = normToPxX(wall.xNorm);
-                    const sortedHoles = [...wall.holes].sort((a, b) => a.yNorm - b.yNorm);
-
-                    const hue = Math.min(255, 178 + wi * 14);
-                    const wallColor = wall.flash > 0.12 ? '#fee440' : `hsl(${hue}, 100%, 56%)`;
-
-                    ctx.save();
-                    const label = `W${wi + 1} · ${wall.costFactor.toFixed(2).replace(/\.00$/, '')}×`;
-                    ctx.font = '700 10px "Share Tech Mono", monospace';
-                    const tw = ctx.measureText(label).width + 10;
-                    ctx.fillStyle = 'rgba(7, 11, 26, 0.9)';
-                    ctx.strokeStyle = wallColor;
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.roundRect(wx - tw * 0.5, r.top - 26, tw, 18, 4);
-                    ctx.fill();
-                    ctx.stroke();
-
-                    ctx.fillStyle = '#e8f7ff';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(label, wx, r.top - 16.5);
-                    ctx.restore();
-
-                    ctx.save();
-                    ctx.strokeStyle = wallColor;
-                    ctx.shadowColor = wallColor;
-                    ctx.shadowBlur = 12 + wall.flash * 12;
-                    ctx.lineWidth = 8;
-                    ctx.lineCap = 'butt';
-
-                    let cursorY = r.top;
-                    for (const hole of sortedHoles) {
-                        const hy = normToPxY(hole.yNorm);
-                        const halfPx = (hole.currentSizeNorm * r.height) * 0.5;
-                        const hTop = Math.max(r.top, hy - halfPx);
-                        const hBot = Math.min(r.bottom, hy + halfPx);
-                        if (hTop > cursorY + 0.5) {
-                            ctx.beginPath();
-                            ctx.moveTo(wx, cursorY);
-                            ctx.lineTo(wx, hTop);
-                            ctx.stroke();
-                        }
-                        cursorY = Math.max(cursorY, hBot);
-                    }
-                    if (cursorY < r.bottom - 0.5) {
-                        ctx.beginPath();
-                        ctx.moveTo(wx, cursorY);
-                        ctx.lineTo(wx, r.bottom);
-                        ctx.stroke();
-                    }
-
-                    ctx.shadowBlur = 0;
-                    ctx.strokeStyle = 'rgba(235, 255, 255, 0.72)';
-                    ctx.lineWidth = 1.6;
-                    cursorY = r.top;
-                    for (const hole of sortedHoles) {
-                        const hy = normToPxY(hole.yNorm);
-                        const halfPx = (hole.currentSizeNorm * r.height) * 0.5;
-                        const hTop = Math.max(r.top, hy - halfPx);
-                        const hBot = Math.min(r.bottom, hy + halfPx);
-                        if (hTop > cursorY + 0.5) {
-                            ctx.beginPath();
-                            ctx.moveTo(wx, cursorY);
-                            ctx.lineTo(wx, hTop);
-                            ctx.stroke();
-                        }
-                        cursorY = Math.max(cursorY, hBot);
-                    }
-                    if (cursorY < r.bottom - 0.5) {
-                        ctx.beginPath();
-                        ctx.moveTo(wx, cursorY);
-                        ctx.lineTo(wx, r.bottom);
-                        ctx.stroke();
-                    }
-                    ctx.restore();
-
-                    for (const hole of sortedHoles) {
-                        const hy = normToPxY(hole.yNorm);
-                        const openPx = Math.max(4, hole.currentSizeNorm * r.height);
-                        const halfPx = openPx * 0.5;
-
-                        const isHovered = gameMode === 'playing' && pointer.hovered && pointer.hovered.hole.id === hole.id;
-                        const isLocked = wi === 0 && st.attacker.lockedHoleIds.includes(hole.id);
-                        const workers = getHoleDefenders(st, hole.id);
-                        const patchingWorkers = workers.filter((d) => d.state === 'patching');
-                        const isPatching = patchingWorkers.length > 0;
-                        const hasQueue = hole.queueTickets.length > 0;
-                        const hasHumanWorker = workers.some((d) => d.type === 'human');
-                        const hasAiWorker = workers.some((d) => d.type === 'ai');
-                        const activeSynergy = isHoleInActiveSynergy(st, hole.id);
-
-                        const plan = planHoleAction(st, wall, hole, false);
-                        const canAfford = plan.canAfford;
-
-                        ctx.save();
-
-                        if (isPatching && hole.logicalSizeNorm > hole.currentSizeNorm + 0.008) {
-                            const logHalfPx = (hole.logicalSizeNorm * r.height) * 0.5;
-                            ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-                            ctx.lineWidth = 1;
-                            ctx.setLineDash([2, 3]);
-                            ctx.beginPath();
-                            ctx.moveTo(wx - 7, hy - logHalfPx);
-                            ctx.lineTo(wx + 7, hy - logHalfPx);
-                            ctx.moveTo(wx - 7, hy + logHalfPx);
-                            ctx.lineTo(wx + 7, hy + logHalfPx);
-                            ctx.stroke();
-                            ctx.setLineDash([]);
-                        }
-
-                        ctx.fillStyle = activeSynergy
-                            ? `rgba(0, 245, 212, ${0.22 + pulse * 0.14})`
-                            : isPatching
-                                ? `rgba(57, 255, 20, ${0.16 + pulse * 0.1})`
-                                : hasQueue
-                                    ? 'rgba(254, 228, 64, 0.2)'
-                                    : isLocked
-                                        ? `rgba(255, 30, 86, ${0.24 + pulse * 0.14})`
-                                        : 'rgba(255, 30, 86, 0.13)';
-                        ctx.fillRect(wx - 6, hy - halfPx, 12, openPx);
-
-                        let capColor;
-                        if (recallMode && isHovered && (hasQueue || workers.length > 0)) {
-                            capColor = '#ffbe0b';
-                        } else if (activeSynergy || (hasHumanWorker && hasAiWorker)) {
-                            capColor = '#00f5d4';
-                        } else if (hasHumanWorker) {
-                            capColor = '#39ff14';
-                        } else if (hasAiWorker) {
-                            capColor = '#c77dff';
-                        } else if (hasQueue) {
-                            capColor = '#fee440';
-                        } else if (isLocked) {
-                            capColor = '#ff1e56';
-                        } else if (isHovered) {
-                            capColor = '#00f5d4';
-                        } else if (plan.unitType === 'ai') {
-                            capColor = '#c77dff';
-                        } else {
-                            capColor = '#ffbe0b';
-                        }
-
-                        ctx.strokeStyle = capColor;
-                        ctx.lineWidth = isHovered || isLocked || activeSynergy ? 3 : 2;
-                        ctx.shadowColor = capColor;
-                        ctx.shadowBlur = isHovered || isLocked || activeSynergy ? 12 : 6;
-                        ctx.beginPath();
-                        ctx.moveTo(wx - 8, hy - halfPx);
-                        ctx.lineTo(wx + 8, hy - halfPx);
-                        ctx.moveTo(wx - 8, hy + halfPx);
-                        ctx.lineTo(wx + 8, hy + halfPx);
-                        ctx.stroke();
-                        ctx.shadowBlur = 0;
-
-                        if (isLocked) {
-                            ctx.strokeStyle = '#ff1e56';
-                            ctx.lineWidth = 1.5;
-                            ctx.beginPath();
-                            ctx.arc(wx, hy, 14 + pulse * 3, 0, Math.PI * 2);
-                            ctx.stroke();
-                        }
-
-                        let topTagOffsetPx = hy - halfPx - 6;
-                        if (hole.foothold && wi < st.walls.length - 1) {
-                            const sc = 1 + Math.sin(hole.foothold.pulse) * 0.18;
-                            ctx.fillStyle = '#ff6b00';
-                            ctx.shadowColor = '#ff6b00';
-                            ctx.shadowBlur = 12;
-                            ctx.beginPath();
-                            ctx.moveTo(wx + 14 * sc, hy);
-                            ctx.lineTo(wx + 4, hy - 6 * sc);
-                            ctx.lineTo(wx + 4, hy + 6 * sc);
-                            ctx.closePath();
-                            ctx.fill();
-                            ctx.shadowBlur = 0;
-
-                            ctx.fillStyle = '#ff9f1c';
-                            ctx.font = '800 8.5px Orbitron, sans-serif';
-                            ctx.textAlign = 'center';
-                            ctx.fillText('SHELL', wx, topTagOffsetPx);
-                            topTagOffsetPx -= 12;
-                        } else if (hole.breachHits > 0 && wi < st.walls.length - 1) {
-                            ctx.fillStyle = '#ff7597';
-                            ctx.font = '700 9px "Share Tech Mono", monospace';
-                            ctx.textAlign = 'center';
-                            ctx.fillText(`${hole.breachHits}/${st.cfg.footholdHits}`, wx, topTagOffsetPx + 1);
-                            topTagOffsetPx -= 11;
-                        }
-
-                        if (activeSynergy) {
-                            const supText = 'SUPERVISED';
-                            ctx.font = '800 8px Orbitron, sans-serif';
-                            const supW = ctx.measureText(supText).width + 8;
-                            const supH = 12;
-                            const supY = Math.max(r.top + 8, topTagOffsetPx - 5);
-
-                            ctx.fillStyle = 'rgba(4, 24, 32, 0.92)';
-                            ctx.strokeStyle = '#00f5d4';
-                            ctx.shadowColor = '#00f5d4';
-                            ctx.shadowBlur = 8;
-                            ctx.lineWidth = 1;
-                            ctx.beginPath();
-                            ctx.roundRect(wx - supW * 0.5, supY - supH * 0.5, supW, supH, 3);
-                            ctx.fill();
-                            ctx.stroke();
-                            ctx.shadowBlur = 0;
-
-                            ctx.fillStyle = '#00f5d4';
-                            ctx.textAlign = 'center';
-                            ctx.textBaseline = 'middle';
-                            ctx.fillText(supText, wx, supY + 0.5);
-                        }
-
-                        const badgeText = formatHolePillBadge(hole, workers, patchingWorkers, plan.cost);
-
-                        ctx.font = '700 10.5px "Share Tech Mono", monospace';
-                        const pillW = Math.max(34, ctx.measureText(badgeText).width + 10);
-                        const pillH = 17;
-                        const pillX = wx - pillW * 0.5;
-                        const pillY = hy - pillH * 0.5;
-
-                        ctx.fillStyle = workers.length > 0
-                            ? 'rgba(8, 28, 22, 0.93)'
-                            : hasQueue
-                                ? 'rgba(30, 24, 6, 0.94)'
-                                : canAfford
-                                    ? 'rgba(8, 12, 28, 0.92)'
-                                    : 'rgba(36, 8, 18, 0.92)';
-                        ctx.beginPath();
-                        ctx.roundRect(pillX, pillY, pillW, pillH, 4);
-                        ctx.fill();
-
-                        ctx.strokeStyle = workers.length > 0 || hasQueue || isHovered
-                            ? capColor
-                            : canAfford
-                                ? (isLocked ? '#ff1e56' : plan.unitType === 'ai' ? '#c77dff' : '#ffbe0b')
-                                : '#ff1e56';
-                        ctx.lineWidth = isHovered ? 2 : 1.2;
-                        ctx.stroke();
-
-                        ctx.fillStyle = workers.length > 0 || hasQueue
-                            ? capColor
-                            : canAfford
-                                ? (plan.unitType === 'ai' ? '#f1dbff' : '#ffffff')
-                                : '#ff7597';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText(badgeText, wx, hy + 0.5);
-
-                        if (isHovered) {
-                            ctx.font = '700 9px "Share Tech Mono", monospace';
-                            if (recallMode) {
-                                if (hasQueue) {
-                                    const topTicket = hole.queueTickets[hole.queueTickets.length - 1];
-                                    ctx.fillStyle = '#fee440';
-                                    ctx.fillText(`CANCEL Q (+$${topTicket.paidCost})`, wx, hy + halfPx + 11);
-                                } else if (workers.length > 0) {
-                                    const target = pickWorkerToRecallFromHole(st, hole.id);
-                                    ctx.fillStyle = '#ffbe0b';
-                                    ctx.fillText(`RECALL ${target ? target.label : 'UNIT'} (NO REFUND)`, wx, hy + halfPx + 11);
-                                } else {
-                                    ctx.fillStyle = '#8499be';
-                                    ctx.fillText('RECALL MODE · UNTOUCHED', wx, hy + halfPx + 11);
-                                }
-                            } else if (plan.blockedReason) {
-                                ctx.fillStyle = '#ffbe0b';
-                                ctx.fillText(plan.blockedReason, wx, hy + halfPx + 11);
-                            } else {
-                                const uType = plan.unitType === 'ai' ? 'ai' : 'human';
-                                const estSec = computeScaledWeldDuration(hole.logicalSizeNorm, uType);
-                                const costPrefix = workers.length > 0 ? `+$${plan.cost} · ` : `$${plan.cost} · `;
-                                let subHint = `${costPrefix}${estSec.toFixed(1)}s`;
-
-                                if (plan.isEscrowAny) {
-                                    subHint = `$${plan.cost} ESCROW (AI:$${plan.aiCost})`;
-                                } else if (uType === 'human') {
-                                    const estHp = Math.round(estSec * getHumanWeldDrainRate(st));
-                                    subHint += ` · -${estHp}%HP`;
-                                } else {
-                                    const humanSupervisedNow = isHoleActivelySupervised(st, hole.id);
-                                    subHint += humanSupervisedNow ? ' · AI 0%REG' : ' · AI 0.15×';
-                                }
-
-                                ctx.fillStyle = plan.isEscrowAny
-                                    ? '#fee440'
-                                    : uType === 'ai'
-                                        ? (isHoleActivelySupervised(st, hole.id) ? '#00f5d4' : '#e5c2ff')
-                                        : '#9ef01a';
-                                ctx.fillText(subHint, wx, hy + halfPx + 11);
-                            }
-                        }
-
-                        ctx.restore();
-                    }
-                }
-            }
-
-            function drawHoverDispatchPreview(st) {
-                if (gameMode !== 'playing' || !pointer.hovered || recallMode) return;
-                const { wall, hole } = pointer.hovered;
-
-                const plan = planHoleAction(st, wall, hole, false);
-                if (plan.blockedReason) return;
-
-                let preview = null;
-                if (plan.responder && !plan.willQueue) {
-                    preview = { defender: plan.responder, queued: false };
-                } else {
-                    preview = previewResponder(st, wall.xNorm, hole, plan.desiredType);
-                }
-                if (!preview) return;
-
-                const d = preview.defender;
-                const canAfford = plan.canAfford;
-
-                ctx.save();
-                ctx.strokeStyle = !canAfford
-                    ? 'rgba(255, 30, 86, 0.45)'
-                    : preview.queued
-                        ? 'rgba(254, 228, 64, 0.55)'
-                        : d.type === 'ai'
-                            ? 'rgba(199, 125, 255, 0.65)'
-                            : 'rgba(57, 255, 20, 0.65)';
+            if (isLocked) {
+                ctx.strokeStyle = '#ff1e56';
                 ctx.lineWidth = 1.5;
-                ctx.setLineDash([5, 5]);
                 ctx.beginPath();
-                ctx.moveTo(normToPxX(d.xNorm), normToPxY(d.yNorm));
-                if (preview.queued && d.state !== 'idle') {
-                    ctx.lineTo(normToPxX(HOME_BASE_X_NORM), normToPxY(d.homeYNorm));
-                }
-                ctx.lineTo(normToPxX(wall.xNorm), normToPxY(hole.yNorm));
+                ctx.arc(wx, hy, 14 + pulse * 3, 0, Math.PI * 2);
                 ctx.stroke();
-                ctx.setLineDash([]);
-                ctx.restore();
             }
 
-            function drawSynergyLinks(st) {
-                for (const wall of st.walls) {
-                    for (const hole of wall.holes) {
-                        const patching = getHolePatchingDefenders(st, hole.id);
-                        if (patching.length < 2) continue;
-
-                        const human = patching.find((d) => d.type === 'human');
-                        if (!human) continue;
-
-                        const ais = patching.filter((d) => d.type === 'ai');
-                        if (ais.length === 0) continue;
-
-                        const hx = normToPxX(human.xNorm);
-                        const hy = normToPxY(human.yNorm);
-                        const pulse = 0.6 + 0.4 * Math.sin(st.elapsed * 10 + hole.id);
-
-                        for (let i = 0; i < ais.length; i++) {
-                            const ai = ais[i];
-                            const ax = normToPxX(ai.xNorm);
-                            const ay = normToPxY(ai.yNorm);
-                            const dist = Math.max(12, Math.abs(ay - hy));
-                            const bulgeX = 16 + Math.min(20, dist * 0.42) + Math.sin(st.elapsed * 9 + i * 1.7) * 3;
-                            const ctrlX = Math.max(hx, ax) + bulgeX;
-                            const ctrlY = (hy + ay) * 0.5;
-
-                            const grad = ctx.createLinearGradient(hx, hy, ax, ay);
-                            grad.addColorStop(0, '#00f5d4');
-                            grad.addColorStop(0.5, '#7bf1ff');
-                            grad.addColorStop(1, '#c77dff');
-
-                            ctx.save();
-                            ctx.strokeStyle = grad;
-                            ctx.shadowColor = '#00f5d4';
-                            ctx.shadowBlur = 12 + pulse * 6;
-                            ctx.lineWidth = 2.4;
-                            ctx.beginPath();
-                            ctx.moveTo(hx + 6, hy);
-                            ctx.quadraticCurveTo(ctrlX, ctrlY, ax + 6, ay);
-                            ctx.stroke();
-
-                            ctx.shadowBlur = 0;
-                            ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
-                            ctx.lineWidth = 1;
-                            ctx.setLineDash([4, 5]);
-                            ctx.lineDashOffset = -(st.elapsed * 28);
-                            ctx.beginPath();
-                            ctx.moveTo(hx + 6, hy);
-                            ctx.quadraticCurveTo(ctrlX, ctrlY, ax + 6, ay);
-                            ctx.stroke();
-                            ctx.setLineDash([]);
-                            ctx.restore();
-                        }
-                    }
-                }
-            }
-
-            function drawAttacker(st) {
-                const att = st.attacker;
-                const ax = normToPxX(ATTACKER_X_NORM) - att.recoil * 7;
-                const ay = normToPxY(att.yNorm);
-                const wall1 = st.walls[0];
-                const locked = getLockedWall1Holes(st);
-                const isLocked = locked.length > 0 && wall1;
-                const isOverdrive = att.status === 'OVERDRIVE';
-
-                ctx.save();
-                if (isLocked) {
-                    const narrowRad = ((att.spreadDeg / 3) * Math.PI) / 180;
-                    const wx = normToPxX(wall1.xNorm);
-                    for (const lh of locked) {
-                        const hy = normToPxY(lh.yNorm);
-                        const ang = Math.atan2(hy - ay, Math.max(24, wx - (ax + 14)));
-                        const dist = Math.hypot(wx - (ax + 14), hy - ay);
-
-                        const grad = ctx.createLinearGradient(ax + 14, ay, wx, hy);
-                        grad.addColorStop(0, 'rgba(255, 30, 86, 0.34)');
-                        grad.addColorStop(1, 'rgba(255, 30, 86, 0.06)');
-                        ctx.fillStyle = grad;
-                        ctx.beginPath();
-                        ctx.moveTo(ax + 14, ay);
-                        ctx.arc(ax + 14, ay, dist, ang - narrowRad * 0.5, ang + narrowRad * 0.5);
-                        ctx.closePath();
-                        ctx.fill();
-
-                        ctx.strokeStyle = 'rgba(255, 55, 115, 0.6)';
-                        ctx.lineWidth = 1.2;
-                        ctx.setLineDash([5, 5]);
-                        ctx.beginPath();
-                        ctx.moveTo(ax + 14, ay);
-                        ctx.lineTo(wx, hy);
-                        ctx.stroke();
-                        ctx.setLineDash([]);
-                    }
-                } else {
-                    const spreadRad = (att.spreadDeg * Math.PI) / 180;
-                    const dxW1 = wall1 ? Math.max(30, normToPxX(wall1.xNorm) - (ax + 14)) : 180;
-                    const coneLen = Math.min(canvasW * 0.55, dxW1 / Math.max(0.35, Math.cos(att.scanAngleRad)));
-                    const endX = ax + 14 + Math.cos(att.scanAngleRad) * coneLen;
-                    const endY = ay + Math.sin(att.scanAngleRad) * coneLen;
-
-                    const grad = ctx.createLinearGradient(ax + 14, ay, endX, endY);
-                    grad.addColorStop(0, isOverdrive ? 'rgba(254, 228, 64, 0.26)' : 'rgba(255, 30, 86, 0.22)');
-                    grad.addColorStop(1, 'rgba(255, 30, 86, 0.01)');
-                    ctx.fillStyle = grad;
-                    ctx.beginPath();
-                    ctx.moveTo(ax + 14, ay);
-                    ctx.arc(ax + 14, ay, coneLen, att.scanAngleRad - spreadRad * 0.5, att.scanAngleRad + spreadRad * 0.5);
-                    ctx.closePath();
-                    ctx.fill();
-
-                    ctx.strokeStyle = isOverdrive ? 'rgba(254, 228, 64, 0.45)' : 'rgba(255, 30, 86, 0.34)';
-                    ctx.lineWidth = 1;
-                    ctx.setLineDash([5, 6]);
-                    ctx.beginPath();
-                    ctx.moveTo(ax + 14, ay);
-                    ctx.lineTo(
-                        ax + 14 + Math.cos(att.scanAngleRad - spreadRad * 0.5) * coneLen,
-                        ay + Math.sin(att.scanAngleRad - spreadRad * 0.5) * coneLen
-                    );
-                    ctx.moveTo(ax + 14, ay);
-                    ctx.lineTo(
-                        ax + 14 + Math.cos(att.scanAngleRad + spreadRad * 0.5) * coneLen,
-                        ay + Math.sin(att.scanAngleRad + spreadRad * 0.5) * coneLen
-                    );
-                    ctx.stroke();
-                    ctx.setLineDash([]);
-                }
-
-                if (isOverdrive && wall1 && Math.random() < 0.7) {
-                    const wx = normToPxX(wall1.xNorm);
-                    const ty = normToPxY(0.1 + Math.random() * 0.8);
-                    ctx.strokeStyle = '#fee440';
-                    ctx.shadowColor = '#fee440';
-                    ctx.shadowBlur = 10;
-                    ctx.lineWidth = 1.4;
-                    ctx.beginPath();
-                    ctx.moveTo(ax + 18, ay);
-                    ctx.lineTo((ax + wx) * 0.5, (ay + ty) * 0.5 + (Math.random() - 0.5) * 34);
-                    ctx.lineTo(wx - 4, ty);
-                    ctx.stroke();
-                    ctx.shadowBlur = 0;
-                }
-
-                const primaryCol = isOverdrive ? '#fee440' : '#ff1e56';
-                const barrelAng = isLocked
-                    ? Math.atan2(normToPxY(locked[0].yNorm) - ay, Math.max(24, normToPxX(wall1.xNorm) - ax))
-                    : att.scanAngleRad;
-
-                ctx.save();
-                ctx.translate(ax, ay);
-                ctx.rotate(barrelAng);
-                ctx.fillStyle = '#260918';
-                ctx.strokeStyle = primaryCol;
-                ctx.lineWidth = 2;
+            let topTagOffsetPx = hy - halfPx - 6;
+            if (hole.foothold && wi < st.walls.length - 1) {
+                const sc = 1 + Math.sin(hole.foothold.pulse) * 0.18;
+                ctx.fillStyle = '#ff6b00';
+                ctx.shadowColor = '#ff6b00';
+                ctx.shadowBlur = 12;
                 ctx.beginPath();
-                ctx.roundRect(4, -6.5, 22, 13, 3);
-                ctx.fill();
-                ctx.stroke();
-
-                if (att.muzzleFlash > 0.05) {
-                    ctx.fillStyle = `rgba(254, 228, 64, ${att.muzzleFlash})`;
-                    ctx.shadowColor = '#fee440';
-                    ctx.shadowBlur = 16;
-                    ctx.beginPath();
-                    ctx.arc(28, 0, 9 * att.muzzleFlash, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-                ctx.restore();
-
-                const cdFrac = 1 - Math.max(0, Math.min(1, st.fireTimer / st.effectiveCooldown));
-                ctx.strokeStyle = 'rgba(255, 30, 86, 0.2)';
-                ctx.lineWidth = 3;
-                ctx.beginPath();
-                ctx.arc(ax, ay, 25, 0, Math.PI * 2);
-                ctx.stroke();
-
-                ctx.strokeStyle = primaryCol;
-                ctx.shadowColor = primaryCol;
-                ctx.shadowBlur = 14;
-                ctx.beginPath();
-                ctx.arc(ax, ay, 25, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * cdFrac);
-                ctx.stroke();
-
-                ctx.fillStyle = '#170512';
-                ctx.lineWidth = 2;
-                ctx.beginPath();
-                for (let i = 0; i < 6; i++) {
-                    const a = (i * Math.PI) / 3 + st.elapsed * (isOverdrive ? 3.0 : 0.7);
-                    const hx = ax + Math.cos(a) * 17;
-                    const hy = ay + Math.sin(a) * 17;
-                    if (i === 0) ctx.moveTo(hx, hy);
-                    else ctx.lineTo(hx, hy);
-                }
+                ctx.moveTo(wx + 14 * sc, hy);
+                ctx.lineTo(wx + 4, hy - 6 * sc);
+                ctx.lineTo(wx + 4, hy + 6 * sc);
                 ctx.closePath();
                 ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = '#ff9f1c';
+                ctx.font = '800 8.5px Orbitron, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('SHELL', wx, topTagOffsetPx);
+                topTagOffsetPx -= 12;
+            } else if (hole.breachHits > 0 && wi < st.walls.length - 1) {
+                ctx.fillStyle = '#ff7597';
+                ctx.font = '700 9px "Share Tech Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${hole.breachHits}/${st.cfg.footholdHits}`, wx, topTagOffsetPx + 1);
+                topTagOffsetPx -= 11;
+            }
+
+            if (activeSynergy) {
+                const supText = 'SUPERVISED';
+                ctx.font = '800 8px Orbitron, sans-serif';
+                const supW = ctx.measureText(supText).width + 8;
+                const supH = 12;
+                const supY = Math.max(r.top + 8, topTagOffsetPx - 5);
+
+                ctx.fillStyle = 'rgba(4, 24, 32, 0.92)';
+                ctx.strokeStyle = '#00f5d4';
+                ctx.shadowColor = '#00f5d4';
+                ctx.shadowBlur = 8;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(wx - supW * 0.5, supY - supH * 0.5, supW, supH, 3);
+                ctx.fill();
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = '#00f5d4';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(supText, wx, supY + 0.5);
+            }
+
+            const badgeText = formatHolePillBadge(hole, workers, patchingWorkers, plan.cost);
+
+            ctx.font = '700 10.5px "Share Tech Mono", monospace';
+            const pillW = Math.max(34, ctx.measureText(badgeText).width + 10);
+            const pillH = 17;
+            const pillX = wx - pillW * 0.5;
+            const pillY = hy - pillH * 0.5;
+
+            ctx.fillStyle = workers.length > 0
+                ? 'rgba(8, 28, 22, 0.93)'
+                : hasQueue
+                    ? 'rgba(30, 24, 6, 0.94)'
+                    : canAfford
+                        ? 'rgba(8, 12, 28, 0.92)'
+                        : 'rgba(36, 8, 18, 0.92)';
+            ctx.beginPath();
+            ctx.roundRect(pillX, pillY, pillW, pillH, 4);
+            ctx.fill();
+
+            ctx.strokeStyle = workers.length > 0 || hasQueue || isHovered
+                ? capColor
+                : canAfford
+                    ? (isLocked ? '#ff1e56' : plan.unitType === 'ai' ? '#c77dff' : '#ffbe0b')
+                    : '#ff1e56';
+            ctx.lineWidth = isHovered ? 2 : 1.2;
+            ctx.stroke();
+
+            ctx.fillStyle = workers.length > 0 || hasQueue
+                ? capColor
+                : canAfford
+                    ? (plan.unitType === 'ai' ? '#f1dbff' : '#ffffff')
+                    : '#ff7597';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(badgeText, wx, hy + 0.5);
+
+            if (isHovered) {
+                ctx.font = '700 9px "Share Tech Mono", monospace';
+                if (recallMode) {
+                    if (hasQueue) {
+                        const topTicket = hole.queueTickets[hole.queueTickets.length - 1];
+                        ctx.fillStyle = '#fee440';
+                        ctx.fillText(`CANCEL Q (+$${topTicket.paidCost})`, wx, hy + halfPx + 11);
+                    } else if (workers.length > 0) {
+                        const target = pickWorkerToRecallFromHole(st, hole.id);
+                        ctx.fillStyle = '#ffbe0b';
+                        ctx.fillText(`RECALL ${target ? target.label : 'UNIT'} (NO REFUND)`, wx, hy + halfPx + 11);
+                    } else {
+                        ctx.fillStyle = '#8499be';
+                        ctx.fillText('RECALL MODE · UNTOUCHED', wx, hy + halfPx + 11);
+                    }
+                } else if (plan.blockedReason) {
+                    ctx.fillStyle = '#ffbe0b';
+                    ctx.fillText(plan.blockedReason, wx, hy + halfPx + 11);
+                } else {
+                    const uType = plan.unitType === 'ai' ? 'ai' : 'human';
+                    const estSec = computeScaledWeldDuration(hole.logicalSizeNorm, uType);
+                    const costPrefix = workers.length > 0 ? `+$${plan.cost} · ` : `$${plan.cost} · `;
+                    let subHint = `${costPrefix}${estSec.toFixed(1)}s`;
+
+                    if (plan.isEscrowAny) {
+                        subHint = `$${plan.cost} ESCROW (AI:$${plan.aiCost})`;
+                    } else if (uType === 'human') {
+                        const estHp = Math.round(estSec * getHumanWeldDrainRate(st));
+                        subHint += ` · -${estHp}%HP`;
+                    } else {
+                        const humanSupervisedNow = isHoleActivelySupervised(st, hole.id);
+                        subHint += humanSupervisedNow ? ' · AI 0%REG' : ' · AI 0.15×';
+                    }
+
+                    ctx.fillStyle = plan.isEscrowAny
+                        ? '#fee440'
+                        : uType === 'ai'
+                            ? (isHoleActivelySupervised(st, hole.id) ? '#00f5d4' : '#e5c2ff')
+                            : '#9ef01a';
+                    ctx.fillText(subHint, wx, hy + halfPx + 11);
+                }
+            }
+
+            ctx.restore();
+        }
+    }
+}
+
+function drawHoverDispatchPreview(st) {
+    if (gameMode !== 'playing' || !pointer.hovered || recallMode) return;
+    const { wall, hole } = pointer.hovered;
+
+    const plan = planHoleAction(st, wall, hole, false);
+    if (plan.blockedReason) return;
+
+    let preview = null;
+    if (plan.responder && !plan.willQueue) {
+        preview = { defender: plan.responder, queued: false };
+    } else {
+        preview = previewResponder(st, wall.xNorm, hole, plan.desiredType);
+    }
+    if (!preview) return;
+
+    const d = preview.defender;
+    const canAfford = plan.canAfford;
+
+    ctx.save();
+    ctx.strokeStyle = !canAfford
+        ? 'rgba(255, 30, 86, 0.45)'
+        : preview.queued
+            ? 'rgba(254, 228, 64, 0.55)'
+            : d.type === 'ai'
+                ? 'rgba(199, 125, 255, 0.65)'
+                : 'rgba(57, 255, 20, 0.65)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(normToPxX(d.xNorm), normToPxY(d.yNorm));
+    if (preview.queued && d.state !== 'idle') {
+        ctx.lineTo(normToPxX(HOME_BASE_X_NORM), normToPxY(d.homeYNorm));
+    }
+    ctx.lineTo(normToPxX(wall.xNorm), normToPxY(hole.yNorm));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+}
+
+function drawSynergyLinks(st) {
+    for (const wall of st.walls) {
+        for (const hole of wall.holes) {
+            const patching = getHolePatchingDefenders(st, hole.id);
+            if (patching.length < 2) continue;
+
+            const human = patching.find((d) => d.type === 'human');
+            if (!human) continue;
+
+            const ais = patching.filter((d) => d.type === 'ai');
+            if (ais.length === 0) continue;
+
+            const hx = normToPxX(human.xNorm);
+            const hy = normToPxY(human.yNorm);
+            const pulse = 0.6 + 0.4 * Math.sin(st.elapsed * 10 + hole.id);
+
+            for (let i = 0; i < ais.length; i++) {
+                const ai = ais[i];
+                const ax = normToPxX(ai.xNorm);
+                const ay = normToPxY(ai.yNorm);
+                const dist = Math.max(12, Math.abs(ay - hy));
+                const bulgeX = 16 + Math.min(20, dist * 0.42) + Math.sin(st.elapsed * 9 + i * 1.7) * 3;
+                const ctrlX = Math.max(hx, ax) + bulgeX;
+                const ctrlY = (hy + ay) * 0.5;
+
+                const grad = ctx.createLinearGradient(hx, hy, ax, ay);
+                grad.addColorStop(0, '#00f5d4');
+                grad.addColorStop(0.5, '#7bf1ff');
+                grad.addColorStop(1, '#c77dff');
+
+                ctx.save();
+                ctx.strokeStyle = grad;
+                ctx.shadowColor = '#00f5d4';
+                ctx.shadowBlur = 12 + pulse * 6;
+                ctx.lineWidth = 2.4;
+                ctx.beginPath();
+                ctx.moveTo(hx + 6, hy);
+                ctx.quadraticCurveTo(ctrlX, ctrlY, ax + 6, ay);
                 ctx.stroke();
 
-                ctx.fillStyle = primaryCol;
-                ctx.beginPath();
-                ctx.arc(ax + 2, ay, 4.5, 0, Math.PI * 2);
-                ctx.fill();
-
                 ctx.shadowBlur = 0;
-                ctx.font = '800 9.5px Orbitron, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText(
-                    isOverdrive ? 'FUZZ 3×' : isLocked ? 'LOCKED' : 'ARTEX AI',
-                    ax,
-                    ay + 40
-                );
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 5]);
+                ctx.lineDashOffset = -(st.elapsed * 28);
+                ctx.beginPath();
+                ctx.moveTo(hx + 6, hy);
+                ctx.quadraticCurveTo(ctrlX, ctrlY, ax + 6, ay);
+                ctx.stroke();
+                ctx.setLineDash([]);
                 ctx.restore();
             }
+        }
+    }
+}
+function drawAttacker(st) {
+    const att = st.attacker;
+    const ax = normToPxX(ATTACKER_X_NORM) - att.recoil * 7;
+    const ay = normToPxY(att.yNorm);
+    const wall1 = st.walls[0];
+    const locked = getLockedWall1Holes(st);
+    const isLocked = locked.length > 0 && wall1;
+    const isOverdrive = att.status === 'OVERDRIVE';
 
-            function drawDefenders(st) {
-                const blink = Math.sin(st.elapsed * 12) > 0;
+    ctx.save();
+    if (isLocked) {
+        const narrowRad = ((att.spreadDeg / 3) * Math.PI) / 180;
+        const wx = normToPxX(wall1.xNorm);
+        for (const lh of locked) {
+            const hy = normToPxY(lh.yNorm);
+            const ang = Math.atan2(hy - ay, Math.max(24, wx - (ax + 14)));
+            const dist = Math.hypot(wx - (ax + 14), hy - ay);
 
-                for (const d of st.defenders) {
-                    const isAi = d.type === 'ai';
-                    const isReturning = d.state === 'returning' || d.state === 'returning_burnout';
-                    const isBurnout = d.state === 'burned_out' || d.state === 'returning_burnout';
-                    const isHoveredForRecall = gameMode === 'playing' && pointer.hoveredDefender && pointer.hoveredDefender.id === d.id;
-                    const px = normToPxX(d.xNorm);
-                    const py = normToPxY(d.yNorm) + (d.state === 'idle' ? Math.sin(d.bobPhase) * 2.5 : 0);
+            const grad = ctx.createLinearGradient(ax + 14, ay, wx, hy);
+            grad.addColorStop(0, 'rgba(255, 30, 86, 0.34)');
+            grad.addColorStop(1, 'rgba(255, 30, 86, 0.06)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(ax + 14, ay);
+            ctx.arc(ax + 14, ay, dist, ang - narrowRad * 0.5, ang + narrowRad * 0.5);
+            ctx.closePath();
+            ctx.fill();
 
-                    ctx.save();
-                    if (d.state === 'moving') {
-                        const w = st.walls.find((wl) => wl.id === d.targetWallId);
-                        const h = w ? w.holes.find((hl) => hl.id === d.targetHoleId) : null;
-                        if (w && h) {
-                            const destYNorm = getDefenderHoleTargetYNorm(st, d, h);
-                            ctx.strokeStyle = isAi ? 'rgba(199, 125, 255, 0.35)' : 'rgba(57, 255, 20, 0.35)';
-                            ctx.setLineDash([4, 5]);
-                            ctx.lineWidth = 1.2;
-                            ctx.beginPath();
-                            ctx.moveTo(px, py);
-                            ctx.lineTo(normToPxX(w.xNorm + 0.02), normToPxY(destYNorm));
-                            ctx.stroke();
-                            ctx.setLineDash([]);
-                        }
-                    } else if (isReturning) {
-                        ctx.strokeStyle = isBurnout ? 'rgba(255, 30, 86, 0.4)' : 'rgba(255, 190, 11, 0.32)';
-                        ctx.setLineDash([3, 5]);
-                        ctx.lineWidth = 1.2;
-                        ctx.beginPath();
-                        ctx.moveTo(px, py);
-                        ctx.lineTo(normToPxX(HOME_BASE_X_NORM), normToPxY(d.homeYNorm));
-                        ctx.stroke();
-                        ctx.setLineDash([]);
-                    }
+            ctx.strokeStyle = 'rgba(255, 55, 115, 0.6)';
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(ax + 14, ay);
+            ctx.lineTo(wx, hy);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+    } else {
+        const spreadRad = (att.spreadDeg * Math.PI) / 180;
+        const dxW1 = wall1 ? Math.max(30, normToPxX(wall1.xNorm) - (ax + 14)) : 180;
+        const coneLen = Math.min(canvasW * 0.55, dxW1 / Math.max(0.35, Math.cos(att.scanAngleRad)));
+        const endX = ax + 14 + Math.cos(att.scanAngleRad) * coneLen;
+        const endY = ay + Math.sin(att.scanAngleRad) * coneLen;
 
-                    for (let i = 0; i < d.trail.length; i++) {
-                        const pt = d.trail[i];
-                        const frac = (i + 1) / d.trail.length;
-                        ctx.fillStyle = isBurnout
-                            ? `rgba(255, 30, 86, ${frac * 0.32})`
-                            : isAi
-                                ? `rgba(199, 125, 255, ${frac * 0.32})`
-                                : `rgba(0, 245, 212, ${frac * 0.32})`;
-                        ctx.beginPath();
-                        ctx.arc(normToPxX(pt.xNorm), normToPxY(pt.yNorm), 4 * frac, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
+        const grad = ctx.createLinearGradient(ax + 14, ay, endX, endY);
+        grad.addColorStop(0, isOverdrive ? 'rgba(254, 228, 64, 0.26)' : 'rgba(255, 30, 86, 0.22)');
+        grad.addColorStop(1, 'rgba(255, 30, 86, 0.01)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(ax + 14, ay);
+        ctx.arc(ax + 14, ay, coneLen, att.scanAngleRad - spreadRad * 0.5, att.scanAngleRad + spreadRad * 0.5);
+        ctx.closePath();
+        ctx.fill();
 
-                    if (d.state === 'patching') {
-                        const w = st.walls.find((wl) => wl.id === d.targetWallId);
-                        const h = w ? w.holes.find((hl) => hl.id === d.targetHoleId) : null;
-                        if (w && h) {
-                            const holeCenterPxY = normToPxY(h.yNorm);
-                            const beamTargetY = holeCenterPxY + (py - holeCenterPxY) * 0.35 + (Math.random() - 0.5) * 5;
-                            const supervisedNow = isAi && isHoleActivelySupervised(st, h.id);
-                            const beamCol = supervisedNow ? '#00f5d4' : isAi ? '#c77dff' : '#39ff14';
-                            ctx.strokeStyle = beamCol;
-                            ctx.shadowColor = beamCol;
-                            ctx.shadowBlur = 12;
-                            ctx.lineWidth = 2.5;
-                            ctx.beginPath();
-                            ctx.moveTo(px - 9, py);
-                            ctx.lineTo(normToPxX(w.xNorm) + 3, beamTargetY);
-                            ctx.stroke();
-                            ctx.shadowBlur = 0;
-                        }
-                    }
+        ctx.strokeStyle = isOverdrive ? 'rgba(254, 228, 64, 0.45)' : 'rgba(255, 30, 86, 0.34)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 6]);
+        ctx.beginPath();
+        ctx.moveTo(ax + 14, ay);
+        ctx.lineTo(
+            ax + 14 + Math.cos(att.scanAngleRad - spreadRad * 0.5) * coneLen,
+            ay + Math.sin(att.scanAngleRad - spreadRad * 0.5) * coneLen
+        );
+        ctx.moveTo(ax + 14, ay);
+        ctx.lineTo(
+            ax + 14 + Math.cos(att.scanAngleRad + spreadRad * 0.5) * coneLen,
+            ay + Math.sin(att.scanAngleRad + spreadRad * 0.5) * coneLen
+        );
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
 
-                    ctx.globalAlpha = isReturning ? 0.68 : 1.0;
+    if (isOverdrive && wall1 && Math.random() < 0.7) {
+        const wx = normToPxX(wall1.xNorm);
+        const ty = normToPxY(0.1 + Math.random() * 0.8);
+        ctx.strokeStyle = '#fee440';
+        ctx.shadowColor = '#fee440';
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(ax + 18, ay);
+        ctx.lineTo((ax + wx) * 0.5, (ay + ty) * 0.5 + (Math.random() - 0.5) * 34);
+        ctx.lineTo(wx - 4, ty);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+    }
 
-                    let unitCol;
-                    if (isHoveredForRecall) {
-                        unitCol = '#ffbe0b';
-                    } else if (isAi) {
-                        unitCol = (d.state === 'patching' && isHoleActivelySupervised(st, d.targetHoleId))
-                            ? '#00f5d4'
-                            : '#c77dff';
-                    } else if (isBurnout) {
-                        unitCol = blink ? '#ff1e56' : '#ff9f1c';
-                    } else if (d.state === 'idle') {
-                        unitCol = '#00f5d4';
-                    } else {
-                        unitCol = '#39ff14';
-                    }
+    const primaryCol = isOverdrive ? '#fee440' : '#ff1e56';
+    const barrelAng = isLocked
+        ? Math.atan2(normToPxY(locked[0].yNorm) - ay, Math.max(24, normToPxX(wall1.xNorm) - ax))
+        : att.scanAngleRad;
 
-                    ctx.fillStyle = isAi ? '#1b092b' : isBurnout ? '#290712' : '#061c24';
-                    ctx.strokeStyle = unitCol;
-                    ctx.shadowColor = unitCol;
-                    ctx.shadowBlur = isReturning ? 6 : 12;
-                    ctx.lineWidth = isHoveredForRecall ? 2.6 : 2;
+    ctx.save();
+    ctx.translate(ax, ay);
+    ctx.rotate(barrelAng);
+    ctx.fillStyle = '#260918';
+    ctx.strokeStyle = primaryCol;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(4, -6.5, 22, 13, 3);
+    ctx.fill();
+    ctx.stroke();
 
-                    if (isAi) {
-                        ctx.beginPath();
-                        ctx.roundRect(px - 9.5, py - 9.5, 19, 19, 4);
-                        ctx.fill();
-                        ctx.stroke();
-                    } else {
-                        ctx.beginPath();
-                        ctx.arc(px, py, 10.5, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.stroke();
-                    }
+    if (att.muzzleFlash > 0.05) {
+        ctx.fillStyle = `rgba(254, 228, 64, ${att.muzzleFlash})`;
+        ctx.shadowColor = '#fee440';
+        ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.arc(28, 0, 9 * att.muzzleFlash, 0, Math.PI * 2);
+        ctx.fill();
+    }
+    ctx.restore();
 
-                    if (isHoveredForRecall) {
-                        ctx.shadowBlur = 0;
-                        ctx.strokeStyle = '#ffbe0b';
-                        ctx.setLineDash([3, 3]);
-                        ctx.lineWidth = 1.6;
-                        ctx.beginPath();
-                        ctx.arc(px, py, 16, 0, Math.PI * 2);
-                        ctx.stroke();
-                        ctx.setLineDash([]);
+    const cdFrac = 1 - Math.max(0, Math.min(1, st.fireTimer / st.effectiveCooldown));
+    ctx.strokeStyle = 'rgba(255, 30, 86, 0.2)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(ax, ay, 25, 0, Math.PI * 2);
+    ctx.stroke();
 
-                        ctx.font = '800 8px Orbitron, sans-serif';
-                        ctx.fillStyle = '#ffbe0b';
-                        ctx.textAlign = 'center';
-                        ctx.fillText('× RECALL', px, py - 19);
-                    }
+    ctx.strokeStyle = primaryCol;
+    ctx.shadowColor = primaryCol;
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(ax, ay, 25, -Math.PI * 0.5, -Math.PI * 0.5 + Math.PI * 2 * cdFrac);
+    ctx.stroke();
 
-                    if (d.state === 'patching' && d.patchProgress > 0) {
-                        ctx.shadowBlur = 0;
-                        ctx.strokeStyle = isAi ? '#fee440' : '#00f5d4';
-                        ctx.lineWidth = 2;
-                        ctx.beginPath();
-                        ctx.arc(
-                            px,
-                            py,
-                            13.5,
-                            -Math.PI * 0.5,
-                            -Math.PI * 0.5 + Math.PI * 2 * Math.min(1, d.patchProgress)
-                        );
-                        ctx.stroke();
-                    }
+    ctx.fillStyle = '#170512';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 + st.elapsed * (isOverdrive ? 3.0 : 0.7);
+        const hx = ax + Math.cos(a) * 17;
+        const hy = ay + Math.sin(a) * 17;
+        if (i === 0) ctx.moveTo(hx, hy);
+        else ctx.lineTo(hx, hy);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
 
-                    ctx.shadowBlur = 0;
-                    ctx.font = '800 8.5px Orbitron, sans-serif';
-                    ctx.fillStyle = '#ffffff';
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillText(isAi ? 'AI' : 'H', px, py + 0.5);
+    ctx.fillStyle = primaryCol;
+    ctx.beginPath();
+    ctx.arc(ax + 2, ay, 4.5, 0, Math.PI * 2);
+    ctx.fill();
 
-                    if (!isAi) {
-                        ctx.globalAlpha = 1.0;
-                        const barW = 24;
-                        const barH = 4;
-                        const bx = px - barW * 0.5;
-                        const by = py + 14;
-                        const hpFrac = Math.max(0, Math.min(1, d.hp / d.maxHp));
-                        const hpCol = isBurnout
-                            ? '#ff1e56'
-                            : hpFrac > 0.5
-                                ? '#39ff14'
-                                : hpFrac > 0.2
-                                    ? '#ffbe0b'
-                                    : '#ff1e56';
+    ctx.shadowBlur = 0;
+    ctx.font = '800 9.5px Orbitron, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+        isOverdrive ? 'FUZZ 3×' : isLocked ? 'LOCKED' : 'ARTEX AI',
+        ax,
+        ay + 40
+    );
+    ctx.restore();
+}
 
-                        ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
-                        ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
-                        ctx.fillStyle = hpCol;
-                        ctx.fillRect(bx, by, barW * hpFrac, barH);
+function drawDefenders(st) {
+    const blink = Math.sin(st.elapsed * 12) > 0;
 
-                        if (isBurnout) {
-                            ctx.font = '800 8px Orbitron, sans-serif';
-                            ctx.fillStyle = '#ff6b95';
-                            ctx.fillText('BURN', px, py - 15);
-                        }
-                    }
+    for (const d of st.defenders) {
+        const isAi = d.type === 'ai';
+        const isReturning = d.state === 'returning' || d.state === 'returning_burnout';
+        const isBurnout = d.state === 'burned_out' || d.state === 'returning_burnout';
+        const isHoveredForRecall = gameMode === 'playing' && pointer.hoveredDefender && pointer.hoveredDefender.id === d.id;
+        const px = normToPxX(d.xNorm);
+        const py = normToPxY(d.yNorm) + (d.state === 'idle' ? Math.sin(d.bobPhase) * 2.5 : 0);
 
-                    ctx.restore();
-                }
+        ctx.save();
+        if (d.state === 'moving') {
+            const w = st.walls.find((wl) => wl.id === d.targetWallId);
+            const h = w ? w.holes.find((hl) => hl.id === d.targetHoleId) : null;
+            if (w && h) {
+                const destYNorm = getDefenderHoleTargetYNorm(st, d, h);
+                ctx.strokeStyle = isAi ? 'rgba(199, 125, 255, 0.35)' : 'rgba(57, 255, 20, 0.35)';
+                ctx.setLineDash([4, 5]);
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(px, py);
+                ctx.lineTo(normToPxX(w.xNorm + 0.02), normToPxY(destYNorm));
+                ctx.stroke();
+                ctx.setLineDash([]);
             }
+        } else if (isReturning) {
+            ctx.strokeStyle = isBurnout ? 'rgba(255, 30, 86, 0.4)' : 'rgba(255, 190, 11, 0.32)';
+            ctx.setLineDash([3, 5]);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(normToPxX(HOME_BASE_X_NORM), normToPxY(d.homeYNorm));
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
 
-            /**
-             * Renders projectiles and their trails strictly clamped inside `r.top` and `r.bottom`.
-             */
-            function drawBalls(st, r) {
-                const radius = getBallRadiusPx();
-                const minPxY = r.top + radius;
-                const maxPxY = r.bottom - radius;
+        for (let i = 0; i < d.trail.length; i++) {
+            const pt = d.trail[i];
+            const frac = (i + 1) / d.trail.length;
+            ctx.fillStyle = isBurnout
+                ? `rgba(255, 30, 86, ${frac * 0.32})`
+                : isAi
+                    ? `rgba(199, 125, 255, ${frac * 0.32})`
+                    : `rgba(0, 245, 212, ${frac * 0.32})`;
+            ctx.beginPath();
+            ctx.arc(normToPxX(pt.xNorm), normToPxY(pt.yNorm), 4 * frac, 0, Math.PI * 2);
+            ctx.fill();
+        }
 
-                for (const b of st.balls) {
-                    const col = b.isFoothold ? '#ff6b00' : '#ff1e56';
-                    const bx = normToPxX(b.xNorm);
-                    const by = Math.max(minPxY, Math.min(maxPxY, normToPxY(b.yNorm)));
-
-                    ctx.save();
-                    for (let i = 0; i < b.trail.length; i++) {
-                        const pt = b.trail[i];
-                        const frac = (i + 1) / b.trail.length;
-                        const tr = radius * frac * 0.85;
-                        const ty = Math.max(r.top + tr, Math.min(r.bottom - tr, normToPxY(pt.yNorm)));
-                        ctx.fillStyle = b.isFoothold
-                            ? `rgba(255, 107, 0, ${frac * 0.45})`
-                            : `rgba(255, 30, 86, ${frac * 0.48})`;
-                        ctx.beginPath();
-                        ctx.arc(normToPxX(pt.xNorm), ty, tr, 0, Math.PI * 2);
-                        ctx.fill();
-                    }
-
-                    ctx.fillStyle = '#ffffff';
-                    ctx.shadowColor = col;
-                    ctx.shadowBlur = 14;
-                    ctx.beginPath();
-                    ctx.arc(bx, by, b.isFoothold ? radius * 0.88 : radius, 0, Math.PI * 2);
-                    ctx.fill();
-
-                    ctx.strokeStyle = col;
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
-                    ctx.restore();
-                }
+        if (d.state === 'patching') {
+            const w = st.walls.find((wl) => wl.id === d.targetWallId);
+            const h = w ? w.holes.find((hl) => hl.id === d.targetHoleId) : null;
+            if (w && h) {
+                const holeCenterPxY = normToPxY(h.yNorm);
+                const beamTargetY = holeCenterPxY + (py - holeCenterPxY) * 0.35 + (Math.random() - 0.5) * 5;
+                const supervisedNow = isAi && isHoleActivelySupervised(st, h.id);
+                const beamCol = supervisedNow ? '#00f5d4' : isAi ? '#c77dff' : '#39ff14';
+                ctx.strokeStyle = beamCol;
+                ctx.shadowColor = beamCol;
+                ctx.shadowBlur = 12;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(px - 9, py);
+                ctx.lineTo(normToPxX(w.xNorm) + 3, beamTargetY);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
             }
+        }
 
-            function drawEffects(st) {
-                for (const beam of st.reaBeams) {
-                    ctx.save();
-                    ctx.strokeStyle = `rgba(199, 125, 255, ${beam.life})`;
-                    ctx.shadowColor = '#c77dff';
-                    ctx.shadowBlur = 18;
-                    ctx.lineWidth = 3.5 * beam.life + 1;
-                    ctx.beginPath();
-                    ctx.moveTo(normToPxX(beam.x1Norm), normToPxY(beam.y1Norm));
-                    ctx.lineTo(normToPxX(beam.x2Norm), normToPxY(beam.y2Norm));
-                    ctx.stroke();
-                    ctx.restore();
-                }
+        ctx.globalAlpha = isReturning ? 0.68 : 1.0;
 
-                for (const ring of st.rings) {
-                    const alpha = Math.max(0, ring.life / ring.maxLife);
-                    const rad = 4 + (ring.maxRadiusPx - 4) * (1 - alpha);
-                    ctx.save();
-                    ctx.globalAlpha = alpha;
-                    ctx.strokeStyle = ring.color;
-                    ctx.lineWidth = 2.2;
-                    ctx.beginPath();
-                    ctx.arc(normToPxX(ring.xNorm), normToPxY(ring.yNorm), rad, 0, Math.PI * 2);
-                    ctx.stroke();
-                    ctx.restore();
-                }
+        let unitCol;
+        if (isHoveredForRecall) {
+            unitCol = '#ffbe0b';
+        } else if (isAi) {
+            unitCol = (d.state === 'patching' && isHoleActivelySupervised(st, d.targetHoleId))
+                ? '#00f5d4'
+                : '#c77dff';
+        } else if (isBurnout) {
+            unitCol = blink ? '#ff1e56' : '#ff9f1c';
+        } else if (d.state === 'idle') {
+            unitCol = '#00f5d4';
+        } else {
+            unitCol = '#39ff14';
+        }
 
-                for (const p of st.particles) {
-                    const alpha = Math.max(0, p.life / p.maxLife);
-                    const px = normToPxX(p.xNorm);
-                    const py = normToPxY(p.yNorm);
-                    ctx.save();
-                    ctx.globalAlpha = alpha;
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(px - p.size * 0.5, py - p.size * 0.5, p.size, p.size);
-                    ctx.restore();
-                }
+        ctx.fillStyle = isAi ? '#1b092b' : isBurnout ? '#290712' : '#061c24';
+        ctx.strokeStyle = unitCol;
+        ctx.shadowColor = unitCol;
+        ctx.shadowBlur = isReturning ? 6 : 12;
+        ctx.lineWidth = isHoveredForRecall ? 2.6 : 2;
 
-                for (const ft of st.floatingTexts) {
-                    const alpha = Math.max(0, ft.life / ft.maxLife);
-                    ctx.save();
-                    ctx.globalAlpha = alpha;
-                    ctx.font = '800 11.5px Orbitron, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillStyle = ft.color;
-                    ctx.shadowColor = '#000000';
-                    ctx.shadowBlur = 5;
-                    ctx.fillText(ft.text, normToPxX(ft.xNorm), normToPxY(ft.yNorm));
-                    ctx.restore();
-                }
+        if (isAi) {
+            ctx.beginPath();
+            ctx.roundRect(px - 9.5, py - 9.5, 19, 19, 4);
+            ctx.fill();
+            ctx.stroke();
+        } else {
+            ctx.beginPath();
+            ctx.arc(px, py, 10.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        }
 
-                if (st.reaGlitchFlash > 0) {
-                    ctx.save();
-                    ctx.fillStyle = `rgba(199, 125, 255, ${st.reaGlitchFlash * 0.14})`;
-                    ctx.fillRect(0, 0, canvasW, canvasH);
-                    ctx.restore();
-                }
+        if (isHoveredForRecall) {
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#ffbe0b';
+            ctx.setLineDash([3, 3]);
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(px, py, 16, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.font = '800 8px Orbitron, sans-serif';
+            ctx.fillStyle = '#ffbe0b';
+            ctx.textAlign = 'center';
+            ctx.fillText('× RECALL', px, py - 19);
+        }
+
+        if (d.state === 'patching' && d.patchProgress > 0) {
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = isAi ? '#fee440' : '#00f5d4';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(
+                px,
+                py,
+                13.5,
+                -Math.PI * 0.5,
+                -Math.PI * 0.5 + Math.PI * 2 * Math.min(1, d.patchProgress)
+            );
+            ctx.stroke();
+        }
+
+        ctx.shadowBlur = 0;
+        ctx.font = '800 8.5px Orbitron, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isAi ? 'AI' : 'H', px, py + 0.5);
+
+        if (!isAi) {
+            ctx.globalAlpha = 1.0;
+            const barW = 24;
+            const barH = 4;
+            const bx = px - barW * 0.5;
+            const by = py + 14;
+            const hpFrac = Math.max(0, Math.min(1, d.hp / d.maxHp));
+            const hpCol = isBurnout
+                ? '#ff1e56'
+                : hpFrac > 0.5
+                    ? '#39ff14'
+                    : hpFrac > 0.2
+                        ? '#ffbe0b'
+                        : '#ff1e56';
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.78)';
+            ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+            ctx.fillStyle = hpCol;
+            ctx.fillRect(bx, by, barW * hpFrac, barH);
+
+            if (isBurnout) {
+                ctx.font = '800 8px Orbitron, sans-serif';
+                ctx.fillStyle = '#ff6b95';
+                ctx.fillText('BURN', px, py - 15);
             }
+        }
+
+        ctx.restore();
+    }
+}
+
+/**
+ * Renders projectiles and their trails strictly clamped inside `r.top` and `r.bottom`.
+ */
+function drawBalls(st, r) {
+    const radius = getBallRadiusPx();
+    const minPxY = r.top + radius;
+    const maxPxY = r.bottom - radius;
+
+    for (const b of st.balls) {
+        const col = b.isFoothold ? '#ff6b00' : '#ff1e56';
+        const bx = normToPxX(b.xNorm);
+        const by = Math.max(minPxY, Math.min(maxPxY, normToPxY(b.yNorm)));
+
+        ctx.save();
+        for (let i = 0; i < b.trail.length; i++) {
+            const pt = b.trail[i];
+            const frac = (i + 1) / b.trail.length;
+            const tr = radius * frac * 0.85;
+            const ty = Math.max(r.top + tr, Math.min(r.bottom - tr, normToPxY(pt.yNorm)));
+            ctx.fillStyle = b.isFoothold
+                ? `rgba(255, 107, 0, ${frac * 0.45})`
+                : `rgba(255, 30, 86, ${frac * 0.48})`;
+            ctx.beginPath();
+            ctx.arc(normToPxX(pt.xNorm), ty, tr, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = col;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(bx, by, b.isFoothold ? radius * 0.88 : radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+    }
+}
+
+function drawEffects(st) {
+    for (const beam of st.reaBeams) {
+        ctx.save();
+        ctx.strokeStyle = `rgba(199, 125, 255, ${beam.life})`;
+        ctx.shadowColor = '#c77dff';
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 3.5 * beam.life + 1;
+        ctx.beginPath();
+        ctx.moveTo(normToPxX(beam.x1Norm), normToPxY(beam.y1Norm));
+        ctx.lineTo(normToPxX(beam.x2Norm), normToPxY(beam.y2Norm));
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    for (const ring of st.rings) {
+        const alpha = Math.max(0, ring.life / ring.maxLife);
+        const rad = 4 + (ring.maxRadiusPx - 4) * (1 - alpha);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = ring.color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(normToPxX(ring.xNorm), normToPxY(ring.yNorm), rad, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    for (const p of st.particles) {
+        const alpha = Math.max(0, p.life / p.maxLife);
+        const px = normToPxX(p.xNorm);
+        const py = normToPxY(p.yNorm);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(px - p.size * 0.5, py - p.size * 0.5, p.size, p.size);
+        ctx.restore();
+    }
+
+    for (const ft of st.floatingTexts) {
+        const alpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = '800 11.5px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = ft.color;
+        ctx.shadowColor = '#000000';
+        ctx.shadowBlur = 5;
+        ctx.fillText(ft.text, normToPxX(ft.xNorm), normToPxY(ft.yNorm));
+        ctx.restore();
+    }
+
+    if (st.reaGlitchFlash > 0) {
+        ctx.save();
+        ctx.fillStyle = `rgba(199, 125, 255, ${st.reaGlitchFlash * 0.14})`;
+        ctx.fillRect(0, 0, canvasW, canvasH);
+        ctx.restore();
+    }
+}
             /* =========================================================================
              * 12. HUD, ECONOMIC BREAKDOWN TOOLTIP & INTERACTIVE ROSTER SYNCHRONIZATION
              * ========================================================================= */
