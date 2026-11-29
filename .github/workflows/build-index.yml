@@ -10,6 +10,8 @@ jobs:
   build:
     if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[build-index]')
     runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.head.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,3 +31,13 @@ jobs:
           git commit -m "Rebuild index.html [build-index]"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push
+      - name: Report the commit that checks should run against
+        id: head
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  checks:
+    needs: build
+    permissions:
+      contents: read
+    uses: ./.github/workflows/game-correctness.yml
+    with:
+      ref: ${{ needs.build.outputs.sha }}

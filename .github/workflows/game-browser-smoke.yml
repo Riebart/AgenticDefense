@@ -1,5 +1,11 @@
 name: Game browser smoke
-on: workflow_call
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to smoke-test
+        type: string
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -9,6 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: ${{ inputs.ref || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
