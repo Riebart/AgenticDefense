@@ -6,6 +6,8 @@
              *   hud      no .tele-fill width transition; skip DOM writes whose value is unchanged
              *   glow     ignore ctx.shadowBlur (upper bound for removing canvas glow)
              *   dpr1     report devicePixelRatio as 1
+             *   modal    remove backdrop-filter blur from start/pause/game-over overlays
+             *   idle     skip canvas redraws while not playing/breaching (draws once per mode or resize)
              * Diagnostic only: these never change simulation state.
              * ========================================================================= */
             (function liteSwitches() {
@@ -18,6 +20,7 @@
                 if (on.has('overlay')) css.push('#app::after{display:none!important}');
                 if (on.has('anim')) css.push('*,*::before,*::after{animation:none!important;transition:none!important}');
                 if (on.has('hud')) css.push('.tele-fill{transition:none!important}');
+                if (on.has('modal')) css.push('.overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}');
                 if (css.length) {
                     const styleEl = document.createElement('style');
                     styleEl.id = 'lite-switches';
@@ -31,6 +34,21 @@
 
                 if (on.has('glow')) {
                     Object.defineProperty(ctx, 'shadowBlur', { configurable: true, get: () => 0, set: () => { } });
+                }
+
+                if (on.has('idle')) {
+                    const drawFrame = render;
+                    let lastMode = null;
+                    let lastW = -1;
+                    let lastH = -1;
+                    render = function liteIdleRender() {
+                        const active = gameMode === 'playing' || gameMode === 'breaching';
+                        if (!active && gameMode === lastMode && canvas.width === lastW && canvas.height === lastH) return;
+                        lastMode = gameMode;
+                        lastW = canvas.width;
+                        lastH = canvas.height;
+                        drawFrame();
+                    };
                 }
 
                 if (on.has('hud')) {
