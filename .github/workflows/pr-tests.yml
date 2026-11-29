@@ -1,0 +1,44 @@
+name: PR tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - run: node --test tests/*.test.cjs
+
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python3 -m pip install playwright
+      - run: python3 -m playwright install --with-deps chromium
+      - run: python3 tools/build_index.py --write
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 &
+          echo $! > server.pid
+          sleep 2
+      - run: python3 tests/browser_smoke.py
+      - if: always()
+        run: |
+          if [ -f server.pid ]; then
+            kill "$(cat server.pid)" || true
+          fi
