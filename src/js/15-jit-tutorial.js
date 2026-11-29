@@ -122,9 +122,12 @@
 
             function loadTutorialPref() {
                 try {
-                    return localStorage.getItem(TUTORIAL_PREF_KEY) === '1';
+                    const saved = localStorage.getItem(TUTORIAL_PREF_KEY);
+                    // No saved choice means this browser has never set the preference.
+                    if (saved === null) return true;
+                    return saved === '1';
                 } catch (_) {
-                    return false;
+                    return true;
                 }
             }
 
