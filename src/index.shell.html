@@ -18,6 +18,15 @@
 #modal-tutorial .modal-card{text-align:left;}
 #modal-tutorial .tutorial-body{max-height:46vh;overflow:auto;margin:8px 0 14px;}
 #modal-tutorial .tutorial-body p{margin:0 0 10px;line-height:1.45;}
+#modal-settings .modal-card{max-width:460px;text-align:left;}
+.settings-group{margin:12px 0 16px;padding:12px 14px;border:1px solid rgba(0,245,212,0.22);border-radius:10px;background:rgba(7,14,28,0.65);}
+.settings-group-title{font-family:'Orbitron',sans-serif;font-size:11px;letter-spacing:0.1em;color:#00f5d4;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;}
+.settings-check{display:flex;align-items:center;gap:8px;color:#d5e4f8;font-size:13px;cursor:pointer;margin-bottom:10px;}
+.settings-slider-wrap{display:flex;flex-direction:column;gap:6px;}
+#setting-res-slider{width:100%;accent-color:#00f5d4;cursor:pointer;}
+#setting-res-slider:disabled{opacity:0.55;cursor:not-allowed;}
+.settings-slider-labels{display:flex;justify-content:space-between;font-size:11px;color:#8499be;}
+.settings-hint{margin-top:8px;font-size:11.5px;color:#8499be;line-height:1.4;}
 </style>
 </head>
 
@@ -83,6 +92,9 @@
             </div>
 
             <div class="util-group">
+                <button id="btn-settings" class="mini-btn" title="Graphics & Game Settings">
+                    <span>SETTINGS</span>
+                </button>
                 <button id="btn-sound" class="mini-btn" title="Toggle Audio (M)">
                     <span class="kbd">M</span><span id="lbl-sound">SFX: ON</span>
                 </button>
@@ -300,6 +312,35 @@
                     <div class="modal-actions">
                         <button id="btn-replay" class="arcade-btn primary-cta">PLAY AGAIN</button>
                         <button id="btn-menu" class="arcade-btn ghost-btn">CHANGE DIFFICULTY</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SETTINGS MODAL -->
+            <section id="modal-settings" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+                <div class="modal-card">
+                    <div class="edition-pill">SYSTEM SETTINGS</div>
+                    <h2 id="settings-title" class="modal-title c-cyan" style="font-size:24px;">SETTINGS</h2>
+                    <div class="settings-group">
+                        <div class="settings-group-title">
+                            <span>GRAPHICS RESOLUTION (DPR)</span>
+                            <span id="setting-res-readout" class="c-gold">Auto</span>
+                        </div>
+                        <label class="settings-check">
+                            <input id="setting-res-auto" type="checkbox" checked>
+                            <span>Automatic graphics scaling (recommended)</span>
+                        </label>
+                        <div class="settings-slider-wrap">
+                            <input id="setting-res-slider" type="range" min="0.5" max="2" step="0.1" value="1" disabled aria-label="Canvas resolution DPR">
+                            <div class="settings-slider-labels">
+                                <span>0.5× (Performance)</span>
+                                <span id="setting-res-native-lbl">Native</span>
+                            </div>
+                        </div>
+                        <div class="settings-hint">When Auto is checked, the slider shows the current automatically selected scale. Uncheck Auto to choose a fixed scale in 0.1× steps.</div>
+                    </div>
+                    <div class="modal-actions">
+                        <button id="btn-settings-close" class="arcade-btn primary-cta">DONE</button>
                     </div>
                 </div>
             </section>

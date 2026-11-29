@@ -5,6 +5,7 @@
             const TUTORIAL_REGISTRY = [
                 { id: 'core-homing', priority: 1 },
                 { id: 'cve-wave', priority: 2 },
+                { id: 'auto-graphics-scale', priority: 3 },
                 { id: 'dispatch-basics', priority: 5 },
                 { id: 'artex-scan', priority: 6 },
                 { id: 'buy-human', priority: 10 },
@@ -85,6 +86,9 @@
             }
 
             function tutorialObserve(st) {
+                if (window.__res && window.__res.mode === 'auto' && window.__res.level < 1.0) {
+                    tutorialNote('auto-graphics-scale');
+                }
                 if (st.defenders.length > 0 && st.walls.length > 0) tutorialNote('dispatch-basics');
                 if (tutorialHasRecallable(st)) tutorialNote('worker-recall');
                 if (tutorialHasTicket(st)) tutorialNote('queue-cancel');

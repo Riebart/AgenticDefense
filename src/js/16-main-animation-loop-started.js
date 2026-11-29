@@ -20,6 +20,10 @@
 
             window.onload = function () {
                 perfEnableFromUrl();
+                if (window.__res && typeof window.__res.subscribe === 'function') {
+                    window.__res.subscribe(syncSettingsModal);
+                }
+                syncSettingsModal();
                 const tutorialBox = document.getElementById('tutorial-opt-in');
                 if (tutorialBox) {
                     tutorialBox.checked = loadTutorialPref();
