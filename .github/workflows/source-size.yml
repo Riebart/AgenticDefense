@@ -1,0 +1,40 @@
+name: Source size advisory
+on:
+  push:
+    paths: ['src/**', '.github/workflows/source-size.yml']
+  pull_request:
+    paths: ['src/**', '.github/workflows/source-size.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source-size:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Warn on JavaScript and CSS over 8 KiB
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          limit = 8192
+          paths = sorted(Path('src/js').rglob('*.js')) + sorted(Path('src').rglob('*.css'))
+          oversized = []
+          for path in paths:
+              if path.is_symlink() or not path.is_file():
+                  continue
+              if {'vendor', 'vendors', 'node_modules'} & set(path.parts):
+                  continue
+              size = path.stat().st_size
+              if size > limit:
+                  oversized.append((path, size))
+
+          for path, size in sorted(oversized, key=lambda item: (-item[1], item[0])):
+              message = f'{path.as_posix()}: {size} bytes exceeds the {limit}-byte advisory threshold'
+              escaped = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+              print(f'::warning::{escaped}')
+          print(f'{len(oversized)} source file(s) exceed {limit} bytes. This check is advisory only.')
+          PY
