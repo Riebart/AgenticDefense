@@ -73,13 +73,10 @@ test('auto mode starts at native DPR capped at 2 and steps down by 0.05', () => 
 test('auto mode never goes below the 0.5 floor', () => {
     const game = load({ native: 1, store: { [autoKey(1)]: { level: 0.52, area: WINDOW_AREA } } });
     near(game.res.level, 0.52);
-    let lowest = game.res.level;
-    for (let i = 0; i < 2000; i++) {
-        game.run(1, slowEvery4);
-        lowest = Math.min(lowest, game.res.level);
-    }
+
+    const dipped = game.runUntil(2000, slowEvery4, () => game.res.level < 0.5);
+    assert.equal(dipped, -1, 'level went below the 0.5 floor');
     near(game.res.level, 0.5);
-    assert.ok(lowest >= 0.5 - 1e-9, `level dipped to ${lowest}`);
     near(game.res.minLevel, 0.5);
 });
 
