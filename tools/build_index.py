@@ -26,6 +26,16 @@ def fail(message):
     return 1
 
 
+def stylesheet():
+    sections = sorted(CSS.parent.glob("game.[0-9][0-9].css"))
+    if not sections:
+        sections = [CSS]
+    for path in sections:
+        if not path.is_file():
+            raise FileNotFoundError(path.relative_to(ROOT))
+    return "\n".join(path.read_text(encoding="utf-8").strip("\n") for path in sections)
+
+
 def javascript():
     sections = []
     for path in JS_DIR.glob("*.js"):
@@ -51,12 +61,12 @@ def lessons():
 
 
 def build():
-    for path in (SHELL, CSS, sync_lessons.GUIDE):
+    for path in (SHELL, sync_lessons.GUIDE):
         if not path.exists():
             raise FileNotFoundError(path.relative_to(ROOT))
     shell = SHELL.read_text(encoding="utf-8")
     script = f"<script>\n{javascript().strip()}\n</script>"
-    style = "<style>\n" + CSS.read_text(encoding="utf-8").strip("\n") + "\n</style>"
+    style = "<style>\n" + stylesheet() + "\n</style>"
     for slot, text in ((CSS_SLOT, style), (JS_SLOT, script), (TUTORIAL_SLOT, lessons())):
         if shell.count(slot) != 1:
             raise ValueError("missing source slot")
