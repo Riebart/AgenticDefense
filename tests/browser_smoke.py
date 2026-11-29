@@ -70,4 +70,31 @@ with sync_playwright() as playwright:
     tutorial.keyboard.press('Space')
     expect(tutorial.locator('#modal-pause')).to_be_visible()
     assert not tutorial_errors, tutorial_errors
+    tutorial.close()
+
+    # Settings modal & adaptive resolution controls smoke test.
+    settings_page = browser.new_page(viewport={"width": 1280, "height": 900}, device_scale_factor=1.5)
+    settings_errors = []
+    settings_page.on('pageerror', lambda error: settings_errors.append(str(error)))
+    settings_page.goto('http://127.0.0.1:8765/index.html', wait_until='load')
+    settings_page.locator('#btn-settings').click()
+    settings_modal = settings_page.locator('#modal-settings')
+    auto_box = settings_page.locator('#setting-res-auto')
+    slider = settings_page.locator('#setting-res-slider')
+    expect(settings_modal).to_be_visible()
+    expect(auto_box).to_be_checked()
+    expect(slider).to_be_disabled()
+    auto_box.uncheck()
+    expect(slider).to_be_enabled()
+    slider.fill('0.6')
+    slider.dispatch_event('input')
+    assert settings_page.evaluate('() => window.__res.mode') == 'manual'
+    assert abs(settings_page.evaluate('() => window.__res.level') - 0.6) < 0.01
+    settings_page.locator('#btn-settings-close').click()
+    expect(settings_modal).to_be_hidden()
+    settings_page.reload(wait_until='load')
+    assert settings_page.evaluate('() => window.__res.mode') == 'manual'
+    assert abs(settings_page.evaluate('() => window.__res.level') - 0.6) < 0.01
+    assert not settings_errors, settings_errors
+    settings_page.close()
     browser.close()
