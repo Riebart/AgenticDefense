@@ -7,17 +7,26 @@
 
             const ARENA_TOP_PX = 38;
             const ARENA_BOT_PAD_PX = 14;
+            let arenaHeightCanvasH;
+            let arenaHeightPx;
+
+            function getArenaHeightPx() {
+                if (arenaHeightCanvasH !== canvasH) {
+                    arenaHeightPx = Math.max(ARENA_TOP_PX + 180, canvasH - ARENA_BOT_PAD_PX) - ARENA_TOP_PX;
+                    arenaHeightCanvasH = canvasH;
+                }
+                return arenaHeightPx;
+            }
 
             function getArenaRect() {
-                const top = ARENA_TOP_PX;
-                const bottom = Math.max(top + 180, canvasH - ARENA_BOT_PAD_PX);
+                const height = getArenaHeightPx();
                 return {
                     left: 0,
                     right: canvasW,
-                    top,
-                    bottom,
+                    top: ARENA_TOP_PX,
+                    bottom: ARENA_TOP_PX + height,
                     width: canvasW,
-                    height: bottom - top
+                    height
                 };
             }
 
@@ -26,13 +35,11 @@
             }
 
             function normToPxY(yNorm) {
-                const r = getArenaRect();
-                return r.top + yNorm * r.height;
+                return ARENA_TOP_PX + yNorm * getArenaHeightPx();
             }
 
             function pxToNormY(py) {
-                const r = getArenaRect();
-                return Math.max(0, Math.min(1, (py - r.top) / Math.max(1, r.height)));
+                return Math.max(0, Math.min(1, (py - ARENA_TOP_PX) / getArenaHeightPx()));
             }
 
             function getBallRadiusPx() {
@@ -42,7 +49,7 @@
             function formatTime(sec) {
                 const s = Math.max(0, sec);
                 const mins = Math.floor(s / 60);
-                const rem = s % 60;
+                const rem = s - mins * 60;
                 const whole = Math.floor(rem);
                 const tenths = Math.floor((rem - whole) * 10);
                 return `${String(mins).padStart(2, '0')}:${String(whole).padStart(2, '0')}.${tenths}`;
@@ -66,7 +73,7 @@
                     }
                     return { isNew: false, best: prev };
                 } catch (_) {
-                    return { isNew: false, best: sec };
+                    return { isNew: false, best: 0 };
                 }
             }
 
@@ -83,5 +90,5 @@
                 hudDiff.textContent = cfg.label;
                 hudDiff.className = 'diff-badge';
                 if (diffKey === 'easy') hudDiff.classList.add('easy');
-                else if (diffKey === 'hard') hudDiff.classList.add('hard');
+                if (diffKey === 'hard') hudDiff.classList.add('hard');
             }

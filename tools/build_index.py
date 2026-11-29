@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Assemble index.html, including tutorial lessons from the guide."""
 
+import re
 import sys
 from pathlib import Path
 
@@ -17,6 +18,7 @@ HTML = ROOT / "index.html"
 CSS_SLOT = "    <!-- GAME_CSS:BEGIN -->\n<!-- GAME_CSS:END -->"
 JS_SLOT = "    <!-- GAME_JS:BEGIN -->\n<!-- GAME_JS:END -->"
 TUTORIAL_SLOT = "<!-- TUTORIAL_LESSONS:BEGIN -->\n<!-- TUTORIAL_LESSONS:END -->"
+JS_SECTION = re.compile(r"([0-9]{2})(?:\.([0-9]+))?-.+\.js")
 
 
 def fail(message):
@@ -24,10 +26,25 @@ def fail(message):
     return 1
 
 
+def stylesheet():
+    sections = sorted(CSS.parent.glob("game.[0-9][0-9].css"))
+    if not sections:
+        sections = [CSS]
+    for path in sections:
+        if not path.is_file():
+            raise FileNotFoundError(path.relative_to(ROOT))
+    return "\n".join(path.read_text(encoding="utf-8").strip("\n") for path in sections)
+
+
 def javascript():
-    sections = sorted(JS_DIR.glob("[0-9][0-9]-*.js"))
+    sections = []
+    for path in JS_DIR.glob("*.js"):
+        match = JS_SECTION.fullmatch(path.name)
+        if match:
+            major, part = match.groups()
+            sections.append((int(major), int(part) if part is not None else -1, path))
     if sections:
-        return "\n".join(path.read_text(encoding="utf-8").strip("\n") for path in sections) + "\n"
+        return "\n".join(path.read_text(encoding="utf-8").strip("\n") for _, _, path in sorted(sections)) + "\n"
     if LEGACY_JS.exists():
         return LEGACY_JS.read_text(encoding="utf-8").strip("\n") + "\n"
     raise FileNotFoundError("src/js")
@@ -44,12 +61,12 @@ def lessons():
 
 
 def build():
-    for path in (SHELL, CSS, sync_lessons.GUIDE):
+    for path in (SHELL, sync_lessons.GUIDE):
         if not path.exists():
             raise FileNotFoundError(path.relative_to(ROOT))
     shell = SHELL.read_text(encoding="utf-8")
     script = f"<script>\n{javascript().strip()}\n</script>"
-    style = "<style>\n" + CSS.read_text(encoding="utf-8").strip("\n") + "\n</style>"
+    style = "<style>\n" + stylesheet() + "\n</style>"
     for slot, text in ((CSS_SLOT, style), (JS_SLOT, script), (TUTORIAL_SLOT, lessons())):
         if shell.count(slot) != 1:
             raise ValueError("missing source slot")

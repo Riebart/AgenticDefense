@@ -3,21 +3,46 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  node-tests:
+  build-index:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python3 tools/build_index.py --write
+      - uses: actions/upload-artifact@v6
+        with:
+          name: built-index
+          path: index.html
+          if-no-files-found: error
+  node-tests:
+    needs: build-index
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
-      - run: python3 tools/build_index.py --check
-      - name: Check out the pinned gameplay baseline
-        run: git worktree add --detach "$RUNNER_TEMP/game-baseline" b33f1a941c0be74ecead4f427b798099af95e71b
-      - name: Run rule tests and differential replay
-        run: GAME_BASELINE_ROOT="$RUNNER_TEMP/game-baseline" node --test tests/*.test.cjs
+          package-manager-cache: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: built-index
+      - run: git worktree add --detach "$RUNNER_TEMP/game-baseline" b33f1a941c0be74ecead4f427b798099af95e71b
+      - run: GAME_BASELINE_ROOT="$RUNNER_TEMP/game-baseline" node --test tests/*.test.cjs
+  chromium:
+    needs: build-index
+    uses: ./.github/workflows/game-browser-smoke.yml
+  index-freshness:
+    needs: build-index
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
+        with:
+          name: built-index
+          path: built-index
+      - run: diff -q index.html built-index/index.html
