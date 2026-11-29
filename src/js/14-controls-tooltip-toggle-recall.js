@@ -50,12 +50,88 @@
                 touchPress.fired = false;
             }
 
+            let settingsPrevMode = null;
+            let settingsReturnFocus = null;
+
+            function syncSettingsModal() {
+                const autoBox = document.getElementById('setting-res-auto');
+                const slider = document.getElementById('setting-res-slider');
+                const readout = document.getElementById('setting-res-readout');
+                const nativeLbl = document.getElementById('setting-res-native-lbl');
+                const res = window.__res;
+                if (!autoBox || !slider || !readout) return;
+                if (!res) {
+                    autoBox.checked = true;
+                    autoBox.disabled = true;
+                    slider.disabled = true;
+                    readout.textContent = 'Native';
+                    return;
+                }
+                const maxVal = res.maxLevel || 2;
+                const minVal = res.minLevel || 0.5;
+                slider.min = String(minVal);
+                slider.max = String(maxVal);
+                if (nativeLbl) nativeLbl.textContent = `${maxVal.toFixed(2).replace(/\.00$/, '')}× (Native)`;
+
+                const isFixed = res.mode === 'fixed';
+                const isAuto = res.mode === 'auto';
+                autoBox.checked = isAuto;
+                autoBox.disabled = isFixed;
+                slider.disabled = isAuto || isFixed;
+                slider.value = String(Math.max(minVal, Math.min(maxVal, res.level)));
+
+                const lvlTxt = `${res.level.toFixed(2)}×`;
+                if (isFixed) readout.textContent = `Locked (${lvlTxt})`;
+                else if (isAuto) readout.textContent = `Auto (${lvlTxt})`;
+                else if (Math.abs(res.level - maxVal) < 0.01) readout.textContent = `Native (${lvlTxt})`;
+                else readout.textContent = `Manual (${lvlTxt})`;
+            }
+
+            function openSettingsModal() {
+                const modal = document.getElementById('modal-settings');
+                if (!modal || !modal.classList.contains('hidden')) return;
+                settingsPrevMode = gameMode;
+                settingsReturnFocus = document.activeElement;
+                setEconTooltipOpen(false);
+                clearTouchLongPress();
+                clearPointerHover();
+                if (gameMode === 'playing') {
+                    gameMode = 'settings';
+                    lastTimestamp = 0;
+                    if (audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend().catch(() => {});
+                }
+                syncSettingsModal();
+                modal.classList.remove('hidden');
+                const closeBtn = document.getElementById('btn-settings-close');
+                if (closeBtn) closeBtn.focus();
+            }
+
+            function closeSettingsModal() {
+                const modal = document.getElementById('modal-settings');
+                if (!modal || modal.classList.contains('hidden')) return;
+                modal.classList.add('hidden');
+                if (gameMode === 'settings') {
+                    gameMode = settingsPrevMode || 'playing';
+                    lastTimestamp = 0;
+                    if (audio.enabled && audio.ctx && audio.ctx.state === 'suspended') audio.ctx.resume().catch(() => {});
+                }
+                settingsPrevMode = null;
+                const back = settingsReturnFocus && document.contains(settingsReturnFocus)
+                    ? settingsReturnFocus
+                    : document.getElementById('btn-settings');
+                if (back && back.focus) back.focus();
+                settingsReturnFocus = null;
+            }
+
             /**
              * Resets the arena to a clean preview state behind the Start Menu modal
              * so stale post-game breach states or CVE banners never bleed through.
              */
             function resetToStartMenu() {
                 tutorialResetRun();
+                const settingsModal = document.getElementById('modal-settings');
+                if (settingsModal) settingsModal.classList.add('hidden');
+                settingsPrevMode = null;
                 gameMode = 'menu';
                 clearTouchLongPress();
                 clearPointerHover();
@@ -320,12 +396,49 @@
             btnResume.addEventListener('click', togglePause);
             btnQuit.addEventListener('click', resetToStartMenu);
 
+            const btnSettings = document.getElementById('btn-settings');
+            const btnSettingsClose = document.getElementById('btn-settings-close');
+            const settingResAuto = document.getElementById('setting-res-auto');
+            const settingResSlider = document.getElementById('setting-res-slider');
+            if (btnSettings) btnSettings.addEventListener('click', openSettingsModal);
+            if (btnSettingsClose) btnSettingsClose.addEventListener('click', closeSettingsModal);
+            if (settingResAuto) {
+                settingResAuto.addEventListener('change', () => {
+                    if (!window.__res) return;
+                    if (settingResAuto.checked) {
+                        window.__res.setAuto(true);
+                    } else {
+                        const snapped = Math.round(window.__res.level * 10) / 10;
+                        window.__res.setManualLevel(snapped);
+                    }
+                    syncSettingsModal();
+                });
+            }
+            if (settingResSlider) {
+                settingResSlider.addEventListener('input', () => {
+                    if (!window.__res || settingResSlider.disabled) return;
+                    const val = parseFloat(settingResSlider.value);
+                    if (Number.isFinite(val)) {
+                        window.__res.setManualLevel(val);
+                        syncSettingsModal();
+                    }
+                });
+            }
+
             btnSound.addEventListener('click', () => {
                 const on = audio.toggle();
                 lblSound.textContent = on ? 'SFX: ON' : 'SFX: OFF';
             });
 
             window.addEventListener('keydown', (e) => {
+                const settingsModal = document.getElementById('modal-settings');
+                if (settingsModal && !settingsModal.classList.contains('hidden')) {
+                    if (e.key === 'Escape') {
+                        e.preventDefault();
+                        closeSettingsModal();
+                    }
+                    return;
+                }
                 if (gameMode === 'tutorial') {
                     tutorialHandleKey(e);
                     const modal = document.getElementById('modal-tutorial');

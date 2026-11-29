@@ -202,3 +202,10 @@ Open `index.html`, choose a difficulty, and defend the Protected Core for as lon
 - **In real life:** A critical asset matters more than the number of attacks your other controls stopped.
 - **Why it works this way:** The endurance score measures how long you manage escalating pressure, not how many holes you seal. A Core hit takes precedence over any tutorial still waiting to be shown.
 <!-- /lesson:core-homing -->
+
+<!-- lesson:auto-graphics-scale -->
+### Automatic Graphics Scaling
+- **In the game:** The game has automatically scaled graphics settings lower for your hardware, and you may notice some visual impacts. You can change this in the settings button at the top.
+- **In real life:** Real-time graphics engines use dynamic resolution scaling to keep frame pacing and input response smooth on integrated or thermally constrained GPUs.
+- **Why it works this way:** Dropping the canvas scale below 1.0x reduces the pixel count your GPU has to shade each frame so gameplay stays responsive, while Settings lets you override it if you prefer sharper visuals.
+<!-- /lesson:auto-graphics-scale -->
