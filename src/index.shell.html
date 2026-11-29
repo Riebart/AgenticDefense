@@ -27,6 +27,12 @@
 #setting-res-slider:disabled{opacity:0.55;cursor:not-allowed;}
 .settings-slider-labels{display:flex;justify-content:space-between;font-size:11px;color:#8499be;}
 .settings-hint{margin-top:8px;font-size:11.5px;color:#8499be;line-height:1.4;}
+#btn-tutorial-tips{position:relative;color:#8499be;border-color:rgba(132,153,190,0.35);}
+#btn-tutorial-tips.has-tips{color:#ffbe0b;border-color:#ffbe0b;}
+#btn-tutorial-tips[aria-disabled="true"]{cursor:default;}
+#btn-tutorial-tips.tips-arrived::after{content:'';position:absolute;inset:-6px;border-radius:inherit;pointer-events:none;box-shadow:0 0 0 0 rgba(255,190,11,0.9);animation:tips-starburst 900ms ease-out 1;}
+@keyframes tips-starburst{0%{box-shadow:0 0 0 0 rgba(255,190,11,0.9);opacity:1;}100%{box-shadow:0 0 0 14px rgba(255,190,11,0);opacity:0;}}
+@media (prefers-reduced-motion: reduce){#btn-tutorial-tips.tips-arrived::after{animation:none;box-shadow:0 0 0 3px rgba(255,190,11,0.55);}}
 </style>
 </head>
 
@@ -92,6 +98,9 @@
             </div>
 
             <div class="util-group">
+                <button id="btn-tutorial-tips" class="mini-btn" aria-disabled="true" title="No tutorial tips available">
+                    <span>TUTORIAL TIPS</span>
+                </button>
                 <button id="btn-settings" class="mini-btn" title="Graphics & Game Settings">
                     <span>SETTINGS</span>
                 </button>

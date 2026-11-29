@@ -123,6 +123,28 @@
                 settingsReturnFocus = null;
             }
 
+            function syncTutorialTipsButton(update = {}) {
+                const btn = document.getElementById('btn-tutorial-tips');
+                if (!btn) return;
+                const tips = window.__tutorialTips;
+                const pending = typeof update.count === 'number'
+                    ? update.count
+                    : (tips && typeof tips.count === 'function' ? tips.count() : 0);
+                const arrived = Boolean(update.arrived);
+
+                btn.classList.toggle('has-tips', pending > 0);
+                btn.setAttribute('aria-disabled', pending > 0 ? 'false' : 'true');
+                btn.title = pending > 0
+                    ? `${pending} tutorial tip${pending === 1 ? '' : 's'} available`
+                    : 'No tutorial tips available';
+
+                if (arrived && pending > 0) {
+                    btn.classList.remove('tips-arrived');
+                    void btn.offsetWidth;
+                    btn.classList.add('tips-arrived');
+                }
+            }
+
             /**
              * Resets the arena to a clean preview state behind the Start Menu modal
              * so stale post-game breach states or CVE banners never bleed through.
@@ -400,8 +422,14 @@
             const btnSettingsClose = document.getElementById('btn-settings-close');
             const settingResAuto = document.getElementById('setting-res-auto');
             const settingResSlider = document.getElementById('setting-res-slider');
+            const btnTutorialTips = document.getElementById('btn-tutorial-tips');
             if (btnSettings) btnSettings.addEventListener('click', openSettingsModal);
             if (btnSettingsClose) btnSettingsClose.addEventListener('click', closeSettingsModal);
+            if (btnTutorialTips) {
+                btnTutorialTips.addEventListener('click', () => {
+                    if (window.__tutorialTips) window.__tutorialTips.open();
+                });
+            }
             if (settingResAuto) {
                 settingResAuto.addEventListener('change', () => {
                     if (!window.__res) return;

@@ -39,6 +39,7 @@
             const tutorialQueue = [];
             let tutorialActiveId = null;
             let tutorialReturnFocus = null;
+            const tutorialListeners = new Set();
 
             function purchaseOffer(st, kind) {
                 if (!st) return { price: 0, affordable: false, capped: false };
@@ -124,6 +125,31 @@
                 return false;
             }
 
+            function pruneTutorialQueue() {
+                for (let i = tutorialQueue.length - 1; i >= 0; i--) {
+                    const id = tutorialQueue[i];
+                    const missing = !tutorialLessonCopy(id);
+                    const stale = TUTORIAL_STALE_IF_GONE.has(id) && state && !tutorialStillActionable(state, id);
+                    if (missing || stale) {
+                        tutorialQueue.splice(i, 1);
+                        if (stale) tutorialFacts.delete(id);
+                    }
+                }
+            }
+
+            function tutorialPendingCount() {
+                if (!tutorialRunEnabled) return 0;
+                pruneTutorialQueue();
+                return tutorialQueue.length;
+            }
+
+            function notifyTutorialListeners(arrived) {
+                const count = tutorialPendingCount();
+                tutorialListeners.forEach((fn) => {
+                    try { fn({ count, arrived: Boolean(arrived) }); } catch (_) { }
+                });
+            }
+
             function loadTutorialPref() {
                 try {
                     const saved = localStorage.getItem(TUTORIAL_PREF_KEY);
@@ -153,6 +179,7 @@
                 tutorialActiveId = null;
                 const modal = tutorialModal();
                 if (modal) modal.classList.add('hidden');
+                notifyTutorialListeners(false);
             }
 
             function tutorialBeginRun() {
@@ -172,8 +199,9 @@
                     if (tutorialEligible(state, entry.id)) fresh.push(entry);
                 }
                 fresh.sort((a, b) => a.priority - b.priority);
+                const before = tutorialQueue.length;
                 for (const entry of fresh) tutorialQueue.push(entry.id);
-                if (!tutorialActiveId && tutorialQueue.length) tutorialOpenNext();
+                notifyTutorialListeners(tutorialQueue.length > before);
             }
 
             function tutorialOpenNext() {
@@ -205,9 +233,17 @@
                     modal.classList.remove('hidden');
                     const cont = document.getElementById('btn-tutorial-continue');
                     if (cont) cont.focus();
+                    notifyTutorialListeners(false);
                     return;
                 }
                 tutorialResume();
+            }
+
+            function tutorialOpenFromHud() {
+                if (gameMode !== 'playing' || !tutorialRunEnabled) return;
+                if (tutorialActiveId) return;
+                if (tutorialPendingCount() === 0) return;
+                tutorialOpenNext();
             }
 
             function tutorialResume() {
@@ -220,6 +256,7 @@
                 const back = tutorialReturnFocus && document.contains(tutorialReturnFocus) ? tutorialReturnFocus : document.getElementById('btn-start');
                 if (back && back.focus) back.focus();
                 tutorialReturnFocus = null;
+                notifyTutorialListeners(false);
             }
 
             function tutorialContinue() {
@@ -251,3 +288,13 @@
                     tutorialContinue();
                 }
             }
+
+            window.__tutorialTips = {
+                count: tutorialPendingCount,
+                open: tutorialOpenFromHud,
+                subscribe(fn) {
+                    if (typeof fn !== 'function') return () => { };
+                    tutorialListeners.add(fn);
+                    return () => tutorialListeners.delete(fn);
+                }
+            };
