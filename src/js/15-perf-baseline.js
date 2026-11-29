@@ -79,11 +79,9 @@
                 source = perfSplice(source, '// Sync live collision', "} finally { perfEnd('defenders'); }\n                perfBegin('aperture');\n                try {\n                // Sync live collision");
                 source = perfSplice(source, '// 9. Balls:', "} finally { perfEnd('aperture'); }\n                perfBegin('collision');\n                try {\n                // 9. Balls:");
                 source = perfSplice(source, '// Track hovered hole', "} finally { perfEnd('collision'); }\n                perfBegin('hud');\n                try {\n                // Track hovered hole");
-                source = perfSplice(
-                    source,
-                    'syncHUD(false);\n                }\n            }',
-                    "syncHUD(false);\n                }\n                } finally { perfEnd('hud'); }\n            }"
-                );
+                const hudTail = /(syncHUD\(false\);\s*\})(\s*)\}\s*$/;
+                if (!hudTail.test(source)) throw new Error('missing phase marker: syncHUD tail');
+                source = source.replace(hudTail, "$1\n} finally { perfEnd('hud'); }$2}");
                 update = eval('(' + source + ')');
             }
 

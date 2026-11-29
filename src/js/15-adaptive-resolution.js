@@ -11,6 +11,7 @@
              * Learned level is stored per screen size + native DPR (versioned key).
              * ========================================================================= */
             (function adaptiveResolution() {
+                if (typeof location === 'undefined' || typeof URLSearchParams === 'undefined') return;
                 const params = new URLSearchParams(location.search);
                 const resParam = params.get('res') || (params.get('perf') === '1' ? 'native' : 'auto');
                 if (resParam === 'native') return;

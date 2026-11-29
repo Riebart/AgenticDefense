@@ -11,6 +11,7 @@
              * Diagnostic only: these never change simulation state.
              * ========================================================================= */
             (function liteSwitches() {
+                if (typeof location === 'undefined' || typeof URLSearchParams === 'undefined') return;
                 const raw = new URLSearchParams(location.search).get('lite');
                 if (!raw) return;
                 const on = new Set(raw.split(',').map((s) => s.trim()).filter(Boolean));
