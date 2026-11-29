@@ -15,12 +15,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Warn on JavaScript and CSS over 8 KiB
+      - name: Warn above 20 KiB and fail at 24 KiB
         run: |
           python3 - <<'PY'
           from pathlib import Path
 
-          limit = 8192
+          warn_limit = 20 * 1024
+          fail_limit = 24 * 1024
           paths = sorted(Path('src/js').rglob('*.js')) + sorted(Path('src').rglob('*.css'))
           oversized = []
           for path in paths:
@@ -29,12 +30,22 @@ jobs:
               if {'vendor', 'vendors', 'node_modules'} & set(path.parts):
                   continue
               size = path.stat().st_size
-              if size > limit:
+              if size > warn_limit:
                   oversized.append((path, size))
 
+          warnings = errors = 0
           for path, size in sorted(oversized, key=lambda item: (-item[1], item[0])):
-              message = f'{path.as_posix()}: {size} bytes exceeds the {limit}-byte advisory threshold'
+              if size >= fail_limit:
+                  level = 'error'
+                  detail = f'meets or exceeds the {fail_limit}-byte failure threshold'
+                  errors += 1
+              else:
+                  level = 'warning'
+                  detail = f'exceeds the {warn_limit}-byte advisory threshold'
+                  warnings += 1
+              message = f'{path.as_posix()}: {size} bytes {detail}'
               escaped = message.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
-              print(f'::warning::{escaped}')
-          print(f'{len(oversized)} source file(s) exceed {limit} bytes. This check is advisory only.')
+              print(f'::{level}::{escaped}')
+          print(f'{warnings} warning(s), {errors} error(s).')
+          raise SystemExit(1 if errors else 0)
           PY
