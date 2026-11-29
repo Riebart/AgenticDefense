@@ -3,33 +3,45 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
+  build-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 tools/build_index.py --write
+      - uses: actions/upload-artifact@v4
+        with:
+          name: built-index
+          path: index.html
+          if-no-files-found: error
   node-tests:
+    needs: build-index
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build index.html for tests
-        run: python3 tools/build_index.py --write
-      - name: Check out the pinned gameplay baseline
-        run: git worktree add --detach "$RUNNER_TEMP/game-baseline" b33f1a941c0be74ecead4f427b798099af95e71b
-      - name: Run rule tests and differential replay
-        run: GAME_BASELINE_ROOT="$RUNNER_TEMP/game-baseline" node --test tests/*.test.cjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: built-index
+      - run: git worktree add --detach "$RUNNER_TEMP/game-baseline" b33f1a941c0be74ecead4f427b798099af95e71b
+      - run: GAME_BASELINE_ROOT="$RUNNER_TEMP/game-baseline" node --test tests/*.test.cjs
+  chromium:
+    needs: build-index
+    uses: ./.github/workflows/game-browser-smoke.yml
   index-freshness:
+    needs: build-index
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Check committed index.html against source
-        run: python3 tools/build_index.py --check
+          name: built-index
+          path: built-index
+      - run: diff -q index.html built-index/index.html
