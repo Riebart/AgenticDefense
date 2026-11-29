@@ -1326,7 +1326,7 @@ body {
                             claimed by AI!</div>
                     </div>
 
-                    <label class="tutorial-opt-in"><input id="tutorial-opt-in" type="checkbox"> Show tutorials about game mechanics while you play</label>
+                    <label class="tutorial-opt-in"><input id="tutorial-opt-in" type="checkbox" checked> Show tutorials about game mechanics while you play</label>
                     <div class="modal-actions">
                         <button id="btn-start" class="arcade-btn primary-cta">INITIALIZE DEFENSE</button>
                     </div>
@@ -6273,9 +6273,12 @@ function drawEffects(st) {
 
             function loadTutorialPref() {
                 try {
-                    return localStorage.getItem(TUTORIAL_PREF_KEY) === '1';
+                    const saved = localStorage.getItem(TUTORIAL_PREF_KEY);
+                    // No saved choice means this browser has never set the preference.
+                    if (saved === null) return true;
+                    return saved === '1';
                 } catch (_) {
-                    return false;
+                    return true;
                 }
             }
 
