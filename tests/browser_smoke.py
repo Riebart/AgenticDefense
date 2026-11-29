@@ -42,4 +42,32 @@ with sync_playwright() as playwright:
     recallable.click()
     expect(recallable).to_have_count(0)
     assert not errors, errors
+    page.close()
+
+    # Use a fresh context so the dispatch test's controls and storage do not carry over.
+    tutorial = browser.new_page(viewport={"width": 1280, "height": 900})
+    tutorial_errors = []
+    tutorial.on('pageerror', lambda error: tutorial_errors.append(str(error)))
+    tutorial.goto('http://127.0.0.1:8765/index.html')
+    tutorial.locator('#tutorial-opt-in').check()
+    tutorial.locator('#btn-start').click()
+    modal = tutorial.locator('#modal-tutorial')
+    continue_button = tutorial.locator('#btn-tutorial-continue')
+    off_button = tutorial.locator('#btn-tutorial-off')
+    expect(modal).to_be_visible()
+    expect(continue_button).to_be_focused()
+    title = tutorial.locator('#tutorial-title')
+    first_lesson = title.inner_text()
+    assert first_lesson.strip(), 'First tutorial lesson has no title'
+    continue_button.click()
+    expect(modal).to_be_visible()
+    expect(title).not_to_have_text(first_lesson)
+    expect(continue_button).to_be_focused()
+    tutorial.keyboard.press('Tab')
+    expect(off_button).to_be_focused()
+    tutorial.keyboard.press('Enter')
+    expect(modal).to_be_hidden()
+    tutorial.keyboard.press('Space')
+    expect(tutorial.locator('#modal-pause')).to_be_visible()
+    assert not tutorial_errors, tutorial_errors
     browser.close()
