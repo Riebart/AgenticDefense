@@ -1,15 +1,15 @@
 from playwright.sync_api import expect, sync_playwright
 
+URL = 'http://127.0.0.1:8765/index.html'
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
-    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    page = browser.new_page(viewport={'width': 1280, 'height': 900})
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.goto('http://127.0.0.1:8765/index.html', wait_until='domcontentloaded')
-    page.wait_for_load_state('load')
+    page.goto(URL, wait_until='load')
     expect(page.locator('#modal-start')).to_be_visible()
     page.locator('#tutorial-opt-in').uncheck()
-    # Center the first opening on each starting wall.
     page.evaluate('''() => {
         const random = Math.random;
         Math.random = () => 0.5;
@@ -19,23 +19,20 @@ with sync_playwright() as playwright:
     }''')
     page.locator('#btn-start').click()
     expect(page.locator('#modal-start')).to_be_hidden()
+    expect(page.locator('#btn-tutorial-tips')).to_have_attribute('aria-disabled', 'true')
     page.keyboard.press('Space')
     expect(page.locator('#modal-pause')).to_be_visible()
     canvas = page.locator('canvas').first
     width = canvas.evaluate('(canvas) => canvas.width')
-    page.set_viewport_size({"width": 800, "height": 700})
+    page.set_viewport_size({'width': 800, 'height': 700})
     page.wait_for_function('(width) => document.querySelector("canvas").width !== width', arg=width)
-    # Stop scheduling simulation frames before resuming so the defender
-    # cannot finish patching before the recall click.
     page.evaluate('() => { window.requestAnimationFrame = () => 0; }')
     page.keyboard.press('Space')
     expect(page.locator('#modal-pause')).to_be_hidden()
-
     recallable = page.locator('.roster-pill.recallable')
     expect(recallable).to_have_count(0)
     arena = canvas.bounding_box()
     assert arena is not None, 'Arena canvas is not visible'
-    # Outer wall x = 0.33; the playable arena has 38px top and 14px bottom padding.
     page.mouse.click(arena['x'] + 0.33 * arena['width'],
                      arena['y'] + 38 + (arena['height'] - 38 - 14) / 2)
     expect(recallable).to_have_count(1)
@@ -44,39 +41,52 @@ with sync_playwright() as playwright:
     assert not errors, errors
     page.close()
 
-    # Use a fresh context so the dispatch test's controls and storage do not carry over.
-    tutorial = browser.new_page(viewport={"width": 1280, "height": 900})
+    tutorial = browser.new_page(viewport={'width': 1280, 'height': 900})
     tutorial_errors = []
     tutorial.on('pageerror', lambda error: tutorial_errors.append(str(error)))
-    tutorial.goto('http://127.0.0.1:8765/index.html')
+    tutorial.goto(URL + '?res=native', wait_until='load')
     tutorial.locator('#tutorial-opt-in').check()
-    tutorial.locator('#btn-start').click()
+    tips = tutorial.locator('#btn-tutorial-tips')
     modal = tutorial.locator('#modal-tutorial')
     continue_button = tutorial.locator('#btn-tutorial-continue')
     off_button = tutorial.locator('#btn-tutorial-off')
-    expect(modal).to_be_visible()
-    expect(continue_button).to_be_focused()
-    title = tutorial.locator('#tutorial-title')
-    first_lesson = title.inner_text()
-    assert first_lesson.strip(), 'First tutorial lesson has no title'
-    continue_button.click()
-    expect(modal).to_be_visible()
-    expect(title).not_to_have_text(first_lesson)
-    expect(continue_button).to_be_focused()
-    tutorial.keyboard.press('Tab')
-    expect(off_button).to_be_focused()
-    tutorial.keyboard.press('Enter')
+    clock = tutorial.locator('#hud-time')
+    expect(tips).to_have_attribute('aria-disabled', 'true')
+    tutorial.locator('#btn-start').click()
+    expect(tips).to_have_attribute('aria-disabled', 'false')
+    expect(tips).to_have_css('color', 'rgb(255, 190, 11)')
     expect(modal).to_be_hidden()
+    expect(clock).not_to_have_text(clock.inner_text())
     tutorial.keyboard.press('Space')
     expect(tutorial.locator('#modal-pause')).to_be_visible()
+    tips.evaluate('(button) => button.click()')
+    expect(modal).to_be_hidden()
+    tutorial.keyboard.press('Space')
+    tips.press('Enter')
+    expect(modal).to_be_visible()
+    expect(tutorial.locator('#tutorial-title')).to_have_text('Dispatch, travel, and queues')
+    expect(continue_button).to_be_focused()
+    tutorial.keyboard.press('Shift+Tab')
+    expect(off_button).to_be_focused()
+    tutorial.keyboard.press('Tab')
+    expect(continue_button).to_be_focused()
+    frozen = clock.inner_text()
+    tutorial.keyboard.press('Escape')
+    expect(tutorial.locator('#tutorial-title')).to_have_text('ARTEX scanning')
+    expect(clock).to_have_text(frozen)
+    off_button.click()
+    expect(modal).to_be_hidden()
+    expect(tips).to_have_attribute('aria-disabled', 'true')
+    expect(clock).not_to_have_text(frozen)
+    tips.evaluate('(button) => button.click()')
+    expect(modal).to_be_hidden()
     assert not tutorial_errors, tutorial_errors
     tutorial.close()
 
-    # Settings modal & adaptive resolution controls smoke test.
-    settings_page = browser.new_page(viewport={"width": 1280, "height": 900}, device_scale_factor=1.5)
+    settings_page = browser.new_page(viewport={'width': 1280, 'height': 900}, device_scale_factor=1.5)
     settings_errors = []
     settings_page.on('pageerror', lambda error: settings_errors.append(str(error)))
-    settings_page.goto('http://127.0.0.1:8765/index.html', wait_until='load')
+    settings_page.goto(URL, wait_until='load')
     settings_page.locator('#btn-settings').click()
     settings_modal = settings_page.locator('#modal-settings')
     auto_box = settings_page.locator('#setting-res-auto')
@@ -96,5 +106,4 @@ with sync_playwright() as playwright:
     assert settings_page.evaluate('() => window.__res.mode') == 'manual'
     assert abs(settings_page.evaluate('() => window.__res.level') - 0.6) < 0.01
     assert not settings_errors, settings_errors
-    settings_page.close()
     browser.close()
