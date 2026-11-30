@@ -37,7 +37,7 @@ function setup() {
             return elements.get(id);
         } },
         clearTouchLongPress() {}, clearPointerHover() {}, lastTimestamp: 0, audio: {} };
-    const api = runInNewContext(source + '\n({ tutorialBeginRun, tutorialEvaluate, tutorialNote, tutorialResetRun, ids: () => [...tutorialQueue] });', env);
+    const api = runInNewContext(source + '\n({ tutorialBeginRun, tutorialContinue, tutorialEvaluate, tutorialNote, tutorialResetRun, ids: () => [...tutorialQueue] });', env);
     return { env, api, state, modalClasses, tips: env.window.__tutorialTips };
 }
 
