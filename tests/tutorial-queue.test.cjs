@@ -6,9 +6,19 @@ const { runInNewContext } = require('node:vm');
 
 const source = readFileSync(join(__dirname, '../src/js/15-jit-tutorial.js'), 'utf8');
 
+function makeClassList(initial = []) {
+    const classes = new Set(initial);
+    return {
+        add: (name) => classes.add(name),
+        remove: (name) => classes.delete(name),
+        contains: (name) => classes.has(name),
+        has: (name) => classes.has(name)
+    };
+}
+
 function setup() {
     const elements = new Map();
-    const classes = new Set(['hidden']);
+    const modalClasses = makeClassList(['hidden']);
     const state = { defenders: [], walls: [], money: 0,
         attacker: { lockedHoleIds: [], pellets: 1, spreadDeg: 90, maxTargets: 1 } };
     const env = { state, gameMode: 'playing', window: {}, INITIAL_SPREAD_DEG: 90, MAX_WALLS: 8,
@@ -16,16 +26,23 @@ function setup() {
         computeEconomicBreakdown: () => ({}),
         getLesson: (id) => ({ title: id, inTheGame: 'game', inRealLife: 'life', why: 'why' }),
         document: { getElementById(id) {
-            if (!elements.has(id)) elements.set(id, { checked: true, classList: classes, focus() {} });
+            if (!elements.has(id)) {
+                elements.set(id, {
+                    checked: true,
+                    classList: id === 'modal-tutorial' ? modalClasses : makeClassList(),
+                    focus() {},
+                    textContent: ''
+                });
+            }
             return elements.get(id);
         } },
         clearTouchLongPress() {}, clearPointerHover() {}, lastTimestamp: 0, audio: {} };
     const api = runInNewContext(source + '\n({ tutorialBeginRun, tutorialEvaluate, tutorialNote, tutorialResetRun, ids: () => [...tutorialQueue] });', env);
-    return { env, api, state, classes, tips: env.window.__tutorialTips };
+    return { env, api, state, modalClasses, tips: env.window.__tutorialTips };
 }
 
 test('discovery never opens the reader; later priority does not overtake earlier tips', () => {
-    const { api, env, classes, tips } = setup();
+    const { api, env, modalClasses, tips } = setup();
     const arrivals = [];
     tips.subscribe(({ count, arrived }) => { if (arrived) arrivals.push(count); });
     api.tutorialBeginRun();
@@ -38,10 +55,12 @@ test('discovery never opens the reader; later priority does not overtake earlier
     assert.deepEqual(Array.from(api.ids()), ['projectile-routing', 'cve-wave', 'dispatch-basics']);
     assert.deepEqual(arrivals, [1, 3]);
     assert.equal(env.gameMode, 'playing');
-    assert.ok(classes.has('hidden'));
+    assert.ok(modalClasses.contains('hidden'));
     tips.open();
     assert.equal(env.document.getElementById('tutorial-title').textContent, 'projectile-routing');
     assert.equal(tips.count(), 2);
+    assert.equal(env.gameMode, 'tutorial');
+    assert.ok(!modalClasses.contains('hidden'));
 });
 
 test('stale recall expires and can qualify again; reset clears pending tips', () => {
