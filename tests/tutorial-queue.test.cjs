@@ -41,11 +41,40 @@ function setup() {
     return { env, api, state, modalClasses, tips: env.window.__tutorialTips };
 }
 
-test('discovery never opens the reader; later priority does not overtake earlier tips', () => {
+test('enabled tutorials show the intro immediately and queue later tips', () => {
     const { api, env, modalClasses, tips } = setup();
+    api.tutorialBeginRun();
+    assert.equal(env.document.getElementById('tutorial-title').textContent, 'tutorial-tips-intro');
+    assert.equal(env.gameMode, 'tutorial');
+    assert.ok(!modalClasses.contains('hidden'));
+    assert.equal(tips.count(), 0);
+    api.tutorialContinue();
+    assert.equal(env.gameMode, 'playing');
+    assert.ok(modalClasses.contains('hidden'));
+    api.tutorialNote('projectile-routing');
+    api.tutorialEvaluate();
+    assert.deepEqual(Array.from(api.ids()), ['projectile-routing']);
+    assert.equal(tips.count(), 1);
+});
+
+test('disabled tutorials never show the intro or queue tips', () => {
+    const { api, env, modalClasses, tips } = setup();
+    env.document.getElementById('tutorial-opt-in').checked = false;
+    api.tutorialBeginRun();
+    assert.equal(env.gameMode, 'playing');
+    assert.ok(modalClasses.contains('hidden'));
+    assert.equal(tips.count(), 0);
+    api.tutorialNote('projectile-routing');
+    api.tutorialEvaluate();
+    assert.deepEqual(Array.from(api.ids()), []);
+});
+
+test('discovery never opens the reader; later priority does not overtake earlier tips', () => {
+    const { api, env, tips } = setup();
     const arrivals = [];
     tips.subscribe(({ count, arrived }) => { if (arrived) arrivals.push(count); });
     api.tutorialBeginRun();
+    api.tutorialContinue();
     api.tutorialNote('projectile-routing');
     api.tutorialEvaluate();
     api.tutorialNote('dispatch-basics');
@@ -55,17 +84,15 @@ test('discovery never opens the reader; later priority does not overtake earlier
     assert.deepEqual(Array.from(api.ids()), ['projectile-routing', 'cve-wave', 'dispatch-basics']);
     assert.deepEqual(arrivals, [1, 3]);
     assert.equal(env.gameMode, 'playing');
-    assert.ok(modalClasses.contains('hidden'));
     tips.open();
     assert.equal(env.document.getElementById('tutorial-title').textContent, 'projectile-routing');
     assert.equal(tips.count(), 2);
-    assert.equal(env.gameMode, 'tutorial');
-    assert.ok(!modalClasses.contains('hidden'));
 });
 
 test('stale recall expires and can qualify again; reset clears pending tips', () => {
     const { api, state, tips } = setup();
     api.tutorialBeginRun();
+    api.tutorialContinue();
     state.defenders.push({ type: 'ai', state: 'moving' });
     api.tutorialEvaluate();
     assert.equal(tips.count(), 1);
@@ -84,6 +111,7 @@ test('graphics tip qualifies only in Auto below 1.0', () => {
         const { api, env, tips } = setup();
         env.window.__res = { mode, level };
         api.tutorialBeginRun();
+        api.tutorialContinue();
         assert.equal(tips.count(), expected);
     }
 });

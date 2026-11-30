@@ -4,6 +4,13 @@ Open `index.html`, choose a difficulty, and defend the Protected Core for as lon
 
 ## 1. Defender mechanics and controls
 
+<!-- lesson:tutorial-tips-intro -->
+### Tutorial tips are over here!
+- **In the game:** Tutorial tips appear in the TUTORIAL TIPS button beside SETTINGS at the top of the screen. New tips highlight the button; open it whenever you are ready. Tips never interrupt play.
+- **In real life:** Just-in-time guidance is most useful when it is available on demand rather than interrupting active incident response.
+- **Why it works this way:** Keeping tips in a queue lets you learn mechanics at natural pauses while preserving control of the run.
+<!-- /lesson:tutorial-tips-intro -->
+
 <!-- lesson:buy-wall -->
 ### Buy a wall
 - **In the game:** Solid wall segments stop shots. You start with two walls and can buy up to eight. The first extra wall costs $100; each purchase raises the price of the next wall by 1.75×. New walls go behind (come in as the right-most wall) the existing walls, arrive with holes, and do not stop shots that already passed the previous innermost wall.

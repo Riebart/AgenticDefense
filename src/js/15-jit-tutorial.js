@@ -2,6 +2,7 @@
              * 14. OPT-IN JIT TUTORIAL CONTROLLER
              * ========================================================================= */
             const TUTORIAL_PREF_KEY = 'ai_hacker_defender_tutorial_opt_in';
+            const TUTORIAL_INTRO_ID = 'tutorial-tips-intro';
             const TUTORIAL_REGISTRY = [
                 { id: 'core-homing', priority: 1 },
                 { id: 'cve-wave', priority: 2 },
@@ -153,7 +154,6 @@
             function loadTutorialPref() {
                 try {
                     const saved = localStorage.getItem(TUTORIAL_PREF_KEY);
-                    // No saved choice means this browser has never set the preference.
                     if (saved === null) return true;
                     return saved === '1';
                 } catch (_) {
@@ -182,11 +182,37 @@
                 notifyTutorialListeners(false);
             }
 
+            function tutorialPresentLesson(id) {
+                const lesson = tutorialLessonCopy(id);
+                if (!lesson) return false;
+                tutorialActiveId = id;
+                tutorialSeen.add(id);
+                tutorialFacts.delete(id);
+                gameMode = 'tutorial';
+                clearTouchLongPress();
+                clearPointerHover();
+                lastTimestamp = 0;
+                if (audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend().catch(() => {});
+                const modal = tutorialModal();
+                document.getElementById('tutorial-title').textContent = lesson.title;
+                document.getElementById('tutorial-game').textContent = lesson.inTheGame;
+                document.getElementById('tutorial-life').textContent = lesson.inRealLife;
+                document.getElementById('tutorial-why').textContent = lesson.why;
+                tutorialReturnFocus = document.activeElement;
+                modal.classList.remove('hidden');
+                const cont = document.getElementById('btn-tutorial-continue');
+                if (cont) cont.focus();
+                notifyTutorialListeners(false);
+                return true;
+            }
+
             function tutorialBeginRun() {
                 tutorialResetRun();
                 const box = document.getElementById('tutorial-opt-in');
                 tutorialRunEnabled = Boolean(box && box.checked);
-                if (tutorialRunEnabled) tutorialEvaluate();
+                if (tutorialRunEnabled && tutorialLessonCopy(TUTORIAL_INTRO_ID)) {
+                    tutorialPresentLesson(TUTORIAL_INTRO_ID);
+                }
             }
 
             function tutorialEvaluate() {
@@ -211,30 +237,8 @@
                         tutorialFacts.delete(id);
                         continue;
                     }
-                    const lesson = tutorialLessonCopy(id);
-                    if (!lesson) {
-                        tutorialSeen.add(id);
-                        continue;
-                    }
-                    tutorialActiveId = id;
+                    if (tutorialPresentLesson(id)) return;
                     tutorialSeen.add(id);
-                    tutorialFacts.delete(id);
-                    gameMode = 'tutorial';
-                    clearTouchLongPress();
-                    clearPointerHover();
-                    lastTimestamp = 0;
-                    if (audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend().catch(() => {});
-                    const modal = tutorialModal();
-                    document.getElementById('tutorial-title').textContent = lesson.title;
-                    document.getElementById('tutorial-game').textContent = lesson.inTheGame;
-                    document.getElementById('tutorial-life').textContent = lesson.inRealLife;
-                    document.getElementById('tutorial-why').textContent = lesson.why;
-                    tutorialReturnFocus = document.activeElement;
-                    modal.classList.remove('hidden');
-                    const cont = document.getElementById('btn-tutorial-continue');
-                    if (cont) cont.focus();
-                    notifyTutorialListeners(false);
-                    return;
                 }
                 tutorialResume();
             }
@@ -256,6 +260,7 @@
                 const back = tutorialReturnFocus && document.contains(tutorialReturnFocus) ? tutorialReturnFocus : document.getElementById('btn-start');
                 if (back && back.focus) back.focus();
                 tutorialReturnFocus = null;
+                if (tutorialRunEnabled) tutorialEvaluate();
                 notifyTutorialListeners(false);
             }
 
