@@ -24,6 +24,10 @@
                     window.__res.subscribe(syncSettingsModal);
                 }
                 syncSettingsModal();
+                if (window.__tutorialTips && typeof window.__tutorialTips.subscribe === 'function') {
+                    window.__tutorialTips.subscribe(syncTutorialTipsButton);
+                }
+                syncTutorialTipsButton();
                 const tutorialBox = document.getElementById('tutorial-opt-in');
                 if (tutorialBox) {
                     tutorialBox.checked = loadTutorialPref();
